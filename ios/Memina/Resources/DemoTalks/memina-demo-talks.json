@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "source": "Local eSpeak NG 1.52.0 synthesis, fictional scripts",
+  "recordings": [
+    {
+      "key": "release",
+      "title": "Planning the next release",
+      "filename": "memina-demo-talk-release.m4a",
+      "duration": 26.012063492063493,
+      "lines": [
+        {
+          "speaker": "You",
+          "text": "We can review the new version on Thursday",
+          "start": 0.0,
+          "end": 2.173424036281179
+        },
+        {
+          "speaker": "Alex",
+          "text": "I will bring the research notes",
+          "start": 2.413424036281179,
+          "end": 4.229659863945578
+        },
+        {
+          "speaker": "You",
+          "text": "I will prepare the release checklist",
+          "start": 4.469659863945578,
+          "end": 6.392789115646258
+        },
+        {
+          "speaker": "Alex",
+          "text": "I will share the research notes",
+          "start": 6.632789115646259,
+          "end": 8.483854875283447
+        },
+        {
+          "speaker": "You",
+          "text": "We could review the release on Thursday",
+          "start": 8.723854875283447,
+          "end": 10.734739229024944
+        },
+        {
+          "speaker": "Alex",
+          "text": "We could meet for a design review on Friday",
+          "start": 10.974739229024943,
+          "end": 13.449886621315192
+        },
+        {
+          "speaker": "You",
+          "text": "We could have a follow-up call next Monday",
+          "start": 13.689886621315193,
+          "end": 15.886530612244899
+        },
+        {
+          "speaker": "Alex",
+          "text": "Let's keep the first release focused on the core conversation flow",
+          "start": 16.1265306122449,
+          "end": 19.89074829931973
+        },
+        {
+          "speaker": "You",
+          "text": "The first release should focus on the core conversation flow",
+          "start": 20.130748299319727,
+          "end": 23.463265306122448
+        },
+        {
+          "speaker": "Alex",
+          "text": "Which day works for the release review",
+          "start": 23.70326530612245,
+          "end": 25.77206349206349
+        }
+      ]
+    },
+    {
+      "key": "research",
+      "title": "Research questions for the next prototype and the upcoming team review",
+      "filename": "memina-demo-talk-research.m4a",
+      "duration": 21.819591836734695,
+      "lines": [
+        {
+          "speaker": "You",
+          "text": "Let's compare the questions first",
+          "start": 0.0,
+          "end": 1.8967800453514738
+        },
+        {
+          "speaker": "Alex",
+          "text": "Ask people about the last agreement they forgot after a conversation",
+          "start": 2.136780045351474,
+          "end": 6.056961451247165
+        },
+        {
+          "speaker": "Maya",
+          "text": "I will collect the research questions before our team review",
+          "start": 6.296961451247165,
+          "end": 9.52154195011338
+        },
+        {
+          "speaker": "You",
+          "text": "We could meet with the team to review the research questions",
+          "start": 9.76154195011338,
+          "end": 12.678004535147393
+        },
+        {
+          "speaker": "Alex",
+          "text": "Compare questions before committing to another prototype",
+          "start": 12.918004535147393,
+          "end": 15.972471655328798
+        },
+        {
+          "speaker": "Maya",
+          "text": "What time should we meet",
+          "start": 16.212471655328798,
+          "end": 17.566439909297053
+        },
+        {
+          "speaker": "You",
+          "text": "Two in the afternoon works for me, let's check with the rest of the team",
+          "start": 17.80643990929705,
+          "end": 21.579591836734693
+        }
+      ]
+    },
+    {
+      "key": "river",
+      "title": "A walk after work",
+      "filename": "memina-demo-talk-river.m4a",
+      "duration": 15.005804988662131,
+      "lines": [
+        {
+          "speaker": "You",
+          "text": "We can meet by the river",
+          "start": 0.0,
+          "end": 1.2330158730158731
+        },
+        {
+          "speaker": "Maya",
+          "text": "I would like that, it has been a long day",
+          "start": 1.4730158730158731,
+          "end": 3.6528344671201816
+        },
+        {
+          "speaker": "You",
+          "text": "We could meet by the river after work, but we still need to choose a time",
+          "start": 3.8928344671201813,
+          "end": 7.80766439909297
+        },
+        {
+          "speaker": "Maya",
+          "text": "The meeting time has not been agreed",
+          "start": 8.047664399092971,
+          "end": 9.85124716553288
+        },
+        {
+          "speaker": "You",
+          "text": "What time should we meet",
+          "start": 10.091247165532879,
+          "end": 11.324308390022676
+        },
+        {
+          "speaker": "Maya",
+          "text": "I finish around six, I will message you when I leave",
+          "start": 11.564308390022676,
+          "end": 14.765804988662131
+        }
+      ]
+    },
+    {
+      "key": "coffee",
+      "title": "Coffee before class",
+      "filename": "memina-demo-talk-coffee.m4a",
+      "duration": 17.695238095238096,
+      "lines": [
+        {
+          "speaker": "You",
+          "text": "Do we have time for a coffee before the lecture",
+          "start": 0.0,
+          "end": 2.522766439909297
+        },
+        {
+          "speaker": "Maya",
+          "text": "Yes, the lecture starts in half an hour",
+          "start": 2.762766439909297,
+          "end": 5.330975056689343
+        },
+        {
+          "speaker": "You",
+          "text": "Let's try the small place across from the library",
+          "start": 5.570975056689343,
+          "end": 8.315283446712018
+        },
+        {
+          "speaker": "Maya",
+          "text": "Good idea, they have a quiet table by the window",
+          "start": 8.555283446712018,
+          "end": 11.472607709750568
+        },
+        {
+          "speaker": "You",
+          "text": "We can look through yesterday's notes while we wait",
+          "start": 11.712607709750566,
+          "end": 14.141451247165532
+        },
+        {
+          "speaker": "Maya",
+          "text": "I have them on my phone, I will bring up the diagrams",
+          "start": 14.381451247165533,
+          "end": 17.455238095238094
+        }
+      ]
+    }
+  ]
+}
