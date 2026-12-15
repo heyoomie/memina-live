@@ -174,10 +174,6 @@ final class VoiceEnrollmentModel {
     /// Retrying transport errors keeps the same request ID and finalized bytes
     func save(using client: LocalAudioClient, serverURL: String, store: PeopleStore) async {
         guard var sample = pending, !isBusy else { return }
-        guard !store.isDemo else {
-            errorMessage = String(memina: "Switch to Your recordings before saving a voice profile")
-            return
-        }
         guard store.person(sample.personID) != nil else {
             errorMessage = String(memina: "This person was removed\nChoose another person and record a new sample")
             return

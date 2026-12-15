@@ -122,7 +122,7 @@ struct MeminaHomeView: View {
 
     private var dashboard: some View {
         MeminaHomeScroll(headerHeight: headerHeight,
-                         refreshEnabled: session.demoEnabled && !session.usesOwnLibrary && homeVisible && !calendarOpen) {
+                         refreshEnabled: false) {
             VStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 0) {
                     greeting.meminaHomeArrival(.label)
@@ -240,7 +240,7 @@ struct MeminaHomeView: View {
                     if accepted, let frame = confirmation.reminderFrame,
                        let plan = store.profilePlans.first(where: { $0.id == confirmation.draft.id }),
                        let target = MeminaMeetingReminderTarget(localPlan: plan) {
-                        let scope: MeminaMeetingReminders.Scope = session.demoEnabled ? .demo : .library
+                        let scope: MeminaMeetingReminders.Scope = .library
                         meetingReminders.presentation = .init(target: target, scope: scope, now: Date.now, frame: frame)
                     }
                 }

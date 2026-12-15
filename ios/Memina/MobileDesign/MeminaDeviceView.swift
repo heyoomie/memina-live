@@ -131,7 +131,6 @@ struct MeminaDeviceView: View {
     }
 }
 
-/// Only example battery values tick with the clock. Actual telemetry remains event driven.
 private struct MeminaDeviceBattery: View {
     @Environment(AppSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -143,17 +142,8 @@ private struct MeminaDeviceBattery: View {
     private var canAnimate: Bool { mounted && isVisible && scenePhase == .active && !reduced }
 
     var body: some View {
-        let telemetry = session.deviceTelemetry(at: .now)
-        Group {
-            if telemetry.demoBattery {
-                TimelineView(.animation(minimumInterval: 1, paused: scenePhase != .active || !mounted || !isVisible)) { tick in
-                    reading(session.deviceTelemetry(at: tick.date))
-                }
-            } else {
-                reading(telemetry)
-            }
-        }
-        .onAppear { mounted = true }.onDisappear { mounted = false }
+        reading(session.deviceTelemetry(at: .now))
+            .onAppear { mounted = true }.onDisappear { mounted = false }
     }
 
     private func reading(_ telemetry: MeminaDeviceTelemetry) -> some View {

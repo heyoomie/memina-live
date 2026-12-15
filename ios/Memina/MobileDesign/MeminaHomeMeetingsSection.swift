@@ -12,7 +12,7 @@ struct MeminaHomeMeetingsSection: View {
         let store = session.people
         let plans = store.activeProfilePlans.filter { $0.kind == .meeting }
         let taskReminders = store.profilePlans.filter(\.isPendingTask).compactMap(MeminaMeetingReminderTarget.init(localPlan:))
-        let connection = !session.demoEnabled && session.calendars.connected ? session.calendars : nil
+        let connection = session.calendars.connected ? session.calendars : nil
         let scope = reminderScope
         TimelineView(.everyMinute) { tick in
             let now = tick.date
@@ -24,7 +24,7 @@ struct MeminaHomeMeetingsSection: View {
                 targets: entries.filter { entry in
                     !entry.allDay && (entry.planID.flatMap { plansByID[$0] }?.isDone != true)
                 }.map(MeminaMeetingReminderTarget.init) + taskReminders, calendar: reminderCalendarScope(connection),
-                localIsAuthoritative: (scope == .demo || session.usesOwnLibrary) && store.errorMessage == nil)
+                localIsAuthoritative: store.errorMessage == nil)
             let visibleEntries = showsFullSchedule ? entries : MeminaAgendaEntry.homeSchedule(entries, now: now)
             MeminaMeetingDay(entries: visibleEntries, hasLaterMeetings: visibleEntries.count < entries.count,
                              plans: plansByID, store: store, now: now,
@@ -38,7 +38,7 @@ struct MeminaHomeMeetingsSection: View {
     }
 
     private var reminderScope: MeminaMeetingReminders.Scope {
-        return session.demoEnabled ? .demo : .library
+        return .library
     }
 
     private func reminderCalendarScope(_ connection: MeminaCalendarConnection?) -> MeminaMeetingReminders.CalendarScope {

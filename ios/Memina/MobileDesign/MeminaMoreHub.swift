@@ -273,7 +273,6 @@ private struct MeminaMoreGroup<Content: View>: View {
     }
 }
 
-/// The device screen and this tile read the same telemetry. Only example data needs a clock.
 private struct MeminaMoreBandCard: View {
     @Environment(AppSession.self) private var session
     @Environment(\.scenePhase) private var scenePhase
@@ -281,16 +280,7 @@ private struct MeminaMoreBandCard: View {
     @Environment(\.meminaPieceReduceMotion) private var appReduced
 
     var body: some View {
-        let telemetry = session.deviceTelemetry(at: .now)
-        Group {
-            if telemetry.demoBattery && visible && scenePhase == .active {
-                TimelineView(.periodic(from: .now, by: 4)) { tick in
-                    reading(session.deviceTelemetry(at: tick.date))
-                }
-            } else {
-                reading(telemetry)
-            }
-        }
+        reading(session.deviceTelemetry(at: .now))
     }
 
     private func reading(_ telemetry: MeminaDeviceTelemetry) -> some View {

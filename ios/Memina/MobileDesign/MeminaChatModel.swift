@@ -17,7 +17,7 @@ final class MeminaChatModel {
         var confirmation: Confirmation = .pending
         var displayedMessage = ""
         var dayReview: MeminaDayReview?
-        /// Whole seconds from asking to the full reply. Older history and examples read nil.
+        /// Whole seconds from asking to the full reply. Older history reads nil.
         var answerSeconds: Int?
         init(question: String, isPreview: Bool, createdAt: Date? = nil) {
             id = UUID(); self.question = question; self.isPreview = isPreview; self.createdAt = createdAt
@@ -64,8 +64,6 @@ final class MeminaChatModel {
     /// Same protection as the capture journal: readable while the app holds it open after unlock.
     nonisolated static let fileProtection: Data.WritingOptions = .completeFileProtectionUnlessOpen
     @ObservationIgnored private var generation = UUID()
-    @ObservationIgnored private var directory: URL?
-    @ObservationIgnored private var preloadsHistory = false
     @ObservationIgnored private var historyLoad: Task<Void, Never>?
     @ObservationIgnored private var historyURL: URL?
     @ObservationIgnored private var protectsUnreadFile = false
@@ -99,22 +97,15 @@ final class MeminaChatModel {
         "\(selectedID?.uuidString ?? "new")-\(exchanges.count)-\(pendingID?.uuidString ?? "idle")-\(exchanges.last?.response?.clientRequestID.uuidString ?? "")-\(focusedReviewID?.uuidString ?? "")"
     }
 
-    func configureStorage(directory: URL, demo: Bool, development: Bool = false, preloadHistory: Bool = false) {
-        self.directory = directory
-        preloadsHistory = preloadHistory
-        activateContext(demo: demo, development: development)
-    }
-
-    func activateContext(demo: Bool, development: Bool = false) {
-        guard let directory else { return }
-        let url = directory.appendingPathComponent(development ? "library-history.json" : demo ? "demo-history.json" : "history.json")
+    func configureStorage(directory: URL, preloadHistory: Bool = false) {
+        let url = directory.appendingPathComponent("library-history.json")
         guard url != historyURL else { return }
         if pendingID != nil || storageError != nil { stop() } else { flushDraft() }
         historyLoad?.cancel()
         historyURL = url; protectsUnreadFile = false; storageError = nil
         exchanges = []; conversations = []; selectedID = nil; focusedReviewID = nil; newDraft = ""
 
-        if preloadsHistory {
+        if preloadHistory {
             isRestoringHistory = true
             historyLoad = Task(priority: .userInitiated) { [weak self] in
                 let result = await Self.readHistoryInBackground(at: url)
@@ -294,7 +285,7 @@ final class MeminaChatModel {
     func returnToLatest() { focusedReviewID = nil }
 
     @discardableResult
-    func send(_ question: String, preview: Bool, focusedTalkID: UUID? = nil, focusedMeetingID: UUID? = nil,
+    func send(_ question: String, focusedTalkID: UUID? = nil, focusedMeetingID: UUID? = nil,
               focusedPersonID: UUID? = nil,
               request: @escaping @MainActor (String) async throws -> PersonalAgentResponse) -> Bool {
         refreshExpiration()
@@ -315,7 +306,7 @@ final class MeminaChatModel {
         }
         ensureConversation(at: date, focusedTalkID: focusedTalkID, focusedMeetingID: focusedMeetingID, focusedPersonID: focusedPersonID)
         focusedReviewID = nil
-        exchanges.append(Exchange(question: clean, isPreview: preview, createdAt: date))
+        exchanges.append(Exchange(question: clean, isPreview: false, createdAt: date))
         if let index = conversations.firstIndex(where: { $0.id == selectedID }) {
             conversations[index].lastUserMessageAt = date; conversations[index].draft = ""
         }
@@ -366,7 +357,7 @@ final class MeminaChatModel {
         partialReply = text
     }
     /// The answered turns before this exchange in the open chat, at most three, so a follow-up keeps its context.
-    /// Examples, day reviews and failed questions stay out.
+    /// Day reviews and failed questions stay out.
     func history(before id: UUID?) -> [PersonalAgentTurn] {
         let turns = pendingConversationID == nil || pendingConversationID == selectedID ? exchanges
             : conversations.first { $0.id == pendingConversationID }?.exchanges ?? []
@@ -409,7 +400,6 @@ final class MeminaChatModel {
     static func message(for error: Error) -> String {
         switch error {
         case is CancellationError: String(memina: "Response stopped")
-        case PersonalAgentContextError.demoData: String(memina: "Sample data cannot be sent to the assistant")
         case PersonalAgentContextError.serverNotPaired:
             String(memina: "Connect to the server to ask the assistant\nOpen More, then Server connection")
         case PersonalAgentContextError.talkUnavailable: String(memina: "Talk unavailable")
@@ -442,85 +432,12 @@ final class MeminaChatModel {
     /// Asking the same question again cannot get past a used up budget, a declined question or invalid input.
     static func allowsRetry(after error: Error) -> Bool {
         switch error {
-        case PersonalAgentContextError.demoData, PersonalAgentContextError.emptyQuestion, PersonalAgentContextError.talkUnavailable,
+        case PersonalAgentContextError.emptyQuestion, PersonalAgentContextError.talkUnavailable,
              PersonalAgentContextError.meetingUnavailable, PersonalAgentContextError.personUnavailable,
              PersonalAgentContextError.tooManyPeople, PersonalAgentContextError.tooManyPlans: false
         case LocalAudioClientError.http(let status, let detail):
             !(status == 429 || status == 422 || status == 413 || status == 400 || (status == 502 && detail == "agent_refused"))
         default: true
         }
-    }
-}
-
-/// Local scripted replies for isolated examples. Live requests always use the server.
-enum MeminaChatSample {
-    nonisolated static let questions = ["What needs my attention?", "Summarize my latest talk", "Draft my next task"]
-
-    private enum Intent { case attention, summary, task, conversation }
-    private static func intent(for question: String) -> Intent {
-        let question = question.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        if ["summari", "summary", "latest talk", "recap", "разговор", "перескаж", "выжимк", "resum", "résum", "zusammen"].contains(where: question.contains) { return .summary }
-        if ["draft", "task", "задач", "черновик", "tarea", "aufgabe", "tâche", "tarefa"].contains(where: question.contains) { return .task }
-        if ["attention", "focus", "next", "вниман", "важн", "дальше", "atenci", "atençã", "aufmerksam"].contains(where: question.contains) { return .attention }
-        return .conversation
-    }
-
-    static func response(to question: String, talk: ProfileTalk?, plans: [ProfilePlan] = [], people: [PersonProfile] = []) throws -> PersonalAgentResponse {
-        let topic = intent(for: question)
-        let lines = talk?.transcript.filter { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? []
-        let promise = lines.first { $0.text.lowercased().contains("i will ") }
-        let taskPlan = plans.first { $0.kind == .task && !$0.isDone && $0.dismissedAt == nil }
-        let taskTitle = taskPlan?.title ?? talk?.analysis?.tasks?.first?.title
-            ?? promise?.text.replacingOccurrences(of: "I will ", with: "").capitalized
-            ?? talk.map { "Follow up on \($0.title)" } ?? "Prepare the release checklist"
-        let sourceLines = Array(lines.prefix(3))
-        let sources: [PersonalAgentResponse.Source] = if let talk {
-            sourceLines.map { line in
-                .init(talkID: talk.id, talkTitle: talk.title, talkStartedAt: talk.startedAt.ISO8601Format(),
-                    lineID: line.id, quote: line.text, speakerName: nil, identityStatus: "unknown")
-            }
-        } else { [] }
-        let relatedPerson = talk.flatMap { talk in people.first(where: { talk.includes($0) }) }
-        let talkReference = talk.map { "In \($0.title), the focus was a smaller, clearer experience built around the core conversation flow" }
-            ?? "The team wants a smaller, clearer experience built around the core conversation flow"
-        let personReference = relatedPerson.map { "\n\nYou can open \($0.fullName)’s profile for more context before following up" } ?? ""
-        let recap = talk.map { $0.summary.trimmingCharacters(in: .whitespacesAndNewlines) }
-        let message: String
-        let draft: PersonalAgentResponse.Draft?
-        switch topic {
-        case .attention:
-            if talk == nil {
-                message = "Start with the release checklist\n\nYour latest conversation left two concrete follow-ups: prepare the checklist and bring the research notes to the review\n\nThursday was suggested for the review, but the meeting is still unconfirmed\n\nI’d prepare the checklist first, then settle the review time with the team"
-            } else if let taskPlan {
-                message = "Start with \(taskPlan.title)\n\nIt is still open in your plans\n\nYour latest talk, \(talk?.title ?? ""), also gives you this context:\n\n\(recap?.isEmpty == false ? recap! : sourceLines.first?.text ?? "Review the next step before making a commitment")\n\nYou can review the original excerpts below before deciding what to do next"
-            } else {
-                message = "The next place to look is \(talk?.title ?? "your latest talk")\n\n\(recap?.isEmpty == false ? recap! : sourceLines.first?.text ?? "The conversation needs a review")\n\nReview the open follow-up and agree any missing timing before turning it into a confirmed plan"
-            }
-            draft = nil
-        case .summary:
-            if talk == nil {
-                message = "A clearer focus for the next release\n\n\(talkReference)\n\n## Follow-ups\nPrepare the **release checklist** and bring the **research notes**\n\n## Timing\nA review on **Thursday** was suggested, rather than confirmed\n\nThe useful next step is to finish the checklist and agree the review time\(personReference)"
-            } else {
-                message = "Here’s the recap of \(talk?.title ?? "your latest talk")\n\n\(recap?.isEmpty == false ? recap! : sourceLines.map(\.text).joined(separator: "\n\n"))\n\nThe original excerpts are below if you want to check a detail or return to the conversation"
-            }
-            draft = nil
-        case .task:
-            message = "I’d make the next step \(taskTitle.prefix(1).lowercased() + taskTitle.dropFirst())\n\nKeep it focused on one outcome you can review\n\n\(talk == nil ? "Put together the remaining checks and bring the checklist to the release review" : recap?.isEmpty == false ? recap! : "Use the original conversation to check the details")\n\nI’ve prepared the draft below\nReview the title and details before adding it to your plans"
-            draft = .init(operation: "create_task", planID: nil, expectedVersion: nil,
-                title: taskTitle, date: nil, personIDs: [],
-                notes: taskPlan?.notes ?? (talk == nil ? "Prepare the release checklist and review it before the next release" : recap ?? "Review the original conversation before confirming this task"))
-        case .conversation:
-            message = "Let’s take it one step at a time\n\n\(talk == nil ? "The release checklist is a good place to start, with the research notes ready for the team review" : "Your latest conversation, \(talk?.title ?? ""), is a good place to start\n\n\(recap ?? sourceLines.first?.text ?? "Review what was agreed and what is still open")")\n\nI can help you turn that into a clear next step, recap the conversation or prepare a task for you to review"
-            draft = nil
-        }
-        // The next questions an example can answer; a draft waits for its decision instead.
-        let followUps: [String] = switch topic {
-        case .attention: [String(memina: "Summarize my latest talk"), String(memina: "Draft my next task")]
-        case .summary, .conversation: [String(memina: "What needs my attention?"), String(memina: "Draft my next task")]
-        case .task: []
-        }
-        return PersonalAgentResponse(clientRequestID: UUID(), mode: draft == nil ? "answer" : "draft",
-            message: message, claims: nil, sources: sources, plans: nil, metrics: [], draft: draft,
-            confirmationRequired: draft != nil, usage: nil, followUps: followUps)
     }
 }

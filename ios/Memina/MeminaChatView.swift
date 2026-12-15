@@ -53,11 +53,6 @@ struct MeminaChatView: View {
         }
         return session.people.profileTalks.first { $0.id == talkID }?.title ?? String(memina: "Talk unavailable")
     }
-    private var isPreview: Bool {
-        if let conversation = chat.selectedConversation,
-           conversation.focusedTalkID != nil || conversation.focusedPersonID != nil { return session.usesTalkChatExamples }
-        return session.demoEnabled
-    }
     private var cleanDraft: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var tooLong: Bool { cleanDraft.unicodeScalars.count > 500 }
     /// A reply is arriving in the open chat. One in another chat keeps running and only holds the composer.
@@ -821,14 +816,6 @@ struct MeminaChatView: View {
                     meetingID: conversation.focusedMeetingID, thinkLonger: thinkLonger)
             }
         }
-        if isPreview {
-            let previewDelay = 1_300
-            try await Task.sleep(for: .milliseconds(previewDelay))
-            let talks = session.people.profileTalks
-            let talk = talks.max { $0.startedAt < $1.startedAt }
-            return try MeminaChatSample.response(to: question, talk: talk, plans: session.people.activeProfilePlans,
-                people: session.people.visiblePeople)
-        }
         let chat = self.chat
         let id = chat.pendingID
         return try await session.askPersonalAgent(question, history: chat.history(before: id),
@@ -840,7 +827,7 @@ struct MeminaChatView: View {
         let fromField = !reduceMotion && !cleanDraft.isEmpty && question.trimmingCharacters(in: .whitespacesAndNewlines) == cleanDraft
         let origin = messageFieldFrame
         followsLatest = true; newReplyID = nil
-        if chat.send(question, preview: isPreview, request: request) {
+        if chat.send(question, request: request) {
             presentationExchangeID = chat.exchanges.last?.id
             keepsQuestionAtTop = true
             if fromField, origin.width > 0, let exchange = chat.exchanges.last {

@@ -83,7 +83,7 @@ final class AudioPlayerService: NSObject, AVAudioPlayerDelegate {
 
     private func load(filename: String) throws {
         guard self.filename != filename || player == nil else { return }
-        let loaded = try AVAudioPlayer(contentsOf: AudioService.playbackURL(filename: filename))
+        let loaded = try AVAudioPlayer(contentsOf: AudioService.recordingURL(filename: filename))
         loaded.enableRate = true
         loaded.rate = Float(rate)
         guard loaded.duration.isFinite, loaded.duration > 0 else { throw CocoaError(.fileReadCorruptFile) }

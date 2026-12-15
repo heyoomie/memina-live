@@ -22959,40 +22959,6 @@
         }
       }
     },
-    "Examples": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beispiele"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ejemplos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exemples"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Exemplos"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Примеры"
-          }
-        }
-      }
-    },
     "Existing person": {
       "localizations": {
         "de": {
@@ -23057,40 +23023,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Развёрнуто"
-          }
-        }
-      }
-    },
-    "Explore Memina with a separate sample library": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entdecke Memina mit einer separaten Beispielbibliothek"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Explora Memina con una biblioteca de ejemplo aparte"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Découvrez Memina avec une bibliothèque d’exemples distincte"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Explore a Memina com uma biblioteca de exemplo à parte"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Познакомьтесь с Memina на примерах из отдельной библиотеки"
           }
         }
       }
@@ -23537,40 +23469,6 @@
         }
       }
     },
-    "Finish recording or wait for processing before changing libraries": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beende die Aufnahme oder warte die Verarbeitung ab, bevor du die Bibliothek wechselst"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Termina la grabación o espera a que acabe el procesamiento antes de cambiar de biblioteca"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terminez l’enregistrement ou attendez la fin du traitement avant de changer de bibliothèque"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Termine a gravação ou aguarde o processamento antes de mudar de biblioteca"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чтобы сменить библиотеку, завершите запись или дождитесь обработки"
-          }
-        }
-      }
-    },
     "Finish sample": {
       "localizations": {
         "de": {
@@ -24009,40 +23907,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цветы"
-          }
-        }
-      }
-    },
-    "Follow": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folgen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seguir"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suivre"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seguir"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Следить"
           }
         }
       }
@@ -37863,40 +37727,6 @@
         }
       }
     },
-    "Sample data cannot be sent to the assistant": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beispieldaten können nicht an den Assistenten gesendet werden"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los datos de ejemplo no se pueden enviar al asistente"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les données d'exemple ne peuvent pas être envoyées à l'assistant"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os dados de exemplo não podem ser enviados ao assistente"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Примеры нельзя отправить ассистенту"
-          }
-        }
-      }
-    },
     "Sample ready": {
       "localizations": {
         "de": {
@@ -40249,40 +40079,6 @@
         }
       }
     },
-    "Shows example content without changing your recordings": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt Beispielinhalte, ohne deine Aufnahmen zu ändern"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muestra contenido de ejemplo sin cambiar tus grabaciones"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Affiche des exemples sans modifier vos enregistrements"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostra conteúdo de exemplo sem alterar as suas gravações"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показывает примеры, не меняя ваши записи"
-          }
-        }
-      }
-    },
     "Shows the details": {
       "localizations": {
         "de": {
@@ -40347,40 +40143,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Показывает, как отключить"
-          }
-        }
-      }
-    },
-    "Shows your own recordings without changing the sample library": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeigt deine eigenen Aufnahmen, ohne die Beispielbibliothek zu ändern"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muestra tus grabaciones sin cambiar la biblioteca de ejemplo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Affiche vos enregistrements sans modifier la bibliothèque d’exemples"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostra as suas gravações sem alterar a biblioteca de exemplo"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показывает ваши записи, не меняя библиотеку примеров"
           }
         }
       }
@@ -40551,40 +40313,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сон"
-          }
-        }
-      }
-    },
-    "Some conversation results are not ready yet": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einige Gesprächsergebnisse sind noch nicht fertig"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Algunos resultados de conversaciones aún no están listos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Certains résultats de conversations ne sont pas encore prêts"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alguns resultados de conversas ainda não estão prontos"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Часть результатов разговоров ещё не готова"
           }
         }
       }
@@ -42081,74 +41809,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Заменено подтверждением"
-          }
-        }
-      }
-    },
-    "Switch to Your recordings before saving a voice profile": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wechsle zu Deine Aufnahmen, bevor du ein Stimmprofil speicherst"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cambia a Tus grabaciones antes de guardar un perfil de voz"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passez à Vos enregistrements avant d’enregistrer un profil vocal"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mude para As suas gravações antes de guardar um perfil de voz"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перейдите в раздел Ваши записи, прежде чем сохранять голосовой профиль"
-          }
-        }
-      }
-    },
-    "Switch to Your recordings to process a real conversation": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wechsle zu Deine Aufnahmen, um ein echtes Gespräch zu verarbeiten"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cambia a Tus grabaciones para procesar una conversación real"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passez à Vos enregistrements pour traiter une vraie conversation"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mude para As suas gravações para processar uma conversa real"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Переключитесь на «Ваши записи», чтобы обработать настоящий разговор"
           }
         }
       }
@@ -44848,40 +44508,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Этот чат закрылся через час после вашего последнего сообщения\nЧитать его можно здесь, а продолжить в новом"
-          }
-        }
-      }
-    },
-    "This conversation is still being prepared": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieses Gespräch wird noch vorbereitet"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta conversación aún se está preparando"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cette conversation est encore en préparation"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esta conversa ainda está a ser preparada"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Этот разговор ещё готовится"
           }
         }
       }
@@ -50418,74 +50044,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ваш профиль"
-          }
-        }
-      }
-    },
-    "Your recordings": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deine Aufnahmen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus grabaciones"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos enregistrements"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As suas gravações"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваши записи"
-          }
-        }
-      }
-    },
-    "Your saved conversations and results": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deine gespeicherten Gespräche und Ergebnisse"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tus conversaciones y resultados guardados"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos conversations et résultats enregistrés"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As suas conversas e resultados guardados"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваши сохранённые разговоры и результаты"
           }
         }
       }

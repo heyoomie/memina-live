@@ -332,15 +332,9 @@ struct MeminaVoiceRipplesModifier: ViewModifier {
         content.task(id: listening) {
             guard listening else { ripples.quiet(); return }
             while !Task.isCancelled {
-                let current = session.deviceTelemetry(at: .now)
-                let level: Double
-                if current.demoAudio {
-                    level = MeminaDeviceSignal.demoLevel(at: Date.now.timeIntervalSince1970)
-                } else {
-                    let capture = session.activeCapture.audio
-                    let audio = capture.state == .recording ? capture : session.activeEnrollment.audio
-                    level = audio.state == .recording ? audio.level : 0
-                }
+                let capture = session.activeCapture.audio
+                let audio = capture.state == .recording ? capture : session.activeEnrollment.audio
+                let level = audio.state == .recording ? audio.level : 0
                 ripples.listen(level)
                 try? await Task.sleep(for: .milliseconds(70))
             }

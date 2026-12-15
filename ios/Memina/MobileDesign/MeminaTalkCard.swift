@@ -21,7 +21,7 @@ struct MeminaTalkCard: View {
         let content = TalkCardContent(talk: talk, people: people)
         let hasAnalysis = TalkAnalysisValidation.current(for: talk) != nil
         let processing = !hasAnalysis
-            ? MeminaTalkProcessing(talk: talk, capture: session?.usesOwnLibrary == true ? session?.activeCapture : nil) : nil
+            ? MeminaTalkProcessing(talk: talk, capture: session?.activeCapture) : nil
         let results = MeminaTalkResultGroup.groups(for: talk, plans: plans)
         let resultCounts = results.map(\.countLabel).joined(separator: "   ")
         let summary = TalkCardContent.summaryPreview(for: talk)

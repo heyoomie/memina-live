@@ -423,10 +423,6 @@ final class ConversationCaptureModel {
             errorMessage = Self.rejectedMessage
             return
         }
-        guard !store.isDemo else {
-            errorMessage = String(memina: "Switch to Your recordings to process a real conversation")
-            return
-        }
         guard sample.serverURL == nil || sample.serverURL == serverURL || useCurrentServer else {
             errorMessage = String(memina: "Reconnect to the server that received this recording")
             return
@@ -557,7 +553,7 @@ final class ConversationCaptureModel {
     @discardableResult
     func refreshSubmitted(using client: LocalAudioClient, serverURL: String, store: PeopleStore,
                           automaticallyAnalyze: Bool = false) async -> Bool {
-        guard !isBusy, !isRefreshing, !store.isDemo else { return false }
+        guard !isBusy, !isRefreshing else { return false }
         let submitted = recordings.filter { $0.jobID != nil && !$0.failedOnServer && $0.serverURL == serverURL }
         guard !submitted.isEmpty else { return true }
         isRefreshing = true
@@ -569,7 +565,7 @@ final class ConversationCaptureModel {
                 var job = try await client.transcriptionJob(id: jobID)
                 // Deletion, a manual retry, or opening a new take can happen
                 // during the request. Re-read the journal before applying it.
-                guard !Task.isCancelled, !isBusy, !store.isDemo,
+                guard !Task.isCancelled, !isBusy,
                       var current = recordings.first(where: { $0.id == sample.id }),
                       current.jobID == jobID, current.requestID == sample.requestID,
                       current.serverURL == serverURL, !current.failedOnServer,

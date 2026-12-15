@@ -80,7 +80,7 @@ struct PeopleView: View {
 
     private func filteredPeople(_ search: String) -> [PersonProfile] {
         let participants = scopedToHome ? summary.content(
-            store: store, pending: store.isDemo ? [] : session.pendingRecordings,
+            store: store, pending: session.pendingRecordings,
             filter: session.libraryDateFilter, now: .now
         ).participantIDs : nil
         return store.visiblePeople.filter {
@@ -123,16 +123,14 @@ struct PeopleView: View {
                                       favoritesTitle: String(memina: "Likes"),
                                       favoritesIcon: "heart", favoritesColor: MeminaLikeStyle.color,
                                       onFocusChanged: { searchFocused = $0 })
-                        if session.usesOwnLibrary {
-                            Button { enrollmentPresented = true } label: {
-                                // A bare accent icon: icon buttons never sit on a tile of their own.
-                                MeminaPieceIcon("plus", size: 21)
-                                    .frame(width: T3TalksSearch.controlSize, height: T3TalksSearch.controlSize)
-                                    .contentShape(.rect)
-                                    .foregroundStyle(MeminaAppearance.accent)
-                            }.buttonStyle(MeminaSoftPressStyle()).accessibilityLabel("Add voice profile")
-                                .accessibilityIdentifier("people-voice-setup").disabled(session.ownLibrary.busy)
-                        }
+                        Button { enrollmentPresented = true } label: {
+                            // A bare accent icon: icon buttons never sit on a tile of their own.
+                            MeminaPieceIcon("plus", size: 21)
+                                .frame(width: T3TalksSearch.controlSize, height: T3TalksSearch.controlSize)
+                                .contentShape(.rect)
+                                .foregroundStyle(MeminaAppearance.accent)
+                        }.buttonStyle(MeminaSoftPressStyle()).accessibilityLabel("Add voice profile")
+                            .accessibilityIdentifier("people-voice-setup").disabled(session.ownLibrary.busy)
                     }
                     .padding(.bottom, T3TalksSearch.bottomSpacing)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { searchRowHeight = $0 }
@@ -148,7 +146,7 @@ struct PeopleView: View {
                         knownPeopleSection(filteredPeople, search: search)
                     } else if favoritesOnly || filteredNewVoices.isEmpty {
                         let state = PeopleEmptyState(searching: !search.isEmpty, likes: favoritesOnly,
-                                                     participants: scopedToHome, canAdd: session.usesOwnLibrary,
+                                                     participants: scopedToHome, canAdd: store === session.ownLibrary.store,
                                                      libraryEmpty: store.visiblePeople.isEmpty && store.newVoices.isEmpty)
                         MeminaMiEmptyState(title: state.title, message: state.message,
                             titleIdentifier: state.isWelcome ? "people-empty-title" : "mi-empty-title",
@@ -193,7 +191,7 @@ struct PeopleView: View {
             .task(id: isVisible) {
                 guard isVisible else { return }
                 // Returning to People refreshes at most once a minute.
-                if session.usesOwnLibrary, let client = session.serverPairing.client, !session.ownLibrary.checking,
+                if let client = session.serverPairing.client, !session.ownLibrary.checking,
                    lastProfilesRefresh.map({ Date.now.timeIntervalSince($0) > 60 }) ?? true {
                     await session.ownLibrary.refreshProfiles(using: client)
                     if !Task.isCancelled { lastProfilesRefresh = .now }

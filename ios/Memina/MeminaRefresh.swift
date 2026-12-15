@@ -49,40 +49,20 @@ extension AppSession {
     /// Recovers only work in the recording journal, never arbitrary opened Talks.
     @discardableResult
     func refreshSubmittedRecordings() async -> Bool {
-        guard usesOwnLibrary, !ownLibrary.busy, let client = serverPairing.client else { return false }
+        guard !ownLibrary.busy, let client = serverPairing.client else { return false }
         return await ownLibrary.capture.refreshSubmitted(using: client, serverURL: serverPairing.baseURLText,
             store: ownLibrary.store, automaticallyAnalyze: true)
     }
 
     /// No audio upload or regeneration of completed/failed work.
     func refreshForUser() async -> MeminaRefreshOutcome {
-        guard !demoEnabled else { return .skipped }
-        guard !usesOwnLibrary || (!ownLibrary.capture.isBusy && !ownLibrary.busy) else { return .unavailable(String(memina: "Recording is being processed\nTry again when it finishes")) }
+        guard !ownLibrary.capture.isBusy, !ownLibrary.busy else { return .unavailable(String(memina: "Recording is being processed\nTry again when it finishes")) }
         guard let client = serverPairing.client else { return .unavailable(String(memina: "Connect to the server to refresh\nOpen More, then Server connection")) }
-        do {
-            // An authenticated read also verifies reachability when there are no pending jobs.
-            if usesOwnLibrary {
-                await ownLibrary.refreshProfiles(using: client)
-                guard ownLibrary.errorMessage == nil else { return .unavailable(String(memina: "Could not reach the server\nCheck the connection and try again")) }
-            } else {
-                let profiles = try await client.voiceProfiles()
-                guard livePeople.importRegisteredVoices(profiles, serverIdentity: client.serverIdentity) else {
-                    throw LocalAudioClientError.invalidResponse
-                }
-                if ownVoice.belongs(to: client) {
-                    guard ownVoice.reconcileRegisteredProfiles(profiles, serverIdentity: client.serverIdentity) else {
-                        throw LocalAudioClientError.invalidResponse
-                    }
-                    synchronizeOwnVoice()
-                }
-            }
-            guard !Task.isCancelled else { return .unavailable(String(memina: "Refresh cancelled")) }
-            // Only the own library keeps a recording journal.
-            let refreshed = usesOwnLibrary ? await refreshSubmittedRecordings() : true
-            return refreshed ? .updated : .unavailable(String(memina: "Could not update every recording\nPull again to retry"))
-        } catch {
-            return .unavailable(String(memina: "Could not reach the server\nCheck the connection and try again"))
-        }
+        await ownLibrary.refreshProfiles(using: client)
+        guard ownLibrary.errorMessage == nil else { return .unavailable(String(memina: "Could not reach the server\nCheck the connection and try again")) }
+        guard !Task.isCancelled else { return .unavailable(String(memina: "Refresh cancelled")) }
+        let refreshed = await refreshSubmittedRecordings()
+        return refreshed ? .updated : .unavailable(String(memina: "Could not update every recording\nPull again to retry"))
     }
 }
 

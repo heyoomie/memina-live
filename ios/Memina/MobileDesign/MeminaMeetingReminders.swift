@@ -75,12 +75,11 @@ enum MeminaMeetingReminderChoice: Equatable {
 
 @Observable @MainActor final class MeminaMeetingReminders {
     enum Scope: Hashable {
-        case library, demo, preview
+        case library, preview
 
         var prefix: String? {
             switch self {
             case .library: "memina.meeting-reminder."
-            case .demo: "memina.demo-meeting-reminder."
             case .preview: nil
             }
         }
@@ -247,7 +246,7 @@ private final class MeminaMeetingNotificationPresenter: NSObject, UNUserNotifica
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
         -> UNNotificationPresentationOptions {
         let id = notification.request.identifier
-        return id.hasPrefix("memina.meeting-reminder.") || id.hasPrefix("memina.demo-meeting-reminder.")
+        return id.hasPrefix("memina.meeting-reminder.")
             ? [.banner, .list, .sound] : []
     }
 }

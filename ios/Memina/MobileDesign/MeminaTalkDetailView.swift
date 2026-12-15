@@ -39,7 +39,7 @@ struct MeminaTalkDetailView: View {
     private let backAccessibilityLabel: String
     private let showsQuestionBar: Bool
     private var activeWorkspace: MeminaLibraryWorkspace? {
-        workspace ?? (session.usesOwnLibrary && store === session.ownLibrary.store ? session.ownLibrary : nil)
+        workspace ?? (store === session.ownLibrary.store ? session.ownLibrary : nil)
     }
     private var talk: ProfileTalk? { store.profileTalks.first { $0.id == talkID } }
     private var talkPairing: LocalServerPairing { session.serverPairing }
@@ -353,7 +353,7 @@ struct MeminaTalkDetailView: View {
         guard player.duration > 0 else { return }
         if let sourceLine, let line = talk?.transcript.first(where: { $0.id == sourceLine }) { seek(line.offset) }
         do {
-            let measured = try await MeminaTalkWaveform.read(AudioService.playbackURL(filename: filename))
+            let measured = try await MeminaTalkWaveform.read(AudioService.recordingURL(filename: filename))
             guard !Task.isCancelled else { return }
             waveform = measured
         } catch is CancellationError { return }

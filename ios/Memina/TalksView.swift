@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// Talks and People read the same saved conversations and the same demo switch
 struct TalksView: View {
     @Environment(AppSession.self) private var session
     @State private var cardArrivals = MeminaCardArrivalLedger()
@@ -121,9 +120,9 @@ struct TalksView: View {
         static let duration: TimeInterval = 5
         var deadline: Date { startedAt.addingTimeInterval(Self.duration) }
     }
-    private var canManage: Bool { session.usesOwnLibrary && !store.isDemo }
+    private var canManage: Bool { store === session.ownLibrary.store }
     private var capture: ConversationCaptureModel { session.activeCapture }
-    private var recordings: [ConversationCaptureModel.Pending] { store.isDemo ? [] : session.pendingRecordings }
+    private var recordings: [ConversationCaptureModel.Pending] { session.pendingRecordings }
     private var unprocessedRecordings: [ConversationCaptureModel.Pending] {
         let pending = recordings
         guard !pending.isEmpty else { return [] }
@@ -166,7 +165,7 @@ struct TalksView: View {
                 .accessibilityIdentifier("talks-record")
                 .padding(.bottom, 12)
             }
-            if let error = store.errorMessage, !store.isDemo {
+            if let error = store.errorMessage {
                 Text(Copy.clean(error)).meminaText(.caption).foregroundStyle(T3LoginTheme.error)
                     .fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
             }
@@ -273,7 +272,7 @@ struct TalksView: View {
                 MeminaRecordingView(workspace: session.ownLibrary, pairing: session.serverPairing)
             }
             .navigationDestination(item: $selectedTalk) { talk in
-                let workspace = session.usesOwnLibrary ? session.ownLibrary : nil
+                let workspace = canManage ? session.ownLibrary : nil
                 TalkDetailView(talkID: talk.id, store: store, opensTranscript: talk.opensTranscript,
                                fullText: talk.fullText, lineID: talk.lineID, workspace: workspace)
             }

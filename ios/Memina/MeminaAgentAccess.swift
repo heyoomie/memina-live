@@ -316,7 +316,7 @@ private nonisolated final class MeminaAgentAccessNoRedirect: NSObject, URLSessio
     }
 
     func scheduleLibrarySync(_ library: PeopleStore) {
-        guard !library.isDemo, let identity = pairing.client?.serverIdentity,
+        guard let identity = pairing.client?.serverIdentity,
               read(Self.librariesKey)[identity] != nil else { return }
         // Coalesce requests during upload or retry. Each pass reads the latest saved data.
         syncRequested = true
@@ -335,7 +335,6 @@ private nonisolated final class MeminaAgentAccessNoRedirect: NSObject, URLSessio
     }
 
     func synchronizeLibrary(_ library: PeopleStore) async throws {
-        guard !library.isDemo else { return }
         syncRequested = true
         guard !syncing else { return }
         syncing = true

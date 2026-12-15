@@ -2,7 +2,6 @@ import AVFoundation
 import Foundation
 import Observation
 
-/// Account voice is independent of People, demo libraries and unfinished guest enrollments.
 @MainActor @Observable
 final class MeminaOwnVoiceStore {
     struct Sample: Codable {

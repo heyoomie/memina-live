@@ -79,13 +79,13 @@ struct PersonProfileView: View {
         .task(id: memoryScope) {
             guard person != nil, store === session.people else { return }
             await memory.connect(person: personID, pairing: session.serverPairing,
-                                 demo: session.demoEnabled, observesChanges: false)
+                                 observesChanges: false)
         }
         .onChange(of: store.visiblePeople.map(\.id)) { _, ids in if !ids.contains(personID) { dismiss() } }
     }
 
     private var memoryScope: String {
-        "\(personID)-\(session.demoEnabled)-\(session.serverPairing.baseURLText)-\(session.serverPairing.token)"
+        "\(personID)-\(session.serverPairing.baseURLText)-\(session.serverPairing.token)"
     }
 
     // "Back to talk" reads as "Talk" beside the chevron, matching "People".

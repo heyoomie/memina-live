@@ -187,11 +187,6 @@ final class AudioService: NSObject, AVAudioRecorderDelegate {
         AudioSessionOwnership.shared.release(sessionID)
     }
 
-    /// Playback can read a bundled example; recording and deletion always use user storage.
-    static func playbackURL(filename: String) -> URL {
-        MeminaDemoTalkAudio.bundledURL(filename: filename) ?? recordingURL(filename: filename)
-    }
-
     static func recordingURL(filename: String) -> URL {
         return URL.applicationSupportDirectory
             .appending(path: "Recordings", directoryHint: .isDirectory)

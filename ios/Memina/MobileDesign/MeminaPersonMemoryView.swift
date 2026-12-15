@@ -15,7 +15,7 @@ struct MeminaPersonMemoryPage: View {
     @State private var deletingFact: MeminaMemoryFact?
     /// Where the latest Load more started, so the new details settle out of glyphs as they arrive.
     @State private var arrival: (from: Int, at: Date)?
-    private var context: String { "\(person.id)-\(session.demoEnabled)-\(session.serverPairing.baseURLText)-\(session.serverPairing.token)-\(scenePhase == .active)" }
+    private var context: String { "\(person.id)-\(session.serverPairing.baseURLText)-\(session.serverPairing.token)-\(scenePhase == .active)" }
     var body: some View {
         MeminaPersonDetailsPage(title: "Details", backLabel: "Back to person", contextTitle: store.person(person.id)?.fullName ?? person.fullName) {
             ScrollView {
@@ -60,8 +60,7 @@ struct MeminaPersonMemoryPage: View {
                 }
         }.task(id: context) {
             guard scenePhase == .active else { return }
-            var examples: [String: [MeminaMemorySource]] = [:]
-            await memory.connect(person: person.id, pairing: session.serverPairing, demo: session.demoEnabled, exampleSources: examples)
+            await memory.connect(person: person.id, pairing: session.serverPairing)
         }.safeAreaInset(edge: .bottom) {
             if memory.loaded && !memory.needsPairing {
                 VStack(spacing: 8) {

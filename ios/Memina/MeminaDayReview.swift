@@ -88,27 +88,4 @@ nonisolated struct MeminaDayReview: Codable, Identifiable, Equatable, Sendable {
                     decisions: analysis.findings.filter { $0.kind == .decision }.count,
                     plans: duePlans(plans, in: data.interval))
     }
-
-    /// A demo may include pending talks, but a day without any recordings has no review.
-    @MainActor static func demoReading(_ data: MeminaHomeDashboardSnapshot, plans: [ProfilePlan]) -> Self? {
-        guard !data.records.isEmpty else { return nil }
-        let analysis = data.analysis
-        if let ready = prepare(data, analysis: analysis, plans: plans) { return ready }
-        let talks = data.records.map { record in
-            Talk(id: record.id, title: record.title,
-                 summary: record.talk.flatMap(summary) ?? (record.pending?.failedOnServer == true
-                    ? String(memina: "Processing failed") : String(memina: "This conversation is still being prepared")),
-                 startedAt: record.start, excerpt: record.talk?.isTranscriptExcerpt == true)
-        }
-        let results = data.records.compactMap(\.talk).flatMap { talk in
-            MeminaTalkContent(talk: talk).results.filter { result in
-                result.planKind != nil && !plans.contains { $0.id == result.id && $0.sourceTalkID == talk.id && ($0.isConfirmed || $0.dismissedAt != nil) }
-            }
-        }
-        return Self(date: data.interval.start, seconds: data.seconds, people: data.participants.count, talks: talks,
-                    tasks: results.filter { $0.kind == .task }.count, meetings: results.filter { $0.kind == .meeting }.count,
-                    decisions: analysis.findings.filter { $0.kind == .decision }.count,
-                    plans: duePlans(plans, in: data.interval),
-                    analysisNotice: MeminaHomeDashboardSnapshot.status(analysis) == nil ? nil : String(memina: "Some conversation results are not ready yet"))
-    }
 }

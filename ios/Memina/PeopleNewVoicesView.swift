@@ -294,7 +294,7 @@ struct PeopleVoiceIdentificationView: View {
 
     private var canListen: Bool {
         guard sourceLine != nil, let filename = sourceTalk?.audioFilename else { return false }
-        return FileManager.default.fileExists(atPath: AudioService.playbackURL(filename: filename).path)
+        return FileManager.default.fileExists(atPath: AudioService.recordingURL(filename: filename).path)
     }
 
     private func listenButton(_ excerpt: String) -> some View {

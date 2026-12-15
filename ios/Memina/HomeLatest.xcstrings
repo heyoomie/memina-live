@@ -411,47 +411,6 @@
         }
       }
     },
-    "Deletion is available in your library": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deletion is available in your library"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удаление доступно в своей библиотеке"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Puedes eliminar en tu biblioteca"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Löschen ist in deiner Bibliothek verfügbar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La suppression est disponible dans votre bibliothèque"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A eliminação está disponível na tua biblioteca"
-          }
-        }
-      }
-    },
     "Wait for the current recording to finish": {
       "extractionState": "manual",
       "localizations": {

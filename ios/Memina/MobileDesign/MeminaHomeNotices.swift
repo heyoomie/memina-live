@@ -59,15 +59,13 @@ struct MeminaHomeNotices: View {
         let pending: [ConversationCaptureModel.Pending]
     }
 
-    private var showsRealLibrary: Bool { !session.demoEnabled || session.usesOwnLibrary }
-    private var updatesQueue: Bool { isVisible && showsRealLibrary }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { tick in
             let store = session.people
             let library = LibraryKey(store: ObjectIdentifier(store), revision: store.revision, language: MeminaLanguage.shared.current)
             let day = summaryDay(at: tick.date)
-            let pending = showsRealLibrary ? session.pendingRecordings : []
+            let pending = session.pendingRecordings
             let digestKey = DigestKey(library: library, day: day, pending: pending)
             let currentlyReady = loadedDigest == digestKey ? digest : nil
             let items = cards(pending: pending, review: currentlyReady)
@@ -81,8 +79,8 @@ struct MeminaHomeNotices: View {
                 // A resolved device issue can surface again if it recurs.
                 dismissed.subtract(previous.subtracting(current))
             }
-            .task(id: updatesQueue ? digestKey : nil) {
-                guard updatesQueue, loadedDigest != digestKey else { return }
+            .task(id: isVisible ? digestKey : nil) {
+                guard isVisible, loadedDigest != digestKey else { return }
                 let snapshot = MeminaHomeDashboardSnapshot(talks: store.profileTalks, pending: pending,
                     people: store.visiblePeople, plans: store.profilePlans,
                     filter: .init(range: day...day), now: tick.date)
@@ -139,7 +137,7 @@ struct MeminaHomeNotices: View {
         let band = session.bandStatus
         if band.connected, let percent = band.batteryPercent, (0...20).contains(percent) { items.append(Self.battery(percent)) }
         if !reviewedSettings { items.append(Self.settings) }
-        if showsRealLibrary, let review, review.date.timeIntervalSince1970 != reviewedSummaryDay {
+        if let review, review.date.timeIntervalSince1970 != reviewedSummaryDay {
             items.append(Self.summary(for: review.date))
         }
         return items

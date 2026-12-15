@@ -159,9 +159,6 @@ nonisolated struct MeminaMemoryConfirmation: Identifiable {
     @ObservationIgnored private let transport: URLSession?
     private var accountId: String?
     @ObservationIgnored private var personId = ""
-    @ObservationIgnored private var demo = false
-    @ObservationIgnored private var demoFacts: [MeminaMemoryFact] = []
-    @ObservationIgnored private var demoSources: [String: [MeminaMemorySource]] = [:]
     @ObservationIgnored private var uncertainPages = 1
     @ObservationIgnored private var epoch = 0
     @ObservationIgnored private var pending: (String, String, MeminaMemoryMutation)?
@@ -178,27 +175,18 @@ nonisolated struct MeminaMemoryConfirmation: Identifiable {
         self.sleep = sleep
     }
 
-    func connect(person: UUID, pairing: LocalServerPairing, demo: Bool,
-                 exampleSources: [String: [MeminaMemorySource]] = [:], observesChanges: Bool = true) async {
-        if demo && self.demo && personId == person.uuidString && loaded {
-            refreshDemoFacts(); error = nil; return
-        }
+    func connect(person: UUID, pairing: LocalServerPairing, observesChanges: Bool = true) async {
         let url = try? MeminaMemoryClient.memoryURL(pairing.baseURLText)
-        let sameScope = personId == person.uuidString && self.demo == demo && client?.baseURL == url && client?.token == pairing.token
+        let sameScope = personId == person.uuidString && client?.baseURL == url && client?.token == pairing.token
         epoch += 1
         if !sameScope {
             resetConfirmations()
             facts = []; uncertain = []; loaded = false; nextCursor = nil; uncertainCursor = nil
             uncertainPages = 1
-            client = nil; accountId = nil; pending = nil; pendingNew = nil; demoSources = [:]
+            client = nil; accountId = nil; pending = nil; pendingNew = nil
         }
-        error = nil; if !sameScope { notice = nil }; personId = person.uuidString; self.demo = demo
-        needsPairing = !demo && !pairing.isConfigured
-        if demo {
-            demoFacts = Self.samples(person: personId, sourceCounts: exampleSources.mapValues(\.count))
-            demoSources = Dictionary(uniqueKeysWithValues: demoFacts.map { ($0.id, exampleSources[$0.key] ?? []) })
-            refreshDemoFacts(); loaded = true; return
-        }
+        error = nil; if !sameScope { notice = nil }; personId = person.uuidString
+        needsPairing = !pairing.isConfigured
         guard !needsPairing, let base = try? MeminaMemoryClient.memoryURL(pairing.baseURLText) else { return }
         client = .init(baseURL: base, token: pairing.token)
         if let transport { client?.session = transport }
@@ -230,7 +218,6 @@ nonisolated struct MeminaMemoryConfirmation: Identifiable {
         }
     }
     func refresh() async {
-        if demo { refreshDemoFacts(); return }
         do {
             if accountId == nil, let client {
                 let session: MeminaMemorySession = try await client.request("session")
@@ -277,18 +264,12 @@ nonisolated struct MeminaMemoryConfirmation: Identifiable {
         nextCursor = cursor; loaded = true
     }
 
-    private func refreshDemoFacts() {
-        facts = demoFacts.filter(\.mainVisible)
-        uncertain = demoFacts.filter { !$0.mainVisible && $0.status != "deleted" }
-    }
-
     func loadUncertain(more: Bool = false) async {
         if more && (busy || uncertainCursor == nil) { return }
         while busy {
             do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
         }
         guard !Task.isCancelled else { return }
-        if demo { refreshDemoFacts(); return }
         guard let client else { return }
         let readEpoch = epoch
         busy = true; defer { busy = false }
@@ -320,23 +301,18 @@ nonisolated struct MeminaMemoryConfirmation: Identifiable {
         }
     }
     func allows(_ fact: MeminaMemoryFact) -> Bool {
-        fact.personId == personId && (demo ? fact.accountId == "examples" : fact.accountId == accountId)
+        fact.personId == personId && fact.accountId == accountId
     }
     func detail(_ id: String) async throws -> MeminaMemoryFact {
-        if demo, let fact = demoFacts.first(where: { $0.id == id }) { return fact }
         guard let client else { throw URLError(.notConnectedToInternet) }
         let receipt: MeminaMemoryReceipt = try await client.request("facts/" + id + "/details")
         return try checked([receipt.fact])[0]
     }
     func sources(_ id: String, after: String? = nil) async throws -> MeminaMemorySourcePage {
-        if demo {
-            return .init(sources: after == nil ? (demoSources[id] ?? []) : [], nextCursor: nil)
-        }
         guard let client else { throw URLError(.notConnectedToInternet) }
         return try await client.request("facts/" + id + "/sources", query: [.init(name: "limit", value: "20")] + (after.map { [.init(name: "after", value: $0)] } ?? []))
     }
     func history(_ id: String, after: Int? = nil) async throws -> MeminaMemoryHistoryPage {
-        if demo { return .init(history: [], nextCursor: nil) }
         guard let client else { throw URLError(.notConnectedToInternet) }
         return try await client.request("facts/" + id + "/history", query: [.init(name: "limit", value: "20")] + (after.map { [.init(name: "after", value: String($0))] } ?? []))
     }
@@ -406,23 +382,14 @@ nonisolated struct MeminaMemoryConfirmation: Identifiable {
         }
         do {
             let changed: MeminaMemoryFact
-            if demo {
-                var next = fact; next.version += 1; next.status = operation == "delete" ? "deleted" : "active"
-                next.confidenceLevel = operation == "delete" ? "low" : "high"; if let value { next.value = value }
-                if let title { next.customTitle = title }
-                demoFacts.removeAll { $0.id == fact.id }; demoFacts.append(next); changed = next
-            } else {
-                guard let client, let pending else { return nil }
-                let path = "facts/" + fact.id + (operation == "confirm" ? "/confirm" : "")
-                let receipt: MeminaMemoryReceipt = try await client.request(path, method: operation == "confirm" ? "POST" : operation == "delete" ? "DELETE" : "PATCH", body: try MeminaMemoryClient.encode(pending.2))
-                guard mutationScope == scopeID, !Task.isCancelled else { return nil }
-                changed = try checked([receipt.fact])[0]
-            }
-            pending = nil; facts.removeAll { $0.id == changed.id }; uncertain.removeAll { $0.id == changed.id }
+            guard let client, let pending else { return nil }
+            let path = "facts/" + fact.id + (operation == "confirm" ? "/confirm" : "")
+            let receipt: MeminaMemoryReceipt = try await client.request(path, method: operation == "confirm" ? "POST" : operation == "delete" ? "DELETE" : "PATCH", body: try MeminaMemoryClient.encode(pending.2))
+            guard mutationScope == scopeID, !Task.isCancelled else { return nil }
+            changed = try checked([receipt.fact])[0]
+            self.pending = nil; facts.removeAll { $0.id == changed.id }; uncertain.removeAll { $0.id == changed.id }
             if changed.mainVisible { facts.append(changed) }
-            if !demo {
-                do { try await fetchMain(reset: true) } catch { self.error = Self.message(error) }
-            }
+            do { try await fetchMain(reset: true) } catch { self.error = Self.message(error) }
             return changed
         } catch {
             if mutationScope == scopeID, !Task.isCancelled { self.error = Self.message(error) }
@@ -442,45 +409,20 @@ nonisolated struct MeminaMemoryConfirmation: Identifiable {
         }
         do {
             let fact: MeminaMemoryFact
-            if demo {
-                let conflict = !multiple && demoFacts.contains { $0.key == key && $0.status != "deleted" && $0.value != value }
-                if conflict {
-                    demoFacts = demoFacts.map { row in
-                        var row = row
-                        if row.key == key && row.status != "deleted" { row.status = "disputed"; row.confidenceLevel = "low" }
-                        return row
-                    }
-                }
-                fact = .init(id: UUID().uuidString, accountId: "examples", personId: personId, factType: "personal", key: key, value: value, status: conflict ? "disputed" : "active", version: 1, confidenceLevel: conflict ? "low" : "high", sourceCount: 0, openConflictCount: 0, customTitle: title)
-                demoFacts.append(fact)
-            }
-            else {
-                guard let client, let pendingNew else { return false }
-                let receipt: MeminaMemoryReceipt = try await client.request("facts", method: "POST", body: try MeminaMemoryClient.encode(pendingNew))
-                fact = try checked([receipt.fact])[0]
-            }
-            pendingNew = nil
+            guard let client, let pendingNew else { return false }
+            let receipt: MeminaMemoryReceipt = try await client.request("facts", method: "POST", body: try MeminaMemoryClient.encode(pendingNew))
+            fact = try checked([receipt.fact])[0]
+            self.pendingNew = nil
             if !fact.mainVisible {
                 facts.removeAll { $0.key == fact.key && $0.factType == fact.factType }; uncertain.append(fact)
                 notice = String(memina: "This detail needs confirmation")
             }
             else { facts.removeAll { $0.id == fact.id }; facts.append(fact) }
-            if demo { refreshDemoFacts() }
-            else {
-                do { try await fetchMain(reset: true) } catch { self.error = Self.message(error) }
-            }
+            do { try await fetchMain(reset: true) } catch { self.error = Self.message(error) }
             return true
         } catch { self.error = Self.message(error); return false }
     }
     private static func message(_ error: Error) -> String {
         (error as? MeminaMemoryError)?.errorDescription ?? String(memina: "Could not reach your memory server, try again when it is available")
-    }
-    static func samples(person: String, sourceCounts: [String: Int] = [:]) -> [MeminaMemoryFact] {
-        let seed = person.unicodeScalars.reduce(0) { $0 + Int($1.value) }
-        let birthday = ["14 February", "3 May", "22 September", "6 December", "17 July"][seed % 5]
-        let flowers = ["Peonies and white tulips", "Sunflowers", "White roses", "Lilies", "Wildflowers"][seed % 5]
-        return [("birthday", birthday, "high"), ("favorite_flowers", flowers, "medium"), ("hometown", "Valencia", "low")].enumerated().map { index, row in
-            .init(id: "998F414D-C8A6-4C80-89A5-746CA44B6F0\(index)", accountId: "examples", personId: person, factType: "personal", key: row.0, value: row.1, status: "active", version: 1, confidenceLevel: row.2, sourceCount: sourceCounts[row.0] ?? 0, openConflictCount: 0)
-        }
     }
 }

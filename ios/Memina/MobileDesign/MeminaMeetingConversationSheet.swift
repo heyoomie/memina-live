@@ -276,7 +276,7 @@ struct MeminaMeetingConversationSheet: View {
                     playbackTimeline = MeminaTalkTimeline(voices: voices, duration: player.duration)
                 }
                 guard waveform.isEmpty else { return }
-                let result = try? await MeminaTalkWaveform.read(AudioService.playbackURL(filename: filename), bins: 128)
+                let result = try? await MeminaTalkWaveform.read(AudioService.recordingURL(filename: filename), bins: 128)
                 if !Task.isCancelled { waveform = result?.peaks ?? [] }
             }
             .task {
@@ -1461,16 +1461,15 @@ struct MeminaQuestionBar: View {
     private func send() {
         guard canSend else { return }
         let session = session
-        let preview = session.usesTalkChatExamples
         let started: Bool
         switch context {
         case .talk(let talk, let meetingID):
             let id = talk.id
-            started = chat.send(question, preview: preview, focusedTalkID: id, focusedMeetingID: meetingID) { question in
+            started = chat.send(question, focusedTalkID: id, focusedMeetingID: meetingID) { question in
                 try await session.askAgentAboutTalk(question, talkID: id, meetingID: meetingID)
             }
         case .person(let personID):
-            started = chat.send(question, preview: preview, focusedPersonID: personID) { question in
+            started = chat.send(question, focusedPersonID: personID) { question in
                 try await session.askAgentAboutPerson(question, personID: personID)
             }
         }

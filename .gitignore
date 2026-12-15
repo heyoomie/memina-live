@@ -21,11 +21,3 @@ build/
 *.sqlite*
 *.wav
 *.m4a
-!/ios/Memina/Resources/DemoTalks/memina-demo-talk-coffee.m4a
-!/ios/Memina/Resources/DemoTalks/memina-demo-talk-release.m4a
-!/ios/Memina/Resources/DemoTalks/memina-demo-talk-research.m4a
-!/ios/Memina/Resources/DemoTalks/memina-demo-talk-river.m4a
-!/ios/Memina/Resources/VoiceSamples/voices-ana.m4a
-!/ios/Memina/Resources/VoiceSamples/voices-marco.m4a
-!/ios/Memina/Resources/VoiceSamples/voices-narrator.m4a
-!/ios/Memina/Resources/VoiceSamples/voices-yuki.m4a

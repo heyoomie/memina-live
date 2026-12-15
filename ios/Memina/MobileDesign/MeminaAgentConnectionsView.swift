@@ -298,13 +298,13 @@ private struct MeminaAgentConnectionEditor: View {
     private var filteredTalks: [ProfileTalk] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return library.profileTalks.filter { talk in
-            !library.isDemo && (term.isEmpty || talk.title.localizedStandardContains(term) || talk.summary.localizedStandardContains(term))
+            (term.isEmpty || talk.title.localizedStandardContains(term) || talk.summary.localizedStandardContains(term))
         }
         .sorted { $0.startedAt > $1.startedAt }
     }
 
     private var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (wholeLibrary || !selected.isEmpty) && !library.isDemo
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (wholeLibrary || !selected.isEmpty)
             && (mode == .local || (remoteURL != nil && !oauthClient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
     }
 
@@ -558,7 +558,7 @@ private struct MeminaAgentConnectionEditor: View {
     }
 
     private func save() async throws {
-        let chosen = wholeLibrary ? [] : library.profileTalks.filter { selected.contains($0.id) && !library.isDemo }
+        let chosen = wholeLibrary ? [] : library.profileTalks.filter { selected.contains($0.id) }
         guard wholeLibrary || (chosen.count == selected.count && !chosen.isEmpty) else {
             error = String(memina: "A selected Talk is no longer available")
             selected = Set(chosen.map(\.id))

@@ -25,10 +25,6 @@ struct MeminaAppSettingsView: View {
                 VStack(alignment: .leading, spacing: 24) {
                     daySummary
                     app
-                    VStack(alignment: .leading, spacing: 8) {
-                        MeminaSettingsHeading("Library")
-                        MeminaLibrarySwitch()
-                    }
                     data
                 }
                 .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 20)

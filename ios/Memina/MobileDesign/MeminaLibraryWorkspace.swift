@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 
-/// An explicit real-data workspace, separate from every demo-library level.
 @MainActor @Observable
 final class MeminaLibraryWorkspace {
     let store: PeopleStore
