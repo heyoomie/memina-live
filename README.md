@@ -1,6 +1,6 @@
 # Memina
 
-Memina is an iPhone app that helps you remember what you agreed to in a conversation.
+Memina combines a wristband and an AI-powered app to help you remember who said what and what you agreed to do next.
 
 <p align="center">
   <img src="assets/home.png" width="31%" alt="Memina home screen with today’s tasks and next meeting">
