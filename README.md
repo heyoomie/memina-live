@@ -1,6 +1,6 @@
 # Memina
 
-Memina combines a wristband and an AI-powered app to help you remember who said what and what you agreed to do next.
+Memina is a project focused on helping people perform better throughout the day with a wearable AI assistant that turns conversations into tasks and plans.
 
 <p align="center">
   <img src="assets/home.png" width="31%" alt="Memina home screen with today’s tasks and next meeting">
