@@ -34,11 +34,40 @@ private struct BandBareButton<Label: View>: View {
     }
 }
 
-/// The MDS 44 pt back control shared by every owned page header.
-struct BandBackButton: View {
-    var action: () -> Void
+/// The larger back arrow and the compact inline link share the chat arrow outline.
+enum MeminaNavigationArrow: View {
+    case back, forward
+
     var body: some View {
-        MDSIconButton(icon: "arrow-left", label: "Back", action: action)
+        T3ChatArrow()
+            .rotationEffect(.degrees(self == .back ? -90 : 90))
+            .scaleEffect(self == .back ? 1.6 : 1)
+            .foregroundStyle(self == .back ? MeminaT3.text : MeminaT3.primary)
+            .flipsForRightToLeftLayoutDirection(true)
+    }
+}
+
+/// Center the 44 pt back target on the leading icon column and align the title at 56 pt.
+extension View {
+    func meminaPageHeaderInsets() -> some View {
+        padding(.leading, 12).padding(.trailing, 16).padding(.bottom, 4)
+    }
+}
+
+struct BandBackButton: View {
+    var label: LocalizedStringResource = "Back"
+    var action: () -> Void
+    @State private var activation = 0
+
+    var body: some View {
+        Button {
+            activation &+= 1
+            action()
+        } label: {
+            MeminaNavigationArrow.back
+        }
+        .buttonStyle(MDSIconPressStyle(activation: activation))
+        .accessibilityLabel(Text(memina: label))
     }
 }
 

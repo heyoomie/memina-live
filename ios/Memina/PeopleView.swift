@@ -67,6 +67,7 @@ struct PeopleView: View {
     @State private var voicesCollapsed = false
     @State private var knownPeopleCollapsed = false
     @State private var namingVoice: UnassignedVoice?
+    @State private var appliedVoiceFixture = false
     @State private var lastProfilesRefresh: Date?
     @State private var openPersonActions: AnyHashable?
     @State private var query = ""
@@ -80,7 +81,7 @@ struct PeopleView: View {
 
     private func filteredPeople(_ search: String) -> [PersonProfile] {
         let participants = scopedToHome ? summary.content(
-            store: store, pending: session.pendingRecordings,
+            store: store, pending: store.isDemo ? [] : session.pendingRecordings,
             filter: session.libraryDateFilter, now: .now
         ).participantIDs : nil
         return store.visiblePeople.filter {
@@ -123,14 +124,16 @@ struct PeopleView: View {
                                       favoritesTitle: String(memina: "Likes"),
                                       favoritesIcon: "heart", favoritesColor: MeminaLikeStyle.color,
                                       onFocusChanged: { searchFocused = $0 })
-                        Button { enrollmentPresented = true } label: {
-                            // A bare accent icon: icon buttons never sit on a tile of their own.
-                            MeminaPieceIcon("plus", size: 21)
-                                .frame(width: T3TalksSearch.controlSize, height: T3TalksSearch.controlSize)
-                                .contentShape(.rect)
-                                .foregroundStyle(MeminaAppearance.accent)
-                        }.buttonStyle(MeminaSoftPressStyle()).accessibilityLabel("Add voice profile")
-                            .accessibilityIdentifier("people-voice-setup").disabled(session.ownLibrary.busy)
+                        if session.usesOwnLibrary {
+                            Button { enrollmentPresented = true } label: {
+                                // A bare accent icon: icon buttons never sit on a tile of their own.
+                                MeminaPieceIcon("plus", size: 21)
+                                    .frame(width: T3TalksSearch.controlSize, height: T3TalksSearch.controlSize)
+                                    .contentShape(.rect)
+                                    .foregroundStyle(MeminaAppearance.accent)
+                            }.buttonStyle(MeminaSoftPressStyle()).accessibilityLabel("Add voice profile")
+                                .accessibilityIdentifier("people-voice-setup").disabled(session.developer.busy)
+                        }
                     }
                     .padding(.bottom, T3TalksSearch.bottomSpacing)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { searchRowHeight = $0 }
@@ -146,7 +149,7 @@ struct PeopleView: View {
                         knownPeopleSection(filteredPeople, search: search)
                     } else if favoritesOnly || filteredNewVoices.isEmpty {
                         let state = PeopleEmptyState(searching: !search.isEmpty, likes: favoritesOnly,
-                                                     participants: scopedToHome, canAdd: store === session.ownLibrary.store,
+                                                     participants: scopedToHome, canAdd: session.usesOwnLibrary,
                                                      libraryEmpty: store.visiblePeople.isEmpty && store.newVoices.isEmpty)
                         MeminaMiEmptyState(title: state.title, message: state.message,
                             titleIdentifier: state.isWelcome ? "people-empty-title" : "mi-empty-title",
@@ -190,15 +193,21 @@ struct PeopleView: View {
             }
             .task(id: isVisible) {
                 guard isVisible else { return }
+                #if DEBUG
+                if !appliedVoiceFixture {
+                    appliedVoiceFixture = true
+                    PeopleVoiceIdentificationFixture.apply(to: store)
+                }
+                #endif
                 // Returning to People refreshes at most once a minute.
-                if let client = session.serverPairing.client, !session.ownLibrary.checking,
+                if session.usesOwnLibrary, let client = session.serverPairing.client, !session.developer.checking,
                    lastProfilesRefresh.map({ Date.now.timeIntervalSince($0) > 60 }) ?? true {
-                    await session.ownLibrary.refreshProfiles(using: client)
+                    await session.developer.refreshProfiles(using: client)
                     if !Task.isCancelled { lastProfilesRefresh = .now }
                 }
             }
             .navigationDestination(isPresented: $enrollmentPresented) {
-                MeminaEnrollmentView(workspace: session.ownLibrary, pairing: session.serverPairing, personID: nil)
+                MeminaDevEnrollmentView(workspace: session.developer, pairing: session.serverPairing, personID: nil)
             }
             // A person and a talk have distinct route types, so no lookup decides what an ID means
             .navigationDestination(for: PersonRoute.self) { route in
@@ -209,6 +218,9 @@ struct PeopleView: View {
             .navigationDestination(for: UUID.self) { id in
                 MeminaTalkDetailView(talkID: id, store: store, opensTranscript: true, backAccessibilityLabel: String(memina: "Back to person"))
             }
+            #if DEBUG
+            .modifier(PersonProfilePreviewRoute(store: store))
+            #endif
             .bandSheet(item: $editor, onDismiss: { store.activateEditUndo() }) { target in
                 PersonEditorView(target: target, store: store)
             }
@@ -377,7 +389,7 @@ struct PersonCard: View {
 
     var body: some View {
         TimelineView(.everyMinute) { tick in
-            let now = tick.date
+            let now = MeminaTestClock.fixtureNow(tick.date)
             let tasks = plans.filter(\.isPendingTask)
             let meetings = plans.filter { $0.kind == .meeting && ($0.date ?? .distantPast) >= now }
             card(now: now, tasks: tasks, meetings: meetings)
@@ -576,3 +588,7 @@ struct PeopleIdentityHeader<Title: View, Detail: View>: View {
 /// The shared press feedback under its earlier name, for files of other packages that still use it.
 /// It now honours Reduce animations like every other MeminaSoftPressStyle.
 typealias PeoplePressStyle = MeminaSoftPressStyle
+
+#if DEBUG
+#Preview("People") { MeminaNavigationCanvas(initialTab: .people) }
+#endif

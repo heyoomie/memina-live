@@ -15,7 +15,7 @@ struct PersonProfilePlans: View {
         let plans = PersonPlanIndex(store.profilePlans, includesDrafts: true).plans(for: personID, talks: talks)
         let drafts = MeminaHomeDraft.load(from: store, plans: plans, conversations: talks)
         TimelineView(.everyMinute) { tick in
-            let now = tick.date
+            let now = MeminaTestClock.fixtureNow(tick.date, calendar: calendar)
             let meeting = plans.first { plan in
                 plan.isConfirmed && plan.kind == .meeting && (plan.date ?? .distantPast) >= now
             }

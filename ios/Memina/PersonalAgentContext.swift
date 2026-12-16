@@ -340,6 +340,7 @@ nonisolated struct PersonalAgentUsage: Decodable, Sendable, Equatable {
 }
 
 nonisolated enum PersonalAgentContextError: Error {
+    case demoData
     case emptyQuestion
     case tooManyPeople
     case tooManyPlans
@@ -352,9 +353,18 @@ nonisolated enum PersonalAgentContextError: Error {
 
 @MainActor
 extension AppSession {
+    var usesTalkChatExamples: Bool {
+        #if DEBUG
+        if MeminaLaunchOptions.current.contains(.homeFixture) || MeminaLaunchOptions.current.contains(.homeTasksFixture) {
+            return true
+        }
+        #endif
+        return demoEnabled
+    }
+
     func askAgentAboutTalk(_ question: String, talkID: UUID, meetingID: UUID? = nil,
                            thinkLonger: Bool = false) async throws -> PersonalAgentResponse {
-        guard people.profileTalks.contains(where: { $0.id == talkID }) else {
+        guard let talk = people.profileTalks.first(where: { $0.id == talkID }) else {
             throw PersonalAgentContextError.talkUnavailable
         }
         let chat = assistantChat
@@ -363,6 +373,24 @@ extension AppSession {
             people.activeProfilePlans.first { $0.id == id && $0.kind == .meeting && $0.dismissedAt == nil }
         }
         if meetingID != nil, meeting == nil { throw PersonalAgentContextError.meetingUnavailable }
+        if usesTalkChatExamples {
+            try await Task.sleep(for: .milliseconds(850))
+            if let meeting {
+                let details = [meeting.notes, meeting.location,
+                               meeting.date.map { ProfileCopy.date($0, format: "MMM d, h:mm a") } ?? "",
+                               meeting.personIDs.compactMap { people.person($0)?.fullName }.formatted(.list(type: .and))]
+                let message = ([meeting.title] + details.filter { !$0.isEmpty }).joined(separator: "\n\n")
+                let sources = (meeting.evidence ?? []).compactMap { evidence -> PersonalAgentResponse.Source? in
+                    guard evidence.talkID == talk.id,
+                          talk.transcript.contains(where: { $0.id == evidence.lineID && $0.text.contains(evidence.quote) }) else { return nil }
+                    return .init(talkID: talk.id, talkTitle: talk.title, talkStartedAt: talk.startedAt.ISO8601Format(),
+                        lineID: evidence.lineID, quote: evidence.quote, speakerName: nil, identityStatus: "unknown")
+                }
+                return .init(clientRequestID: UUID(), mode: "answer", message: message, claims: nil, sources: sources,
+                    plans: nil, metrics: [], draft: nil, confirmationRequired: false, usage: nil)
+            }
+            return try MeminaChatSample.response(to: question, talk: talk)
+        }
         let plans = meeting.map { [$0.id] } ?? people.activeProfilePlans.filter { $0.sourceTalkID == talkID }.map(\.id)
         return try await askPersonalAgent(question, talkIDs: [talkID], planIDs: Array(plans.prefix(30)),
             history: chat.history(before: pending), thinkLonger: thinkLonger, restrictToSelection: true) { text in
@@ -377,6 +405,15 @@ extension AppSession {
         }
         let talks = people.talks(for: person)
         let plans = PersonPlanIndex(people.activeProfilePlans, includesDrafts: true).plans(for: personID, talks: talks)
+        if usesTalkChatExamples {
+            try await Task.sleep(for: .milliseconds(850))
+            if let talk = talks.first {
+                return try MeminaChatSample.response(to: question, talk: talk, plans: plans, people: [person])
+            }
+            return .init(clientRequestID: UUID(), mode: "answer",
+                message: String(memina: "No talks with \(person.fullName) yet"),
+                claims: nil, sources: [], plans: nil, metrics: [], draft: nil, confirmationRequired: false, usage: nil)
+        }
         let keys = PersonalAgentContext.searchKeys(question)
         let scored: [(id: UUID, date: Date, score: Int)] = talks.map { talk in
             let talkKeys = PersonalAgentContext.searchKeys(talk.title + " " + talk.summary)
@@ -399,6 +436,7 @@ extension AppSession {
     func askPersonalAgent(_ question: String, history: [PersonalAgentTurn] = [], thinkLonger: Bool = false,
                           now: Date = .now,
                           onText: (@MainActor @Sendable (String) -> Void)? = nil) async throws -> PersonalAgentResponse {
+        guard !demoEnabled else { throw PersonalAgentContextError.demoData }
         let selection = PersonalAgentContext.select(question: question, store: people, now: now)
         return try await askPersonalAgent(question, talkIDs: selection.talkIDs, planIDs: selection.planIDs,
             history: history, thinkLonger: thinkLonger, canSearch: true, now: now, onText: onText)
@@ -409,6 +447,7 @@ extension AppSession {
                           restrictToSelection: Bool = false, focusedPersonID: UUID? = nil,
                           now: Date = .now,
                           onText: (@MainActor @Sendable (String) -> Void)? = nil) async throws -> PersonalAgentResponse {
+        guard !demoEnabled else { throw PersonalAgentContextError.demoData }
         guard let client = serverPairing.client else { throw PersonalAgentContextError.serverNotPaired }
         let selection = PersonalAgentContext.Selection(talkIDs: talkIDs, planIDs: planIDs, focusedPersonID: focusedPersonID)
         let response = try await PersonalAgentContext.ask(question, store: people, selection: selection, history: history,
@@ -423,8 +462,9 @@ extension AppSession {
         return restrictToSelection ? response : response.countingChart(store: people, now: now)
     }
 
+    /// Nil in examples, before pairing or when the server cannot say.
     func personalAgentUsage() async -> PersonalAgentUsage? {
-        guard let client = serverPairing.client else { return nil }
+        guard !demoEnabled, let client = serverPairing.client else { return nil }
         return try? await client.personalAgentUsage()
     }
 }
@@ -543,7 +583,6 @@ enum PersonalAgentContext {
             snapshot.history = Array(history.suffix(3))
             snapshot.thinkLonger = thinkLonger
             snapshot.canSearch = !restrictToSelection && canSearch && searched == nil
-            snapshot.searchedFor = searched?.query ?? ""
             snapshot = snapshot.fitted()
             try Task.checkCancellation()
             let response = try await send(snapshot)
@@ -658,6 +697,7 @@ enum PersonalAgentContext {
                      language: MeminaAppLanguage = MeminaLanguage.shared.current,
                      requestID: UUID = UUID(), searchText: String = "",
                      restrictToSelection: Bool = false, focusedPersonID: UUID? = nil) throws -> PersonalAgentRequest {
+        guard !store.isDemo else { throw PersonalAgentContextError.demoData }
         let question = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty && question.unicodeScalars.count <= 500 else {
             throw PersonalAgentContextError.emptyQuestion
@@ -806,12 +846,15 @@ enum PersonalAgentContext {
             PersonalAgentMetric(key: "upcoming_meetings", label: String(memina: "Upcoming meetings", in: language),
                 value: Double(upcomingMeetings), unit: "", period: "")
         ]
-        // Use the existing question field to name the target within the selected people.
-        // The text the user entered stays intact, including at the server's length limit.
-        let scopedQuestion = focusedPersonID.map { "Person profile \($0.uuidString)\n\(question)" } ?? question
-        return PersonalAgentRequest(clientRequestID: requestID, question: scopedQuestion.unicodeScalars.count <= 500 ? scopedQuestion : question,
+        // The profile is the local search scope. Keep its ID in searched_for if the
+        // prefix would push the unmodified question past the server's 500-scalar limit.
+        let scope = focusedPersonID.map { "Person profile \($0.uuidString)" }
+        let scopedQuestion = scope.map { "\($0)\n\(question)" } ?? question
+        let fits = scopedQuestion.unicodeScalars.count <= 500
+        return PersonalAgentRequest(clientRequestID: requestID, question: fits ? scopedQuestion : question,
             timeZone: timeZone.identifier, language: language.code, isDemo: false, contextIncomplete: true,
-            people: people, plans: plans, sources: sources, metrics: restrictToSelection ? [] : metrics, talks: Array(talks))
+            people: people, plans: plans, sources: sources, metrics: restrictToSelection ? [] : metrics, talks: Array(talks),
+            searchedFor: fits ? searchText : (scope ?? searchText))
     }
 
     private static func clipped(_ text: String, _ limit: Int) -> String {

@@ -88,7 +88,7 @@ struct MeminaHomeTasksSection: View {
 
     var body: some View {
         TimelineView(.everyMinute) { tick in
-            let now = tick.date
+            let now = MeminaTestClock.fixtureNow(tick.date, calendar: calendar)
             let tasks = MeminaPendingTasks.today(store.profilePlans, now: now, calendar: calendar, limit: page.limit,
                                                 importance: store.importanceIndex(at: now))
             VStack(alignment: .leading, spacing: 8) {
@@ -150,7 +150,7 @@ struct MeminaTasksPage: View {
 
     var body: some View {
         TimelineView(.everyMinute) { tick in
-            let now = tick.date
+            let now = MeminaTestClock.fixtureNow(tick.date, calendar: calendar)
             let importance = store.importanceIndex(at: now)
             let weeks = MeminaPendingTasks.weeks(store.profilePlans, calendar: calendar, importance: importance)
             let history = MeminaPendingTasks.weeks(store.profilePlans, calendar: calendar, importance: importance, completed: true)

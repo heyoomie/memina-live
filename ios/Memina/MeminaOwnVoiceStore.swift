@@ -2,6 +2,7 @@ import AVFoundation
 import Foundation
 import Observation
 
+/// Account voice is independent of People, demo libraries and unfinished guest enrollments.
 @MainActor @Observable
 final class MeminaOwnVoiceStore {
     struct Sample: Codable {
@@ -89,6 +90,8 @@ final class MeminaOwnVoiceStore {
         record.serverIdentity == nil || record.serverIdentity == client.serverIdentity
     }
 
+    // Explicit migration authorized by the owner on 4 October 2026.
+    // Exact existing IDs, never a name-based guess about another user.
     static let legacyPersonID = UUID(uuidString: "B9BCA0AB-12F6-4A3C-8019-86ED18EEA4E1")!
     static let legacyProfileID = UUID(uuidString: "89E08F7D-F2A6-4EF4-A3C1-0E71974BBAE8")!
 
@@ -332,4 +335,24 @@ final class MeminaOwnVoiceStore {
         profile.personID == personID && profile.sampleCount > 0 && profile.speechSeconds.isFinite && profile.speechSeconds > 0
     }
 
+    #if DEBUG
+    func prepareUITestFixture(options: MeminaLaunchOptions) {
+        guard fileURL == nil, options.contains(.ownVoiceSaved) || options.contains(.ownVoiceReview) else { return }
+        if let source = Bundle.main.url(forResource: "voices-narrator", withExtension: "m4a"),
+           let duration = (try? AVAudioPlayer(contentsOf: source))?.duration {
+            let filename = "own-voice-ui-sample.m4a"
+            let target = AudioService.recordingURL(filename: filename)
+            try? FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if let data = try? Data(contentsOf: source) {
+                try? data.write(to: target, options: .atomic)
+                let sample = Sample(filename: filename, duration: duration)
+                if options.contains(.ownVoiceReview) { record.pending = Pending(sample: sample, name: "Your voice"); return }
+                record.sample = sample
+            }
+        }
+        record.profiles = [ServerVoiceProfile(id: UUID(), personID: record.personID, name: "Your voice",
+                                              modelID: "ui-fixture", sampleCount: 1, speechSeconds: 32)]
+        record.updatedAt = .now
+    }
+    #endif
 }

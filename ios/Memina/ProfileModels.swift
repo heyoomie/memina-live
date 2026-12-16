@@ -45,7 +45,7 @@ struct ProfileTalk: Identifiable, nonisolated Codable, Equatable {
     var isTranscriptExcerpt = false
     var serverJobID: UUID?
     /// Sample results carry a job id only so their analysis validates, no server named their voices.
-    nonisolated var voicesNamedByServer: Bool { serverJobID != nil }
+    nonisolated var voicesNamedByServer: Bool { serverJobID != nil && analysis?.revision != MeminaDemoResults.revision }
     var serverAddress: String?
     // Stable credential digest, never the pairing token. Optional for earlier records.
     var serverCredentialIdentity: String?

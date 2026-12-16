@@ -438,7 +438,7 @@ struct MeminaHomeDraftCard: View {
     private let cardPadding: CGFloat = 14
     private let acceptHitInset: CGFloat = 3
 
-    private var canRemind: Bool { draft.date.map { $0 > Date.now } ?? false }
+    private var canRemind: Bool { draft.date.map { $0 > MeminaTestClock.fixtureNow() } ?? false }
     private var schedule: String {
         if draft.kind == .meeting, !draft.hasKnownDate { return String(memina: "Time not set") }
         return draft.schedule

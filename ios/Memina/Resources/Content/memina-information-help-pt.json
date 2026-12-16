@@ -1,0 +1,241 @@
+{
+  "introduction": "Passos práticos para a app atual, desde a escolha da biblioteca até à gravação de uma conversa, à revisão dos resultados e à exploração das ligações previstas",
+  "topics": [
+    {
+      "id": 1,
+      "title": "Comece pela sua biblioteca",
+      "shortTitle": "Primeiros passos",
+      "introduction": "A forma mais rápida de compreender a app é saber que biblioteca está a ver. As suas gravações e a biblioteca de exemplo são guardadas em separado.",
+      "paragraphs": [
+        {
+          "number": "1.1",
+          "title": "Encontre os controlos",
+          "text": "Toque no seu avatar ou nome no topo das Definições para abrir o perfil. Abaixo pode consultar o estado da Memina band, ajustar a app e gerir as ligações."
+        },
+        {
+          "number": "1.2",
+          "title": "Use as suas gravações",
+          "text": "Nas Definições da app, abra Biblioteca e escolha As suas gravações para trabalhar com as suas próprias conversas e perfis de voz. Escolha Exemplos para voltar à biblioteca de exemplo. Ambas as bibliotecas são mantidas quando muda, pelo que alterar a coleção visível não é uma ação de eliminação."
+        },
+        {
+          "number": "1.2.1",
+          "title": "Tamanho da biblioteca de exemplo",
+          "text": "Quando a biblioteca de exemplo é apresentada, escolha a quantidade de exemplos na secção Biblioteca das Definições da app. Os tamanhos disponíveis vão desde uma biblioteca vazia até coleções maiores. Isto altera os exemplos apresentados pela interface; não gera gravações suas."
+        },
+        {
+          "number": "1.2.2",
+          "title": "Quando a mudança não está disponível",
+          "text": "A mudança de biblioteca fica bloqueada enquanto uma gravação ou um processamento relacionado estiver em curso. Termine a gravação ou aguarde que a operação ativa conclua e, depois, mude de biblioteca. Tocar repetidamente não resolve uma captura por terminar."
+        },
+        {
+          "number": "1.3",
+          "title": "O seu nome e fotografia",
+          "text": "Abra o seu perfil para editar o seu nome e a sua imagem. O seu nome verdadeiro é apresentado tal como o introduziu. A app pode encurtar o apelido para uma inicial quando não há espaço suficiente, mas o perfil guardado mantém o nome completo."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Grave uma conversa",
+      "shortTitle": "Gravação",
+      "introduction": "Uma boa gravação começa com a biblioteca certa, o acesso ao microfone e um estado de gravação claro. Com Gravar com a Memina band ativado, o microfone da pulseira capta a conversa por Bluetooth; sem pulseira, é o iPhone que a grava.",
+      "paragraphs": [
+        {
+          "number": "2.1",
+          "title": "Antes de começar",
+          "text": "Use a biblioteca das suas gravações e abra Gravar conversa em Conversas. Nas Definições da app, em Voz, Gravar com a Memina band escolhe o microfone da pulseira; desative-o para gravar com o iPhone. Permita o acesso ao microfone quando o iPhone o pedir. Verifique se a pulseira ou o telefone estão num local onde as vozes se ouçam bem e avise as pessoas que participam de que está a gravar."
+        },
+        {
+          "number": "2.2",
+          "title": "Iniciar, pausar e retomar",
+          "text": "Use os controlos de gravação para iniciar a captura. O temporizador e o nível acompanham a sessão real do microfone. Pausa interrompe o avanço da captura; Retomar continua a mesma tomada. Um ecrã em pausa não deve ser confundido com uma gravação ativa."
+        },
+        {
+          "number": "2.2.1",
+          "title": "Interrupção de áudio",
+          "text": "Uma chamada ou outra interrupção de áudio pode pausar a gravação. Volte ao ecrã de gravação e consulte o respetivo estado antes de retomar. Se o ecrã indicar um erro, use a ação de recuperação visível em vez de presumir que o microfone ainda está a funcionar."
+        },
+        {
+          "number": "2.2.2",
+          "title": "Terminar a tomada",
+          "text": "Terminar fecha a gravação e guarda o áudio captado para o processamento. Mantenha a tomada original até estarem disponíveis os resultados de que precisa. Uma falha de processamento depois da captura não significa que tenha de gravar a conversa de novo."
+        },
+        {
+          "number": "2.3",
+          "title": "Depois de sair do ecrã",
+          "text": "O diário de gravações guardadas acompanha o trabalho pendente. Pode sair do ecrã de gravação e voltar a Conversas para consultar o estado existente. O envio e o processamento continuam a exigir que o servidor configurado esteja acessível."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Leia e verifique os resultados",
+      "shortTitle": "Resultados",
+      "introduction": "Use a gravação como fonte e os resultados gerados como apoio à leitura. A transcrição, o resumo e a análise são etapas separadas.",
+      "paragraphs": [
+        {
+          "number": "3.1",
+          "title": "Abra a conversa",
+          "text": "Abra uma conversa guardada em Conversas. A vista da conversa apresenta a informação atual e um caminho para a transcrição. Use os links para a origem e a informação de tempos, quando existirem, para voltar à parte da conversa que está na origem de um resultado."
+        },
+        {
+          "number": "3.1.1",
+          "title": "Etiquetas de falante",
+          "text": "Um falante com nome, uma correspondência possível e uma voz anónima são estados diferentes. Uma etiqueta de voz de aspeto familiar não estabelece uma identidade confirmada. Mantenha a incerteza visível quando verificar quem disse uma determinada frase."
+        },
+        {
+          "number": "3.2",
+          "title": "Verifique uma etapa por terminar",
+          "text": "Leia o estado da etapa afetada. Pode haver uma transcrição guardada enquanto o resumo ou a análise não estão disponíveis. Verificar o estado existente é diferente de pedir uma nova tentativa, e voltar a abrir uma página não deve, por si só, iniciar outra geração."
+        },
+        {
+          "number": "3.2.1",
+          "title": "Use uma nova tentativa explícita",
+          "text": "Se uma etapa falhou e oferece Tentar novamente, use essa ação uma vez e acompanhe o novo estado. Repetir tentativas enquanto o mesmo trabalho está pendente pode gerar confusão. Mantenha o áudio original e as etapas concluídas enquanto um resultado posterior é recuperado."
+        },
+        {
+          "number": "3.3",
+          "title": "Reveja as sugestões",
+          "text": "Uma tarefa ou reunião extraída é uma sugestão até a confirmar na app. Verifique a pessoa, a formulação, a data e o contexto. Uma conversa pode mencionar uma ideia sem criar um compromisso; por isso, reveja a formulação original antes de guardar o resultado."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Pessoas e a sua voz",
+      "shortTitle": "Vozes",
+      "introduction": "As pessoas guardadas ajudam a organizar as conversas. Os perfis de voz registados ajudam o servidor de processamento a comparar falantes, mas não dispensam a verificação de correspondências incertas.",
+      "paragraphs": [
+        {
+          "number": "4.1",
+          "title": "Adicione um perfil de voz",
+          "text": "Use a biblioteca de gravações reais ao adicionar uma voz guardada. Introduza os dados da pessoa através dos controlos de perfil disponíveis e siga o fluxo de gravação de voz. Uma pessoa de exemplo na biblioteca de exemplo não é o registo de alguém que tenha gravado."
+        },
+        {
+          "number": "4.2",
+          "title": "A sua própria voz",
+          "text": "As Definições da app incluem Atualizar perfil de voz, que abre a mesma configuração de voz que O seu perfil. Grave aí uma nova amostra quando o seu perfil de voz precisar de ser atualizado. Os dados de voz guardados mantêm-se até ser guardada uma nova amostra."
+        },
+        {
+          "number": "4.2.1",
+          "title": "Melhore a tomada",
+          "text": "Escolha um local silencioso, fale naturalmente e mantenha o microfone a uma distância constante. Faça uma pausa se outra pessoa interromper a amostra. Evite que um pequeno trecho da fala de outra pessoa passe a fazer parte de uma tomada destinada a representar uma só voz."
+        },
+        {
+          "number": "4.2.2",
+          "title": "Servidor original",
+          "text": "Os perfis de voz guardados pertencem ao servidor que os registou. Se um ecrã lhe pedir que volte a ligar-se ao servidor original, use essa ligação. Guardar outro endereço de servidor não transfere a voz registada para o novo servidor."
+        },
+        {
+          "number": "4.3",
+          "title": "Um falante desconhecido",
+          "text": "Uma etiqueta de desconhecido ou de correspondência possível significa que o sistema não estabeleceu, com segurança, uma identidade guardada para essa fala. É melhor manter a incerteza do que atribuir um nome familiar a cada voz de som semelhante."
+        },
+        {
+          "number": "4.4",
+          "title": "Remover um perfil",
+          "text": "Use os controlos de remoção do perfil e leia o resultado. A remoção de uma voz alojada no servidor exige a ligação adequada. Se a remoção falhar, a app deve mostrar essa falha; a identidade guardada não deve ser tratada como apagada apenas porque o pedido foi tentado."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Explore as ligações",
+      "shortTitle": "Calendários",
+      "introduction": "Ligações apresenta uma pré-visualização de serviços previstos. Os cartões de fornecedor estão marcados com Brevemente; a ligação de contas e a configuração de calendários ainda não estão disponíveis.",
+      "paragraphs": [
+        {
+          "number": "5.1",
+          "title": "Navegue pelos serviços",
+          "text": "Abra Ligações em Definições para navegar pelo catálogo de serviços. Use a pesquisa ou os filtros Tudo e Ligada para encontrar um fornecedor. Ao abrir um cartão, vê a respetiva disponibilidade atual."
+        },
+        {
+          "number": "5.2",
+          "title": "Brevemente",
+          "text": "Um fornecedor marcado com Brevemente não pode ser ligado a partir desta versão. O cartão não pede acesso, não inicia sessão numa conta nem importa eventos."
+        },
+        {
+          "number": "5.2.1",
+          "title": "Guardar reuniões em",
+          "text": "As definições de destino do calendário não estão disponíveis na pré-visualização. Pode continuar a rever e a guardar reuniões confirmadas como planos dentro da Memina."
+        },
+        {
+          "number": "5.2.2",
+          "title": "Sincronização",
+          "text": "Guardado automático e Sincronizar agora não estão disponíveis na interface atual de Ligações. Um cartão com Brevemente não deve ser tratado como um controlo de sincronização ativo."
+        },
+        {
+          "number": "5.3",
+          "title": "Eventos existentes",
+          "text": "A pré-visualização preserva os eventos guardados anteriormente e os dados de ligação. Faça a gestão das permissões de calendário existentes nas Definições do iPhone e dos eventos existentes em Calendário."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Quando algo não funciona",
+      "shortTitle": "Resolução de problemas",
+      "introduction": "Comece pelo estado visível e pela parte que falhou. Um problema de ligação, um microfone em pausa e um resumo falhado exigem passos de recuperação diferentes.",
+      "paragraphs": [
+        {
+          "number": "6.1",
+          "title": "Não é possível contactar o servidor",
+          "text": "Abra Definições → Ligações → Ligação ao servidor e verifique o endereço e o token. Para um endereço local, verifique a permissão Rede Local da Memina nas definições do iPhone."
+        },
+        {
+          "number": "6.1.1",
+          "title": "Dados de emparelhamento",
+          "text": "Use o endereço e a credencial de emparelhamento fornecidos pela configuração do seu próprio servidor. Mantenha o token privado. Se o telefone tiver uma gravação guardada de outro servidor, volte a ligar-se a esse servidor original em vez de esperar que um novo emparelhamento encontre os dados antigos."
+        },
+        {
+          "number": "6.2",
+          "title": "A gravação está em pausa ou silenciosa",
+          "text": "Verifique a permissão do microfone e o estado real da gravação. Se uma interrupção de áudio pausou a tomada, retome de forma explícita quando for apropriado. Uma imagem em movimento, por si só, não deve ser usada como prova de que o microfone captou som utilizável."
+        },
+        {
+          "number": "6.3",
+          "title": "Um resultado falhou",
+          "text": "Mantenha a conversa guardada e identifique se falhou a transcrição, o resumo ou a análise. Use a ação de verificação ou de nova tentativa da etapa, quando estiver disponível. Uma transcrição concluída ou outra etapa bem-sucedida pode continuar a ser útil enquanto a etapa falhada é recuperada."
+        },
+        {
+          "number": "6.4",
+          "title": "Uma ligação diz Brevemente",
+          "text": "O fornecedor não está disponível para configuração nesta versão. Ainda não há nenhum passo de início de sessão ou de seleção de calendário para concluir. Os planos e eventos de calendário existentes não foram removidos."
+        },
+        {
+          "number": "6.5",
+          "title": "O modo de biblioteca está bloqueado",
+          "text": "Termine a gravação ativa ou aguarde o processamento antes de mudar de biblioteca. O bloqueio protege uma operação que ainda está a usar o seu armazenamento atual. Não significa que a outra biblioteca tenha sido removida."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Acompanhe o trabalho",
+      "shortTitle": "Registo de alterações",
+      "introduction": "O Registo de alterações é o diário de desenvolvimento dentro da Memina. Reúne num só espaço de leitura as decisões e as alterações por trás da app.",
+      "paragraphs": [
+        {
+          "number": "7.1",
+          "title": "Leia uma entrada",
+          "text": "Abra Registo de alterações em Definições e, depois, escolha uma entrada ou a respetiva ação Ler entrada. O leitor completo mantém a data, o título e a descrição juntos. O texto mais longo pode ser deslocado sem perder o controlo de voltar fixo."
+        },
+        {
+          "number": "7.1.1",
+          "title": "Volte ao diário",
+          "text": "Use a seta de voltar do leitor para regressar à lista de entradas. O diário mantém a posição de deslocamento, por isso rever uma entrada não obriga a recomeçar a lista. A seta de voltar exterior regressa de Registo de alterações a Definições."
+        },
+        {
+          "number": "7.2",
+          "title": "Progresso e versões",
+          "text": "O diário atual regista o trabalho em curso. Uma entrada com data não é, por si só, uma promessa de que foi publicada uma versão da app ou de que todas as funcionalidades previstas estão disponíveis. Leia a formulação da entrada para perceber o que foi realmente alterado ou explorado."
+        },
+        {
+          "number": "7.3",
+          "title": "Leia estes guias",
+          "text": "O controlo flutuante de tópico, na parte inferior de Informações, mostra o tópico atual e a sua posição no guia. Use as setas laterais para avançar um tópico de cada vez ou toque no nome do tópico para abrir o Índice e saltar diretamente para uma secção."
+        }
+      ]
+    }
+  ]
+}

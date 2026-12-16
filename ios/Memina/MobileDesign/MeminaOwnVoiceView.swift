@@ -5,10 +5,14 @@ struct MeminaOwnVoiceView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.meminaLaunchOptions) private var launchOptions
     @State private var settingUp = false
     @Environment(\.meminaPieceReduceMotion) private var reduceMotion
     @Environment(\.meminaPieceReduceMotion) private var appReduceMotion
     @State private var introductionHeight: CGFloat = 0
+    #if DEBUG
+    @State private var previewPaused = false
+    #endif
     @State private var confirmsDelete = false
     @State private var confirmsDiscard = false
     @State private var startAttempt = 0
@@ -23,6 +27,9 @@ struct MeminaOwnVoiceView: View {
     private var canDiscard: Bool { model.canDiscard }
     private var captureActive: Bool { recording || (ribbonPreview && settingUp) }
     private var capturePaused: Bool {
+        #if DEBUG
+        if ribbonPreview { return previewPaused }
+        #endif
         return model.audio.state == .paused
     }
 
@@ -160,10 +167,17 @@ struct MeminaOwnVoiceView: View {
     }
 
     private var ribbonPreview: Bool {
+        #if DEBUG
+        launchOptions.contains(.ownVoiceRibbon)
+        #else
         false
+        #endif
     }
 
     private var ribbonPreviewLevel: Double {
+        #if DEBUG
+        if let value = launchOptions.number(after: .silkLevel), value.isFinite { return min(1, max(0, value)) }
+        #endif
         return 0.55
     }
 
@@ -182,7 +196,7 @@ struct MeminaOwnVoiceView: View {
                 }
                 primary(model.pending?.attemptedUpload == true && model.pending?.failed == false ? "Continue" : "Send", icon: "arrow-up") {
                     if pairing.isConfigured { saveAttempt += 1 }
-                    else { model.errorMessage = String(memina: "Open More and connect to the server to send your sample") }
+                    else { model.errorMessage = String(memina: "Connect to the server in Settings → Connections to send your sample") }
                 }.disabled(model.isBusy)
             }
         }
@@ -256,10 +270,16 @@ struct MeminaOwnVoiceView: View {
     }
 
     private func toggleCapturePause() {
+        #if DEBUG
+        if ribbonPreview { previewPaused.toggle(); return }
+        #endif
         if model.audio.state == .paused { model.audio.resume() } else { model.audio.pause() }
     }
 
     private func finishCapture() {
+        #if DEBUG
+        if ribbonPreview { previewPaused = false; settingUp = false; return }
+        #endif
         model.finish()
     }
     private func primary(_ title: LocalizedStringResource, icon: String, action: @escaping () -> Void) -> some View {

@@ -1,0 +1,9 @@
+(version 1)
+(rule "Covered copper"
+  (constraint clearance (min 0.20mm)))
+(rule "FH12 adjacent contact fingers only"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.memberOfFootprint('J1') && B.memberOfFootprint('J1')")
+  (constraint clearance (min 0.15mm)))
+(rule "Flex trace width" (constraint track_width (min 0.16mm)))
+(rule "Flex copper to cut" (constraint edge_clearance (min 0.30mm)))
+(rule "Drill to copper" (constraint hole_clearance (min 0.20mm)))

@@ -52,12 +52,11 @@ struct MeminaDeviceView: View {
 
     private func header(_ link: Link) -> some View {
         let titleCapHeight = (UIFont(name: MDSFont.name(.semibold), size: titlePointSize)?.capHeight ?? titlePointSize)
-        return HStack(spacing: 4) {
+        return HStack(spacing: 0) {
             Button {
                 dismiss()
             } label: {
-                Image("T3DeviceBack").renderingMode(.template).resizable().scaledToFit()
-                    .frame(width: 24, height: 24).accessibilityHidden(true)
+                MeminaNavigationArrow.back
                     .offset(y: -0.5)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
@@ -78,7 +77,7 @@ struct MeminaDeviceView: View {
                 dimensions[.firstTextBaseline] - titleCapHeight / 2
             }
         }
-        .padding(.horizontal, 16).padding(.bottom, 4)
+        .meminaPageHeaderInsets()
     }
 
     private func connection(_ link: Link) -> some View {
@@ -131,6 +130,7 @@ struct MeminaDeviceView: View {
     }
 }
 
+/// Only example battery values tick with the clock. Actual telemetry remains event driven.
 private struct MeminaDeviceBattery: View {
     @Environment(AppSession.self) private var session
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -142,8 +142,17 @@ private struct MeminaDeviceBattery: View {
     private var canAnimate: Bool { mounted && isVisible && scenePhase == .active && !reduced }
 
     var body: some View {
-        reading(session.deviceTelemetry(at: .now))
-            .onAppear { mounted = true }.onDisappear { mounted = false }
+        let telemetry = session.deviceTelemetry(at: .now)
+        Group {
+            if telemetry.demoBattery {
+                TimelineView(.animation(minimumInterval: 1, paused: scenePhase != .active || !mounted || !isVisible)) { tick in
+                    reading(session.deviceTelemetry(at: tick.date))
+                }
+            } else {
+                reading(telemetry)
+            }
+        }
+        .onAppear { mounted = true }.onDisappear { mounted = false }
     }
 
     private func reading(_ telemetry: MeminaDeviceTelemetry) -> some View {

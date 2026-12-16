@@ -3,36 +3,11 @@
   "strings": {
     "Topic: %@": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thema: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sujet : %@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tema: %@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Тема: %@"
-          }
-        }
+        "de": { "stringUnit": { "state": "translated", "value": "Thema: %@" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tema: %@" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sujet : %@" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Tema: %@" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Тема: %@" } }
       }
     },
     "Start": {
@@ -444,6 +419,7 @@
       }
     },
     "Record a talk with your Memina band": {
+      "comment": "Instruction under the empty Talks library title.",
       "localizations": {
         "de": {
           "stringUnit": {

@@ -112,3 +112,28 @@ struct MeminaMiDockPressStyle: ButtonStyle {
 
     static func frameCount(for sequence: MeminaMiDockSequence) -> Int { frames(for: sequence).count }
 }
+
+#if DEBUG
+/// Exercises the real navigation shell's keyboard lifecycle independently of People search.
+struct MeminaMiDockKeyboardFixture: View {
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Text("Memina").font(MeminaPieceFont.title3).foregroundStyle(MeminaPieceTheme.text)
+            TextField("Write to Memina", text: $text)
+                .font(MeminaPieceFont.subheadline)
+                .foregroundStyle(MeminaPieceTheme.text)
+                .padding(.horizontal, 16).frame(height: 48)
+                .background(MeminaPieceTheme.surface, in: RoundedRectangle(cornerRadius: 14))
+                .focused($focused).submitLabel(.done)
+                .onSubmit { focused = false }
+                .accessibilityIdentifier("mi-keyboard-fixture-input")
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(MeminaPieceTheme.background)
+    }
+}
+#endif

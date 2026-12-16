@@ -41,9 +41,11 @@ struct MeminaHomeTalkActionHost: ViewModifier {
     @Environment(\.scenePhase) private var phase
     @Environment(\.meminaPieceReduceMotion) private var appReduced
     private var store: PeopleStore { session.people }
-    private var deleteAllowed: Bool { !session.activeCapture.isBusy }
+    private var deleteAllowed: Bool { session.usesOwnLibrary && !store.isDemo && !session.activeCapture.isBusy }
     private var deleteReason: String {
-        String(memina: LocalizedStringResource("Wait for the current recording to finish", table: "HomeLatest"))
+        !session.usesOwnLibrary || store.isDemo
+            ? String(memina: LocalizedStringResource("Deletion is available in your library", table: "HomeLatest"))
+            : String(memina: LocalizedStringResource("Wait for the current recording to finish", table: "HomeLatest"))
     }
 
     func body(content: Content) -> some View {

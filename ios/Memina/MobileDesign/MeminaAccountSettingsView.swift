@@ -10,7 +10,7 @@ struct MeminaAccountSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 group("Sign-in") {
-                    row(.email, status: lastChanged(model.activity.emailChangedAt))
+                    row(.email, status: model.activity.pendingEmail == nil ? lastChanged(model.activity.emailChangedAt) : "Confirm your new email")
                     divider
                     row(.password, status: lastChanged(model.activity.passwordChangedAt))
                 }
@@ -25,6 +25,8 @@ struct MeminaAccountSettingsView: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .accessibilityIdentifier("settings-account-page")
+        .task(id: ObjectIdentifier(model)) { await model.refresh() }
+        .onChange(of: ObjectIdentifier(model)) { destination = nil; sensitiveAction = nil }
         .safeAreaInset(edge: .bottom, spacing: 0) { managementActions }
         .modifier(MeminaAccountConfirmation(model: model, action: $sensitiveAction,
                                            showsError: destination == nil && model.error != nil))
@@ -80,8 +82,8 @@ struct MeminaAccountSettingsView: View {
 
     private var deviceStatus: LocalizedStringResource? {
         guard let devices = model.activity.devices else { return nil }
-        guard let lastSignInAt = devices.lastSignInAt else { return "\(devices.count) devices" }
-        let count = String(memina: "\(devices.count) devices")
+        guard let lastSignInAt = devices.lastSignInAt else { return "Active sessions: \(devices.count)" }
+        let count = String(memina: "Active sessions: \(devices.count)")
         let signIn = lastSignInAt.formatted(Date.FormatStyle(date: .numeric, time: .shortened).locale(locale))
         return "\(count), last sign-in \(signIn)"
     }
@@ -167,13 +169,16 @@ private struct MeminaAccountDetailView: View {
     var body: some View {
         MeminaAccountFormLayout {
             VStack(alignment: .leading, spacing: 16) {
+                if !model.isAvailable && section != .twoFactor {
+                    instructions("Account features are not available yet")
+                }
                 fields
                 if let notice = model.notice, flow == nil {
                     MeminaAccountFeedback(message: notice)
                 }
             }
         } actions: {
-            actions.disabled(!model.isAvailable)
+            actions.disabled(!model.isAvailable && !(section == .password && model.canRecoverPassword))
         }
         .foregroundStyle(MeminaPieceTheme.text)
         .modifier(MeminaAccountConfirmation(model: model, action: $sensitiveAction,
@@ -199,6 +204,10 @@ private struct MeminaAccountDetailView: View {
     @ViewBuilder private var fields: some View {
         switch section {
         case .email:
+            if let pending = model.activity.pendingEmail {
+                instructions("Confirm your new email")
+                Text(verbatim: pending).meminaText(.secondary)
+            }
             MeminaAccountField(label: "New email", focused: focus == .email) {
                 TextField("New email", text: $email,
                           prompt: Text(verbatim: "you@example.com").foregroundStyle(MeminaPieceTheme.muted))
@@ -228,15 +237,15 @@ private struct MeminaAccountDetailView: View {
             if let devices = model.activity.devices, devices.count > 0 {
                 HStack(spacing: 12) {
                     T3LoginIcon(name: "smartphone", size: 20).foregroundStyle(MeminaT3.muted).accessibilityHidden(true)
-                    Text("This iPhone").meminaText(.navigation)
+                    Text("Active sessions").meminaText(.navigation)
                     Spacer(minLength: 0)
-                    Text("Current device").meminaText(.caption).foregroundStyle(MeminaT3.muted)
+                    Text(verbatim: String(devices.count)).meminaText(.navigation).monospacedDigit()
                 }
                 .padding(14).frame(minHeight: 48).meminaPanel()
                 .accessibilityElement(children: .combine).accessibilityIdentifier("settings-account-devices")
             } else if model.activity.devices != nil {
                 MeminaEmptyCard(title: Text(memina: "No active sessions"))
-            } else {
+            } else if model.isAvailable {
                 MeminaErrorMessage(title: String(memina: "Couldn’t load devices"))
             }
         }
@@ -267,7 +276,7 @@ private struct MeminaAccountDetailView: View {
                 .disabled(model.busy || !MeminaAccountSecurityModel.validEmail(email) || emailPassword.isEmpty)
         case .password:
             MeminaAccountButton("Update password", id: "settings-change-password") { changePassword() }
-                .disabled(model.busy || currentPassword.isEmpty || newPassword.count < 8 || newPassword != repeatedPassword)
+                .disabled(!model.isAvailable || model.busy || currentPassword.isEmpty || newPassword.count < 8 || newPassword != repeatedPassword)
             Button { focus = nil; flow = .recovery } label: {
                 Text("Forgot password?")
                     .meminaText(.button)
@@ -276,7 +285,7 @@ private struct MeminaAccountDetailView: View {
                     .contentShape(.rect)
             }
             .buttonStyle(MeminaSoftPressStyle())
-            .foregroundStyle(model.isAvailable ? MeminaT3.primary : MeminaT3.muted)
+            .foregroundStyle(model.canRecoverPassword ? MeminaT3.primary : MeminaT3.muted)
             .accessibilityIdentifier("settings-forgot-password")
         case .twoFactor:
             if !model.isTwoFactorEnabled {
@@ -346,6 +355,7 @@ private struct MeminaAccountConfirmation: ViewModifier {
     let model: MeminaAccountSecurityModel
     @Binding var action: MeminaSensitiveAction?
     let showsError: Bool
+    @State private var reauthorization: MeminaSensitiveAction?
 
     func body(content: Content) -> some View {
         content
@@ -357,10 +367,53 @@ private struct MeminaAccountConfirmation: ViewModifier {
                                             identifier: "account-" + pendingAction.rawValue,
                                             cancel: { if !model.busy { action = nil } }) {
                         guard !model.busy else { return }
-                        Task { if await model.perform(pendingAction) { action = nil } }
+                        action = nil
+                        reauthorization = pendingAction
                     }
                 }
             }
+            .bandSheet(item: $reauthorization) { pending in
+                MeminaConfirmIdentity(model: model, action: pending) { reauthorization = nil }
+            }
+    }
+}
+
+private struct MeminaConfirmIdentity: View {
+    let model: MeminaAccountSecurityModel
+    let action: MeminaSensitiveAction
+    let close: () -> Void
+    @State private var password = ""
+    @State private var code = ""
+
+    var body: some View {
+        MeminaAccountFormLayout {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(action.title).meminaText(.section)
+                MeminaAccountField(label: "Current password") {
+                    SecureField("Current password", text: $password)
+                        .textContentType(.password)
+                        .accessibilityIdentifier("account-reauth-password")
+                }
+                if model.isTwoFactorEnabled {
+                    MeminaAccountField(label: "Authenticator code") {
+                        TextField("Authenticator code", text: $code)
+                            .keyboardType(.numberPad).textContentType(.oneTimeCode)
+                    }
+                }
+            }
+        } actions: {
+            MeminaAccountButton("Confirm", kind: .destructive, id: "account-reauth-confirm") {
+                Task {
+                    _ = await model.perform(action, password: password, code: code)
+                    close()
+                }
+            }
+            .disabled(model.busy || password.isEmpty || (model.isTwoFactorEnabled && code.count != 6))
+            MeminaAccountButton("Cancel", kind: .secondary, id: "account-reauth-cancel", action: close)
+                .disabled(model.busy)
+        }
+        .bandInteractiveDismissDisabled(model.busy)
+        .onDisappear { password = ""; code = "" }
     }
 }
 

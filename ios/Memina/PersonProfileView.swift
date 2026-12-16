@@ -14,6 +14,7 @@ struct PersonProfileView: View {
     @State private var draftReview = MeminaHomeDraftReview()
     @State private var earlierTalksExpanded = false
     @State private var memory = MeminaPersonMemory()
+    @State private var preparedFixture = false
     @State private var headerHeight: CGFloat = 52
     private var person: PersonProfile? { store.person(personID) }
     private let iconTargetSize: CGFloat = 44
@@ -77,15 +78,21 @@ struct PersonProfileView: View {
         .bandSheet(item: $editor, onDismiss: { store.activateEditUndo() }) { PersonEditorView(target: $0, store: store) }
         .bandNotice(String(memina: "Could not update person"), message: Binding(get: { editor == nil ? store.errorMessage : nil }, set: { store.errorMessage = $0 }))
         .task(id: memoryScope) {
+            #if DEBUG
+            if !preparedFixture, let person {
+                preparedFixture = true
+                PersonProfileFixtures.apply(person: person, store: store, session: session)
+            }
+            #endif
             guard person != nil, store === session.people else { return }
             await memory.connect(person: personID, pairing: session.serverPairing,
-                                 observesChanges: false)
+                                 demo: session.demoEnabled, observesChanges: false)
         }
         .onChange(of: store.visiblePeople.map(\.id)) { _, ids in if !ids.contains(personID) { dismiss() } }
     }
 
     private var memoryScope: String {
-        "\(personID)-\(session.serverPairing.baseURLText)-\(session.serverPairing.token)"
+        "\(personID)-\(session.demoEnabled)-\(session.serverPairing.baseURLText)-\(session.serverPairing.token)"
     }
 
     // "Back to talk" reads as "Talk" beside the chevron, matching "People".

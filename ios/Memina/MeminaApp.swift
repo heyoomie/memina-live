@@ -3,11 +3,13 @@ import SwiftUI
 @main
 struct MeminaApp: App {
     /// Decided once per process: the app session is created here and nowhere else.
-    @State private var launch = MeminaLaunch.make()
+    @State private var launch = MeminaLaunch.make(options: .current)
     @State private var incomingAgentTalk: TalkRoute?
 
     init() {
-        MeminaMeetingReminders.installPresenter()
+        if !MeminaLaunchOptions.current.isHostingUnitTests {
+            MeminaMeetingReminders.installPresenter()
+        }
     }
 
     var body: some Scene {
@@ -19,41 +21,61 @@ struct MeminaApp: App {
                 .buttonStyle(MeminaButtonGestureFeedbackStyle())
                 .modifier(MDSAppFoundation())
                 .modifier(MeminaMotionPreferences())
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(launch.followsSystemAppearance ? nil : .dark)
                 .modifier(MeminaLanguageEnvironment())
+                .environment(\.meminaLaunchOptions, .current)
         }
     }
 }
 
+/// The launch factory: what this process shows and the one session it uses.
+/// Release always opens the product. DEBUG launches may open a UI-test stage or a developer gallery
+/// (MeminaDebugLaunch), and unit tests hosted in the app get an empty screen and no session.
 @MainActor struct MeminaLaunch {
     enum Content {
-        case shell(AppSession)
+        /// Unit tests run inside the app; nothing opens the Keychain, calendar or recordings.
+        case unitTestHost
+        case shell(AppSession, MeminaCanvasStage)
         case openingProduct(MeminaProductLaunch)
+        #if DEBUG
+        case gallery(MeminaDebugGallery)
+        #endif
     }
 
     let content: Content
+    var followsSystemAppearance = false
     // Small files are cheaper to open directly than to mount a separate launch cover.
     private static let backgroundLibraryMinimumSize = 2 * 1024 * 1024
 
-    static func make() -> MeminaLaunch {
+    static func make(options: MeminaLaunchOptions) -> MeminaLaunch {
+        if options.isHostingUnitTests { return MeminaLaunch(content: .unitTestHost) }
+        #if DEBUG
+        if let launch = MeminaDebugLaunch.make(options: options) { return launch }
+        #endif
         let url = PeopleStoreSnapshot.fileURL(in: MeminaLibraryWorkspace.productDirectory)
         if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
            size >= backgroundLibraryMinimumSize {
             return MeminaLaunch(content: .openingProduct(MeminaProductLaunch(libraryURL: url)))
         }
-        return MeminaLaunch(content: .shell(.product()))
+        return MeminaLaunch(content: .shell(.product(), .product))
     }
 
     @ViewBuilder func root(agentTalk: Binding<TalkRoute?>) -> some View {
         switch content {
-        case .shell(let session):
-            MeminaNavigationCanvas(session: session, agentTalk: agentTalk)
+        case .unitTestHost:
+            Color.black.ignoresSafeArea().accessibilityHidden(true)
+        case .shell(let session, let stage):
+            MeminaNavigationCanvas(session: session, stage: stage, agentTalk: agentTalk)
         case .openingProduct(let launch):
             if let session = launch.session {
-                MeminaNavigationCanvas(session: session, agentTalk: agentTalk)
+                MeminaNavigationCanvas(session: session, stage: .product, agentTalk: agentTalk)
             } else {
                 MeminaLaunchCover()
             }
+        #if DEBUG
+        case .gallery(let gallery):
+            gallery.view
+        #endif
         }
     }
 }

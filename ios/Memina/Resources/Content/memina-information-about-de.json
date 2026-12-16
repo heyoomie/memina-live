@@ -1,0 +1,206 @@
+{
+  "introduction": "Die Idee, die Bausteine und die Entscheidungen hinter Memina",
+  "topics": [
+    {
+      "id": 1,
+      "title": "Ein Gedächtnis für den Alltag",
+      "shortTitle": "Die Idee",
+      "introduction": "Memina entsteht mit einem einfachen Ziel: Das Nützliche aus Alltagsgesprächen soll leichter zu finden sein und sich in etwas verwandeln lassen, das du prüfen und umsetzen kannst.",
+      "illustration": "InformationAboutMemory",
+      "paragraphs": [
+        {
+          "number": "1.1",
+          "title": "Fang beim Gespräch an",
+          "text": "Nützliche Details fallen oft in ganz normaler Rede: ein Datum, ein Gedanke, ein Versprechen, sich später zu melden, oder ein Treffen, das noch geplant werden muss. Das Gespräch ist die Quelle. Memina soll helfen, diese Details zu ordnen, ohne sie von dem Zusammenhang zu trennen, in dem sie gesagt wurden."
+        },
+        {
+          "number": "1.2",
+          "title": "Informationen leichter prüfen",
+          "text": "Ein Transkript hilft dir, nachzusehen, was gesagt wurde. Eine Zusammenfassung hilft dir, die Hauptpunkte noch einmal durchzugehen. Strukturierte Vorschläge können einem nützlichen Detail einen klareren Platz geben, zum Beispiel als Notiz, Aufgabe, Treffen oder Entwurf."
+        },
+        {
+          "number": "1.2.1",
+          "title": "Die Quelle bleibt erreichbar",
+          "text": "Ein nützliches Ergebnis sollte zum Gespräch dahinter zurückführen. Zeitangaben der Quelle und die Navigation im Transkript machen es leichter, den Wortlaut zu prüfen, den Zusammenhang zu hören und zu entscheiden, ob ein erzeugtes Detail genau genug ist, um es zu verwenden."
+        },
+        {
+          "number": "1.2.2",
+          "title": "Entscheidungen bleiben bei dir",
+          "text": "Eine mögliche Aufgabe zu finden macht sie noch nicht zu einer bestätigten Verpflichtung. Memina will Vorschläge zur Prüfung vorlegen und den Schritt der Bestätigung ausdrücklich lassen. Die Person, die die App nutzt, bleibt für die endgültige Entscheidung verantwortlich."
+        },
+        {
+          "number": "1.3",
+          "title": "Gemacht für einen normalen Tag",
+          "text": "Das Projekt konzentriert sich darauf, nützliche Handlungen aufzunehmen, zu lesen, zu behalten und zu prüfen. Die Oberfläche soll diese Schritte verständlich machen, ohne dass du das Verarbeitungssystem dahinter kennenlernen musst."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Drei verbundene Bausteine",
+      "shortTitle": "Die Bausteine",
+      "introduction": "Memina band, die Telefon-App und der Verarbeitungsserver haben verschiedene Aufgaben. Wenn diese Aufgaben klar sind, lassen sich die Produktrichtung und die aktuelle Einrichtung besser erklären.",
+      "paragraphs": [
+        {
+          "number": "2.1",
+          "title": "Memina band",
+          "text": "Das Armband ist das Gerät, das zum Aufnehmen von Audio und zum Erfassen lokaler Gerätezustände entwickelt wird. Seine physische Bauweise, Zuverlässigkeit und Leistung müssen eigens getestet werden. Ein visuelles Konzept oder ein digitales Modell ist kein Beweis für ein fertiges, getestetes Gerät."
+        },
+        {
+          "number": "2.2",
+          "title": "Die iPhone-App",
+          "text": "Das Telefon ist die Brücke und die Oberfläche. Es zeigt Gespräche, Personen, Pläne und Ergebnisse und nimmt selbst Audio auf, wenn kein Armband verwendet wird. Seine Bildschirme zeigen den Zustand einer Aufnahme oder einer Verarbeitungsanfrage und bieten die Bedienelemente zum Prüfen."
+        },
+        {
+          "number": "2.3",
+          "title": "Der Verarbeitungsserver",
+          "text": "Der eingerichtete Server verarbeitet Sprache und Gespräche. Die App schickt Aufträge an die gespeicherte Adresse und liest über diese Verbindung die entstandenen Aufträge und Profile."
+        },
+        {
+          "number": "2.3.1",
+          "title": "Sprache und Sprecher",
+          "text": "Die Sprachverarbeitung wandelt Audio in ein Transkript um. Die Sprecherverarbeitung trennt die Sprache und vergleicht sie, wo vorhanden, mit registrierten Stimmprofilen. Eine getrennte Stimme und eine bestätigte Person sind keine austauschbaren Schlüsse."
+        },
+        {
+          "number": "2.3.2",
+          "title": "Zusammenfassung und Struktur",
+          "text": "Spätere Stufen erzeugen eine Zusammenfassung und Vorschläge, die aus dem Gespräch gezogen werden. Diese Stufen können einzeln fehlschlagen und eine Prüfung oder einen neuen Versuch erfordern. Dass sie technisch abgeschlossen sind, beweist nicht, dass jede erzeugte Aussage stimmt."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Vom Gespräch zu nützlichen Details",
+      "shortTitle": "Deine Gespräche",
+      "introduction": "Der vorgesehene Weg ist einfach: ein Gespräch aufnehmen, die Quelle behalten, prüfen, was darin steckt, und die Details bestätigen, die es wert sind, in den Rest deines Tages mitzunehmen.",
+      "illustration": "InformationAboutAttention",
+      "paragraphs": [
+        {
+          "number": "3.1",
+          "title": "Eine gespeicherte Quelle",
+          "text": "Eine Aufnahme gibt dem Gespräch einen festen Ausgangspunkt. Das Transkript und seine Zeitangaben machen es leichter, in dieser Quelle zu navigieren. Ergebnisse sollten mit dieser Quelle verbunden bleiben, statt auf einem eigenen Bildschirm zu unbelegten Behauptungen zu werden."
+        },
+        {
+          "number": "3.2",
+          "title": "Ergebnisse",
+          "text": "Eine Aufgabe ist eine Bitte an dich oder ein Versprechen, das du gegeben hast. Ein vorgeschlagenes Treffen kann nach der Bestätigung zum Plan werden. Eine Entscheidung hält eine ausdrückliche Vereinbarung fest."
+        },
+        {
+          "number": "3.2.1",
+          "title": "Entscheidungen und Entwürfe",
+          "text": "Wichtige Details und offene Punkte bleiben in der Zusammenfassung. Ein Entwurf kann helfen, eine spätere Handlung vorzubereiten."
+        },
+        {
+          "number": "3.2.2",
+          "title": "Aufgaben und Treffen",
+          "text": "Eine vorgeschlagene Handlung braucht eine Prüfung von Wortlaut, Person und Zeitpunkt, bevor sie in Memina zu einem Plan wird. Die Einrichtung externer Kalender ist derzeit als „Bald verfügbar“ gekennzeichnet. Ein im Gespräch genanntes Datum ist noch keine bestätigte Verpflichtung."
+        },
+        {
+          "number": "3.3",
+          "title": "Personen und Unsicherheit",
+          "text": "Gespeicherte Personen und hinzugefügte Stimmprofile können eine Bibliothek leichter ordnen. Bleibt ein Sprecher unsicher, soll diese Unsicherheit sichtbar bleiben. Das Produkt soll dir helfen, die Belege zu verstehen, statt eine mögliche Verwechslung hinter einem selbstsicher wirkenden Namen zu verbergen."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Raum für deine Kontrolle",
+      "shortTitle": "Deine Kontrolle",
+      "introduction": "Klare Bedienelemente gehören zum Produkt und sind keine zusätzliche Schicht. Du solltest erkennen können, was gerade aufgenommen wird, was erzeugt wurde und was noch deine Entscheidung braucht.",
+      "paragraphs": [
+        {
+          "number": "4.1",
+          "title": "Ausdrückliche Aufnahme",
+          "text": "Eine Aufnahme hat Start, Pause und Ende. Die App soll diese Zustände deutlich anzeigen und eine Unterbrechung respektieren. Eine gespeicherte Aufnahme und eine aktive Mikrofonsitzung sind verschiedene Dinge, und die Oberfläche muss diesen Unterschied verständlich machen."
+        },
+        {
+          "number": "4.2",
+          "title": "Ausdrückliche Bestätigung",
+          "text": "Erzeugte Vorschläge werden geprüft, bevor sie zu bestätigten Plänen in der App werden. Das ist wichtig, weil Gespräche neben klaren Zusagen auch Möglichkeiten, Fragen und verworfene Ideen enthalten. Der Schritt der Bestätigung gibt dir die Gelegenheit, diese Bedeutung zu prüfen."
+        },
+        {
+          "number": "4.2.1",
+          "title": "Kalenderoptionen",
+          "text": "Unter Verbindungen ist zu sehen, ob jeder geplante Dienst verfügbar ist. Die aktuelle Vorschau bietet keine Bedienelemente zum Einrichten von Konten oder zum Synchronisieren von Kalendern und bewahrt Daten, die frühere Versionen gespeichert haben."
+        },
+        {
+          "number": "4.3",
+          "title": "Sichtbare Grenzen",
+          "text": "Eine ausstehende Anfrage, eine fehlgeschlagene Stufe und eine unsichere Sprecherzuordnung brauchen klare Beschriftungen. Dasselbe gilt für Funktionen, die noch entwickelt werden. Eine aufgeräumte Oberfläche soll den aktuellen Zustand leichter verständlich machen und ihn nicht vollständiger aussehen lassen, als er ist."
+        },
+        {
+          "number": "4.4",
+          "title": "Verstehe deine Informationen",
+          "text": "Datenschutz & Daten erklärt den aktuellen Datenfluss zwischen App und Server. Hilfe erklärt die praktischen Bedienelemente. Zusammen liefern sie den Zusammenhang, den du brauchst, um die aktuelle Umsetzung zu nutzen, ohne zu raten, was eine Berechtigung, eine Einstellung oder eine Wiederherstellung bewirkt."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Eine App mit klaren Orten",
+      "shortTitle": "Die App",
+      "introduction": "Die Oberfläche gibt jeder Art von Information ihren eigenen Platz. Der nächste nützliche Schritt soll leicht zu finden sein, die Leseflächen sollen aber ruhig bleiben.",
+      "paragraphs": [
+        {
+          "number": "5.1",
+          "title": "Gespräche",
+          "text": "Unter Gespräche findest du aufgenommene Gespräche und öffnest ihre aktuellen Angaben und ihr Transkript. In deiner Aufnahmebibliothek führt dort auch der Weg zu einer neuen Gesprächsaufnahme. Der Ergebnisleser ist eine tiefere Seite mit eigenem Rückweg."
+        },
+        {
+          "number": "5.2",
+          "title": "Personen",
+          "text": "Personen ordnet die Identitäten, die in deiner Bibliothek verwendet werden. Ein gespeichertes Profil und eine Stimmübereinstimmung liefern verschiedene Arten von Belegen. Namen, Fotos und die Stimmeinrichtung gehören zu ihren jeweiligen Bedienelementen und werden nicht aus dem Aussehen einer Karte abgeleitet."
+        },
+        {
+          "number": "5.3",
+          "title": "Pläne und Prüfung",
+          "text": "Pläne und die Bildschirme zur Prüfung von Vorschlägen geben möglichen Handlungen einen Platz, an dem sie geprüft werden. Ein erzeugtes Element sollte genug Zusammenhang mitbringen, damit man versteht, warum es erschienen ist. Ein Element zu speichern oder zu bestätigen ist ein eigener Schritt, getrennt davon, es in einer Analyse zu sehen."
+        },
+        {
+          "number": "5.4",
+          "title": "Einstellungen",
+          "text": "Tippe oben in den Einstellungen auf deinen Avatar oder Namen, um dein Profil zu öffnen. Darunter kannst du den Status von Memina band prüfen, die App anpassen und Verbindungen verwalten."
+        },
+        {
+          "number": "5.5",
+          "title": "Lesen ohne Reibung",
+          "text": "Typografie, Abstände und Navigation sollen das Lesen unterstützen. Diese Anleitungen haben nummerierte Abschnitte und ein schwebendes Themenelement, damit sich auch eine lange Erklärung Thema für Thema oder über den Bereich Inhalt durchgehen lässt."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Schritt für Schritt gebaut",
+      "shortTitle": "Unser Fortschritt",
+      "introduction": "Memina ist ein laufendes Projekt. Das Änderungsprotokoll ist der Ort, an dem Arbeit, Entscheidungen und Änderungen sichtbar bleiben, während App und Gerät Gestalt annehmen.",
+      "illustration": "InformationAboutProgress",
+      "paragraphs": [
+        {
+          "number": "6.1",
+          "title": "Das Entwicklungsjournal",
+          "text": "Ein Eintrag kann eine Änderung an einem Bildschirm, eine Navigationsentscheidung, eine Recherche oder eine Verfeinerung der Erfahrung festhalten. Das aktuelle Journal handelt vom Fortschritt. Später kann es ein öffentliches Änderungsprotokoll des Produkts werden, wenn das Projekt so weit ist."
+        },
+        {
+          "number": "6.1.1",
+          "title": "Beschreibe die tatsächliche Änderung",
+          "text": "Ein nützlicher Eintrag sagt, was sich geändert hat und warum es wichtig ist. Ein Designkonzept, eine lokale Umsetzung und ein getestetes Ergebnis sind verschiedene Meilensteine. Diese Unterscheidung macht die Aufzeichnung nützlich, wenn man auf eine Entscheidung zurückblickt."
+        },
+        {
+          "number": "6.1.2",
+          "title": "Belege gehören zur Arbeit",
+          "text": "Ein Screenshot zeigt einen bestimmten Bildschirm. Ein Build bestätigt, dass genau dieser Quelltext kompiliert wurde. Ein Test deckt das Verhalten ab, das er tatsächlich geprüft hat. Nichts davon darf als Beleg für eine damit nicht zusammenhängende Zuverlässigkeit der Hardware oder eine allgemeine Genauigkeit der Verarbeitung dienen."
+        },
+        {
+          "number": "6.2",
+          "title": "Die echte Erfahrung prüfen",
+          "text": "Das Projekt braucht technische Prüfungen und menschliche Durchsicht. Eine Seite muss les- und nutzbar sein, eine vorgeschlagene Handlung muss zu ihrem Gespräch passen, und das Armband muss als physisches Gerät getestet werden. Das sind verschiedene Arten von Arbeit."
+        },
+        {
+          "number": "6.3",
+          "title": "Weiter verbessern",
+          "text": "Die nächste nützliche Änderung ergibt sich daraus, wie das Produkt genutzt wird und was seine Belege zeigen. Das Journal hält diese Änderungen zusammen, auch die kleinen Anpassungen, die Memina mit der Zeit klarer und angenehmer machen."
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ struct MeminaHomeView: View {
     @Environment(\.bandIsVisible) private var isVisible
     @Environment(\.meminaPieceReduceMotion) private var appReduced
     @Environment(\.bandDockHeight) private var dockHeight
+    @Environment(\.meminaLaunchOptions) private var options
     @State private var calendarOpen = false
     @State private var dateTrigger = CGRect.zero
     @Namespace private var calendarSpace
@@ -122,7 +123,7 @@ struct MeminaHomeView: View {
 
     private var dashboard: some View {
         MeminaHomeScroll(headerHeight: headerHeight,
-                         refreshEnabled: false) {
+                         refreshEnabled: session.demoEnabled && !session.usesOwnLibrary && homeVisible && !calendarOpen) {
             VStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 0) {
                     greeting.meminaHomeArrival(.label)
@@ -200,7 +201,7 @@ struct MeminaHomeView: View {
         case .band:
             MeminaDeviceView(backLabel: backLabel)
         case .capture:
-            MeminaRecordingView(workspace: session.ownLibrary, pairing: session.serverPairing,
+            MeminaDevRecordingView(workspace: session.developer, pairing: session.serverPairing,
                                    backLabel: backLabel)
         case .mac:
             MeminaMorePage(title: String(memina: "Server connection"), identifier: "home-mac-connection", backLabel: backLabel) {
@@ -240,8 +241,8 @@ struct MeminaHomeView: View {
                     if accepted, let frame = confirmation.reminderFrame,
                        let plan = store.profilePlans.first(where: { $0.id == confirmation.draft.id }),
                        let target = MeminaMeetingReminderTarget(localPlan: plan) {
-                        let scope: MeminaMeetingReminders.Scope = .library
-                        meetingReminders.presentation = .init(target: target, scope: scope, now: Date.now, frame: frame)
+                        let scope: MeminaMeetingReminders.Scope = options.isIsolated ? .preview : session.demoEnabled ? .demo : .library
+                        meetingReminders.presentation = .init(target: target, scope: scope, now: MeminaTestClock.fixtureNow(.now), frame: frame)
                     }
                 }
             )
@@ -357,3 +358,7 @@ struct MeminaHomeEmptyState: View {
             .padding(.bottom, followedBySection ? 24 : 8)
     }
 }
+
+#if DEBUG
+#Preview("Home") { MeminaNavigationCanvas() }
+#endif

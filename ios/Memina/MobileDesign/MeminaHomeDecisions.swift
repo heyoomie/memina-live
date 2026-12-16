@@ -17,7 +17,7 @@ struct MeminaHomeDecisions: View {
                     .meminaHomeArrival(.row, order: 1)
             } else {
                 TimelineView(.everyMinute) { tick in
-                    let importance = store.importanceIndex(at: tick.date)
+                    let importance = store.importanceIndex(at: MeminaTestClock.fixtureNow(tick.date))
                     ForEach(Array(decisions.saved.prefix(2).enumerated()), id: \.element.id) { index, decision in
                         let score = importance.score(talkID: decision.id.talkID, resultID: decision.id.eventID)?.tenths
                         MeminaDecisionLink(decision: decision, store: store, score: score, previewSource: previewSource)
@@ -57,7 +57,7 @@ struct MeminaDecisionsPage: View {
 
     var body: some View {
         TimelineView(.everyMinute) { tick in
-            let now = tick.date
+            let now = MeminaTestClock.fixtureNow(tick.date, calendar: calendar)
             let decisions = MeminaDecisions(talks: store.profileTalks)
             let recent = decisions.recent(now: now, calendar: calendar)
             let importance = store.importanceIndex(at: now)

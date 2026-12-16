@@ -2,11 +2,9 @@ import Foundation
 
 /// Writes band audio to disk as packets arrive, so a long take never sits in memory and a take
 /// interrupted by a crash or by iOS ending the app can be recovered on the next launch.
-///
 /// Packets are ordered per streaming run: the band restarts its sequence at zero for every
 /// `start_adpcm`, a missing number becomes silence to keep time intact, and a packet far from the
 /// expected number is dropped instead of turning into minutes of silence.
-///
 /// One recording owns the recorder at a time; finishing hands it to a background task.
 nonisolated final class BandRecorder: @unchecked Sendable {
     /// Lets a later launch return a partly written take to the capture journal that started it.

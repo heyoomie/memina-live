@@ -6,8 +6,31 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		BB3A86D0506746DDA276A011 /* ThinkingOrbsKit in Frameworks */ = {isa = PBXBuildFile; productRef = BB3A86D0506746DDA276A013 /* ThinkingOrbsKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A83F4712A60D9917CFA46116 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DC5C0C1CE8F146251D1EB9CA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3F98771276E36F939D3507E3;
+			remoteInfo = Memina;
+		};
+		C76CCE26DA59A1E650CAB771 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DC5C0C1CE8F146251D1EB9CA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3F98771276E36F939D3507E3;
+			remoteInfo = Memina;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		33CA8133F5089E8E6347BA59 /* Memina.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Memina.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		67C36CB7437DA50DBEE5F1E0 /* MeminaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MeminaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9CAA050DFA6BCA9DC34EB07F /* MeminaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MeminaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -21,6 +44,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		343D3B72AEF8E1EC94F01C3E /* MeminaUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MeminaUITests;
+			sourceTree = "<group>";
+		};
 		C2E5C28B3ECAE61ECC6855EE /* Memina */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -29,10 +57,35 @@
 			path = Memina;
 			sourceTree = "<group>";
 		};
+		C4DE76596C6D0E47D097EEE6 /* MeminaTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MeminaTests;
+			sourceTree = "<group>";
+		};
+		0CE85A7201E34787AD107514 /* DesignSystem */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ../design/DesignSystem;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		5E57CC2A01514330B7F6DFD3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB3A86D0506746DDA276A011 /* ThinkingOrbsKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		635CB99158E7E4F48040249A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F539C2F7A84055FBF19335ED /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -46,6 +99,9 @@
 			isa = PBXGroup;
 			children = (
 				C2E5C28B3ECAE61ECC6855EE /* Memina */,
+				0CE85A7201E34787AD107514 /* DesignSystem */,
+				C4DE76596C6D0E47D097EEE6 /* MeminaTests */,
+				343D3B72AEF8E1EC94F01C3E /* MeminaUITests */,
 				F5E661A0903B302130F19C09 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +110,8 @@
 			isa = PBXGroup;
 			children = (
 				33CA8133F5089E8E6347BA59 /* Memina.app */,
+				67C36CB7437DA50DBEE5F1E0 /* MeminaTests.xctest */,
+				9CAA050DFA6BCA9DC34EB07F /* MeminaUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -75,11 +133,59 @@
 			);
 			fileSystemSynchronizedGroups = (
 				C2E5C28B3ECAE61ECC6855EE /* Memina */,
+				0CE85A7201E34787AD107514 /* DesignSystem */,
 			);
 			name = Memina;
+			packageProductDependencies = (
+				BB3A86D0506746DDA276A013 /* ThinkingOrbsKit */,
+			);
 			productName = Memina;
 			productReference = 33CA8133F5089E8E6347BA59 /* Memina.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B26EBF903C34777516E073E3 /* MeminaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1ACC931E64722610301B8A43 /* Build configuration list for PBXNativeTarget "MeminaUITests" */;
+			buildPhases = (
+				3A0891D66467B278E6AF9105 /* Sources */,
+				F539C2F7A84055FBF19335ED /* Frameworks */,
+				36B079665A3AE1805B4A1F53 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				74DDC91F91FDB54B8D19D469 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				343D3B72AEF8E1EC94F01C3E /* MeminaUITests */,
+			);
+			name = MeminaUITests;
+			productName = MeminaUITests;
+			productReference = 9CAA050DFA6BCA9DC34EB07F /* MeminaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C33AE1193F72C52A009CF3A8 /* MeminaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 04044AF82D2EAE1CFF64D586 /* Build configuration list for PBXNativeTarget "MeminaTests" */;
+			buildPhases = (
+				5A42821097BE36C76770F59F /* Sources */,
+				635CB99158E7E4F48040249A /* Frameworks */,
+				9CE45189BC8A01FE09B86490 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0FD5725D14FCB5DAF4BE80E6 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C4DE76596C6D0E47D097EEE6 /* MeminaTests */,
+			);
+			name = MeminaTests;
+			packageProductDependencies = (
+			);
+			productName = MeminaTests;
+			productReference = 67C36CB7437DA50DBEE5F1E0 /* MeminaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -93,6 +199,14 @@
 				TargetAttributes = {
 					3F98771276E36F939D3507E3 = {
 						CreatedOnToolsVersion = 26.6;
+					};
+					B26EBF903C34777516E073E3 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = 3F98771276E36F939D3507E3;
+					};
+					C33AE1193F72C52A009CF3A8 = {
+						CreatedOnToolsVersion = 26.6;
+						TestTargetID = 3F98771276E36F939D3507E3;
 					};
 				};
 			};
@@ -109,18 +223,37 @@
 				pt,
 			);
 			mainGroup = 89BDEB9DC4B7DF12BDB4E691;
+			packageReferences = (
+				BB3A86D0506746DDA276A015 /* XCLocalSwiftPackageReference "Vendor/ThinkingOrbsKit" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F5E661A0903B302130F19C09 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				3F98771276E36F939D3507E3 /* Memina */,
+				C33AE1193F72C52A009CF3A8 /* MeminaTests */,
+				B26EBF903C34777516E073E3 /* MeminaUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		36B079665A3AE1805B4A1F53 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		927E354A81FFAEE1D5D864A7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9CE45189BC8A01FE09B86490 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -130,7 +263,21 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		3A0891D66467B278E6AF9105 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		48E753B1B3BEA6EA6C8C3212 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A42821097BE36C76770F59F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -139,7 +286,52 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		0FD5725D14FCB5DAF4BE80E6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3F98771276E36F939D3507E3 /* Memina */;
+			targetProxy = C76CCE26DA59A1E650CAB771 /* PBXContainerItemProxy */;
+		};
+		74DDC91F91FDB54B8D19D469 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3F98771276E36F939D3507E3 /* Memina */;
+			targetProxy = A83F4712A60D9917CFA46116 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		2772610C8B83F445C0F1F728 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = tech.memina.showcase.flowuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Memina;
+			};
+			name = Release;
+		};
 		537B33730273A02540D3B7C4 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -157,7 +349,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = tech.memina.showcase;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -174,6 +366,42 @@
 			};
 			name = Release;
 		};
+		7180069459019E050232192E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.5;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = tech.memina.showcase.flowtests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Memina.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Memina";
+			};
+			name = Debug;
+		};
 		8A50168A89B9310EC68B81A3 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -188,6 +416,41 @@
 			};
 			name = Release;
 		};
+		9A11347ED73F7F598DEEEBB9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.5;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = tech.memina.showcase.flowuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Memina;
+			};
+			name = Debug;
+		};
 		9B865DF3ABC749B80324CB70 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -201,6 +464,39 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
+		};
+		D24182611F76BAA1B05D28BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = tech.memina.showcase.flowtests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Memina.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Memina";
+			};
+			name = Release;
 		};
 		D5155DAAD46B772E7A2D61EB /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -220,7 +516,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.1.5;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = tech.memina.showcase;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -242,6 +538,24 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		04044AF82D2EAE1CFF64D586 /* Build configuration list for PBXNativeTarget "MeminaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7180069459019E050232192E /* Debug */,
+				D24182611F76BAA1B05D28BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1ACC931E64722610301B8A43 /* Build configuration list for PBXNativeTarget "MeminaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9A11347ED73F7F598DEEEBB9 /* Debug */,
+				2772610C8B83F445C0F1F728 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		508F19794F6DF9D3D2B4AE36 /* Build configuration list for PBXNativeTarget "Memina" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -262,6 +576,20 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		BB3A86D0506746DDA276A015 /* XCLocalSwiftPackageReference "Vendor/ThinkingOrbsKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Vendor/ThinkingOrbsKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BB3A86D0506746DDA276A013 /* ThinkingOrbsKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BB3A86D0506746DDA276A015 /* XCLocalSwiftPackageReference "Vendor/ThinkingOrbsKit" */;
+			productName = ThinkingOrbsKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = DC5C0C1CE8F146251D1EB9CA /* Project object */;
 }

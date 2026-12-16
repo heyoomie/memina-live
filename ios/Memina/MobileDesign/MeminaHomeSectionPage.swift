@@ -160,7 +160,7 @@ struct MeminaHomeSectionPage: View {
 
     private var backButton: some View {
         Button { dismiss() } label: {
-            T3LoginIcon(name: "arrow-left")
+            MeminaNavigationArrow.back
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
         }

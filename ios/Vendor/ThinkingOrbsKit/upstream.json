@@ -1,0 +1,49 @@
+{
+  "repository": "https://github.com/Jakubantalik/Libraries.dev",
+  "revision": "b7f44b8744f4e09ff088d824719636a513110e2a",
+  "path": "packages/thinking-orbs/ports/ios/ThinkingOrbsKit",
+  "license": "MIT",
+  "sources": [
+    {
+      "file": "Core.swift",
+      "sha256": "08b20f49932e245da1ef0c80e243ae544ab517aa54682f38a94b4dfe3dd1dd9b"
+    },
+    {
+      "file": "Lattice.swift",
+      "sha256": "1544ea6b4be599baa39491618904c4ebe430ae73aeb3ee93d0af9a2da4b8eb98"
+    },
+    {
+      "file": "Morph.swift",
+      "sha256": "0aa23ecea396e4b9d25289adbf91d420e5608d72835278a204061920bd792d7f"
+    },
+    {
+      "file": "OrbSpec.swift",
+      "sha256": "d4ee3b4cc43ecfa1fa3f7046ab9a2e42740ae8d93c8f504452aa9754a987a04b"
+    },
+    {
+      "file": "Orbits.swift",
+      "sha256": "7e1d3a1270dd7bbf98b440e678b1eaebfe4119dd03a453e316af0ca541118d7e"
+    },
+    {
+      "file": "Presets.swift",
+      "sha256": "5b4bda2eb268aef3d0aa842dfc6e0ce0456e75475a290779b5a8bb68e1232574"
+    },
+    {
+      "file": "Snapshot.swift",
+      "sha256": "749a18156c336703bab9ad298dfc567123b961bd910330f64d5024bb28e33d90"
+    },
+    {
+      "file": "Strands.swift",
+      "sha256": "bcf3a289ac50ee80cbeeae2d452fdae36b694b4c0913f91fe85652a382a505e8"
+    },
+    {
+      "file": "ThinkingOrb.swift",
+      "sha256": "1f777733e4b7b0bb163315601d57a1cd32a12542041890727d60de60e1f32c77"
+    },
+    {
+      "file": "Web.swift",
+      "sha256": "9611ce91a17378c2e70de240028d68acbbc346d8a6ad839af2b6c391efb7eedd"
+    }
+  ],
+  "adaptations": "Source files are byte-for-byte upstream. Local manifest limits build to the library; app controls visibility and uses composing/64 dark preset unchanged."
+}

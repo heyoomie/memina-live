@@ -3,172 +3,47 @@
   "strings": {
     "Show history": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verlauf anzeigen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver historial"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voir l’historique"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver histórico"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показать историю"
-          }
-        }
+        "de": { "stringUnit": { "state": "translated", "value": "Verlauf anzeigen" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ver historial" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Voir l’historique" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ver histórico" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Показать историю" } }
       }
     },
     "Hide history": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verlauf ausblenden"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ocultar historial"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masquer l’historique"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ocultar histórico"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скрыть историю"
-          }
-        }
+        "de": { "stringUnit": { "state": "translated", "value": "Verlauf ausblenden" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ocultar historial" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Masquer l’historique" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ocultar histórico" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Скрыть историю" } }
       }
     },
     "No history yet": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch kein Verlauf"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún no hay historial"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun historique pour le moment"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ainda não há histórico"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "История пока пуста"
-          }
-        }
+        "de": { "stringUnit": { "state": "translated", "value": "Noch kein Verlauf" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay historial" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun historique pour le moment" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Ainda não há histórico" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "История пока пуста" } }
       }
     },
     "Suggested time": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorgeschlagener Zeitpunkt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Horario propuesto"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créneau proposé"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Horário sugerido"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Предложенное время"
-          }
-        }
+        "de": { "stringUnit": { "state": "translated", "value": "Vorgeschlagener Zeitpunkt" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Horario propuesto" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Créneau proposé" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Horário sugerido" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Предложенное время" } }
       }
     },
     "Schedule": {
       "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zeitplan"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agenda"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agenda"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agenda"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Расписание"
-          }
-        }
+        "de": { "stringUnit": { "state": "translated", "value": "Zeitplan" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Agenda" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Agenda" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Agenda" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Расписание" } }
       }
     },
     "Back to task": {
@@ -1239,6 +1114,7 @@
     },
     "Hello, %@": {
       "extractionState": "manual",
+      "comment": "A greeting with the first name from the account profile.",
       "localizations": {
         "en": {
           "stringUnit": {

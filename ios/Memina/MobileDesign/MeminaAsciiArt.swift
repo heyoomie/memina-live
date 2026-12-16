@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// The feeling of a Results card, from what it is and how it stood in the talk. Its picture takes
+/// these colours, so a kind of result can be told at a glance while scrolling.
 nonisolated enum MeminaAsciiMood: Equatable {
     case warm, gathering, settled, kept, open, unsettled
 
@@ -37,6 +39,8 @@ nonisolated enum MeminaAsciiMood: Equatable {
         }
     }
 
+    /// Hue turns in degrees, one per card in turn, so cards of a kind each take a colour of their
+    /// own. A doubtful card stays grey.
     var tints: [Double] {
         switch self {
         case .warm: [0, 18, -24, -46, 32]
@@ -49,6 +53,8 @@ nonisolated enum MeminaAsciiMood: Equatable {
     }
 }
 
+/// What fills the space around a card's symbol, so cards of one kind differ while the symbol stays
+/// put.
 nonisolated private enum MeminaAsciiField: CaseIterable {
     case rings, drift, swell, clouds
 
@@ -63,6 +69,9 @@ nonisolated private enum MeminaAsciiField: CaseIterable {
     }
 }
 
+/// A Results card's content symbol as a large ASCII picture in the colours of its mood, standing at
+/// the card's right and melting into the card to its left and below. The shape
+/// is read from the same artwork as the small symbol, so the two never drift apart.
 struct MeminaAsciiArt: View {
     let kind: MeminaSymbolKind
     let mood: MeminaAsciiMood

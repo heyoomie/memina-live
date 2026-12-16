@@ -21,7 +21,7 @@ struct MeminaTalkCard: View {
         let content = TalkCardContent(talk: talk, people: people)
         let hasAnalysis = TalkAnalysisValidation.current(for: talk) != nil
         let processing = !hasAnalysis
-            ? MeminaTalkProcessing(talk: talk, capture: session?.activeCapture) : nil
+            ? MeminaTalkProcessing(talk: talk, capture: session?.usesOwnLibrary == true ? session?.activeCapture : nil) : nil
         let results = MeminaTalkResultGroup.groups(for: talk, plans: plans)
         let resultCounts = results.map(\.countLabel).joined(separator: "   ")
         let summary = TalkCardContent.summaryPreview(for: talk)
@@ -280,6 +280,9 @@ struct T3TalkMenuGlyph: View {
     }
 }
 
+/// Where memina's work on a talk stands, read from the real pipeline: the stage the server reports
+/// for the take being processed, otherwise the summary and analysis statuses saved on the talk.
+/// `share` orders the stages for the glyph progress; it is not a time estimate.
 struct MeminaTalkProcessing: Equatable {
     let title: String
     let share: Double

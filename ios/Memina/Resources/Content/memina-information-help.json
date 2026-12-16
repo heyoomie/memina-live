@@ -1,0 +1,241 @@
+{
+ "introduction": "Practical steps for the current app, from choosing your library to recording a talk, reviewing results and exploring planned connections",
+ "topics": [
+  {
+   "id": 1,
+   "title": "Start with your library",
+   "shortTitle": "Start here",
+   "introduction": "The quickest way to understand the app is to know which library you are looking at. Your recordings and the sample library are kept separately.",
+   "paragraphs": [
+    {
+     "number": "1.1",
+     "title": "Find the controls",
+     "text": "Tap your avatar or name at the top of Settings to open your profile. Below it you can check Memina band, adjust the app and manage connections."
+    },
+    {
+     "number": "1.2",
+     "title": "Use your recordings",
+     "text": "In App settings, open Library and choose Your recordings to work with your own talks and voice profiles. Choose Examples to return to the sample library. Both libraries are kept when you switch, so changing the visible collection is not a deletion action."
+    },
+    {
+     "number": "1.2.1",
+     "title": "Sample library size",
+     "text": "When the sample library is shown, choose the amount of example content in the Library section of App settings. The available sizes range from an empty library to larger collections. This changes the examples displayed by the interface; it does not generate recordings of your own."
+    },
+    {
+     "number": "1.2.2",
+     "title": "When the switch is unavailable",
+     "text": "Library switching is locked while recording or related processing is busy. Finish the recording or wait for the active operation to settle, then change the library. Repeated tapping does not resolve an unfinished capture."
+    },
+    {
+     "number": "1.3",
+     "title": "Your name and photo",
+     "text": "Open your profile to edit your name and image. Your real name is shown as entered. Settings may shorten the surname to an initial when there is not enough space, while the saved profile keeps the complete name."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Record a conversation",
+   "shortTitle": "Recording",
+   "introduction": "A good recording starts with the right library, microphone access and a clear recording state. With Record with Memina band on, the band's microphone captures the talk over Bluetooth; without a band, the iPhone records it.",
+   "paragraphs": [
+    {
+     "number": "2.1",
+     "title": "Before you start",
+     "text": "Use your recording library and open Record talk from Talks. In App settings under Voice, Record with Memina band chooses the band microphone; turn it off to record with the iPhone instead. Allow microphone access when iPhone requests it. Check that the band or phone is placed where voices can be heard clearly, and make the people taking part aware that you are recording."
+    },
+    {
+     "number": "2.2",
+     "title": "Start, pause and resume",
+     "text": "Use the recording controls to start capture. The timer and level display follow the real microphone session. Pause stops the capture from advancing; resume continues the same take. A paused screen should not be mistaken for an active recording."
+    },
+    {
+     "number": "2.2.1",
+     "title": "Audio interruption",
+     "text": "A phone call or another audio interruption can pause recording. Return to the recorder and read its state before resuming. If the screen reports an error, use the visible recovery action rather than assuming the microphone is still running."
+    },
+    {
+     "number": "2.2.2",
+     "title": "Finish the take",
+     "text": "Finish closes the recording and saves the captured audio for the processing pipeline. Keep the original take until the results you need are available. A processing failure after capture does not mean that you need to record the conversation again."
+    },
+    {
+     "number": "2.3",
+     "title": "After leaving the screen",
+     "text": "The saved recording journal tracks pending work. You can leave the recorder and return to Talks to inspect the existing state. Upload and processing still require the configured server to be reachable."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Read and check results",
+   "shortTitle": "Results",
+   "introduction": "Use the recording as the source and the generated results as aids to reading. Transcript, summary and analysis are separate stages.",
+   "paragraphs": [
+    {
+     "number": "3.1",
+     "title": "Open the talk",
+     "text": "Open a saved talk from Talks. The talk view provides its current information and a route to the transcript. Use source links and timing information where available to return to the part of the conversation behind a result."
+    },
+    {
+     "number": "3.1.1",
+     "title": "Speaker labels",
+     "text": "A named speaker, a possible match and an anonymous voice are different states. A familiar-looking voice label does not establish a confirmed identity. Keep uncertainty visible when you review who said a particular line."
+    },
+    {
+     "number": "3.2",
+     "title": "Check an unfinished stage",
+     "text": "Read the status of the affected stage. A transcript can be saved while summary or analysis is unavailable. Checking existing state is different from requesting a new attempt, and reopening a page should not itself start another generation."
+    },
+    {
+     "number": "3.2.1",
+     "title": "Use an explicit retry",
+     "text": "If a stage has failed and offers Retry, use that action once and follow its new status. Repeated retries while the same work is pending can create confusion. Keep the original audio and the completed stages while a later result is being recovered."
+    },
+    {
+     "number": "3.3",
+     "title": "Review suggestions",
+     "text": "An extracted task or meeting is a suggestion until you confirm it through the app. Check its person, wording, date and context. A conversation can mention an idea without creating a commitment, so review the original phrasing before saving the result."
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "People and your voice",
+   "shortTitle": "Voices",
+   "introduction": "Saved people help organize conversations. Enrolled voice profiles help the processing server compare speakers, but they do not remove the need to check uncertain matches.",
+   "paragraphs": [
+    {
+     "number": "4.1",
+     "title": "Add a voice profile",
+     "text": "Use the real recording library when adding a saved voice. Enter the person's details through the available profile controls and follow the voice-recording flow. A sample person in the example library is not an enrollment of someone you recorded."
+    },
+    {
+     "number": "4.2",
+     "title": "Your own voice",
+     "text": "App settings includes Update voice profile, which opens the same voice setup as Your profile. Record a new sample there when your voice profile needs an update. Existing saved voice data is kept until a new sample is saved."
+    },
+    {
+     "number": "4.2.1",
+     "title": "Improve the take",
+     "text": "Use a quiet space, speak naturally and keep the microphone at a consistent distance. Pause if another person interrupts the sample. Avoid letting a short piece of someone else's speech become part of a take meant to represent one voice."
+    },
+    {
+     "number": "4.2.2",
+     "title": "Original server",
+     "text": "Saved voice profiles belong to the server that registered them. If a screen asks you to reconnect to the original server, use that connection. Saving a different server address does not move the enrolled voice to the new server."
+    },
+    {
+     "number": "4.3",
+     "title": "An unknown speaker",
+     "text": "An unknown or possible-match label means that the system has not established a confident saved identity for that speech. It is better to keep the uncertainty than to assign a familiar name to every similar-sounding voice."
+    },
+    {
+     "number": "4.4",
+     "title": "Removing a profile",
+     "text": "Use the profile's removal controls and read the outcome. Server-backed voice removal needs the appropriate connection. If removal fails, the app should show that failure; the saved identity must not be treated as erased simply because the request was attempted."
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Explore connections",
+   "shortTitle": "Calendars",
+   "introduction": "Connections previews planned services. Provider cards are marked Coming soon; account connection and calendar setup are not available yet.",
+   "paragraphs": [
+    {
+     "number": "5.1",
+     "title": "Browse services",
+     "text": "Open Connections from Settings to browse the service catalogue. Use search or the All and Connected filters to find a provider. Opening a card shows its current availability."
+    },
+    {
+     "number": "5.2",
+     "title": "Coming soon",
+     "text": "A provider marked Coming soon cannot be connected from this version. The card does not request access, sign in to an account or import events."
+    },
+    {
+     "number": "5.2.1",
+     "title": "Save meetings to",
+     "text": "Calendar destination settings are not available in the preview. You can still review and save confirmed meetings as plans inside Memina."
+    },
+    {
+     "number": "5.2.2",
+     "title": "Synchronization",
+     "text": "Automatic saving and Sync now are not available in the current Connections interface. A Coming soon card should not be treated as an active synchronization control."
+    },
+    {
+     "number": "5.3",
+     "title": "Existing events",
+     "text": "The preview preserves previously saved events and connection data. Manage existing calendar permissions in iPhone Settings and existing events in Calendar."
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "title": "When something is not working",
+   "shortTitle": "Troubleshoot",
+   "introduction": "Start with the visible state and the part that failed. A connection problem, a paused microphone and a failed summary need different recovery steps.",
+   "paragraphs": [
+    {
+     "number": "6.1",
+     "title": "The server cannot be reached",
+     "text": "Open Settings → Connections → Server connection and check the address and token. For a local address, check Memina’s Local Network permission in iPhone Settings."
+    },
+    {
+     "number": "6.1.1",
+     "title": "Pairing details",
+     "text": "Use the address and pairing credential supplied by your own server setup. Keep the token private. If the phone has a saved recording from a different server, reconnect to that original server instead of expecting a new pairing to find the old data."
+    },
+    {
+     "number": "6.2",
+     "title": "Recording is paused or silent",
+     "text": "Check microphone permission and the recorder's actual state. If an audio interruption paused the take, resume explicitly when it is appropriate. A moving visual alone should not be used as proof that the microphone captured usable sound."
+    },
+    {
+     "number": "6.3",
+     "title": "A result failed",
+     "text": "Keep the saved talk and identify whether transcription, summary or analysis failed. Use the stage's check or retry action where it is available. A completed transcript or other successful stage can remain useful while the failed stage is recovered."
+    },
+    {
+     "number": "6.4",
+     "title": "A connection says Coming soon",
+     "text": "The provider is not available for setup in this version. There is no sign-in or calendar-selection step to complete yet. Existing plans and calendar events have not been removed."
+    },
+    {
+     "number": "6.5",
+     "title": "Library mode is locked",
+     "text": "Finish the active recording or wait for processing before switching libraries. The lock protects an operation that is still using its current store. It does not mean the other library has been removed."
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "title": "Follow the work",
+   "shortTitle": "Changelog",
+   "introduction": "Changelog is the development journal inside Memina. It keeps the decisions and changes behind the app together in one reading space.",
+   "paragraphs": [
+    {
+     "number": "7.1",
+     "title": "Read an entry",
+     "text": "Open Changelog from Settings, then choose an entry or its Read entry action. The full reader keeps the date, title and description together. Longer text can be scrolled without losing the fixed back control."
+    },
+    {
+     "number": "7.1.1",
+     "title": "Return to the journal",
+     "text": "Use the reader's back arrow to return to the list of entries. The journal keeps its scroll position, so reviewing one entry does not require starting the list again. The outer back arrow returns from Changelog to Settings."
+    },
+    {
+     "number": "7.2",
+     "title": "Progress and releases",
+     "text": "The current journal records work in progress. A dated entry is not, by itself, a promise that an app release was published or that every planned feature is available. Read the entry's wording to understand what was actually changed or explored."
+    },
+    {
+     "number": "7.3",
+     "title": "Read these guides",
+     "text": "The floating topic control at the bottom of Information shows the current topic and its position in the guide. Use the side arrows to move one topic at a time, or tap the topic name to open Contents and jump directly to a section."
+    }
+   ]
+  }
+ ]
+}

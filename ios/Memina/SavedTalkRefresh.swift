@@ -15,7 +15,7 @@ import Foundation
 
     static func fetch(_ id: UUID, using client: LocalAudioClient, serverURL: String,
                       store: PeopleStore, allowsTranscriptUpdate: Bool = false) async throws -> TranscriptionJob {
-        guard client.usesServer(serverURL),
+        guard !store.isDemo, client.usesServer(serverURL),
               let original = store.profileTalks.first(where: { $0.id == id }),
               let jobID = original.serverJobID else { throw Failure.origin }
         let moving = original.serverAddress != serverURL
@@ -101,14 +101,14 @@ extension ConversationCaptureModel {
     /// An explicit GET for one saved Talk. Never uploads audio or recreates a deleted Talk.
     func refreshSavedTalk(_ id: UUID, using client: LocalAudioClient, serverURL: String,
                           store: PeopleStore) async throws -> ProfileTalk {
-        guard !isBusy,
+        guard !isBusy, !store.isDemo,
               let original = store.profileTalks.first(where: { $0.id == id }),
               original.serverJobID != nil else {
             throw LocalAudioClientError.invalidResponse
         }
         let job = try await SavedTalkServerRead.fetch(id, using: client, serverURL: serverURL, store: store, allowsTranscriptUpdate: true)
         try Task.checkCancellation()
-        guard !isBusy,
+        guard !isBusy, !store.isDemo,
               let current = store.profileTalks.first(where: { $0.id == id }),
               current.serverJobID == original.serverJobID, current.serverAddress == serverURL else {
             throw LocalAudioClientError.invalidResponse

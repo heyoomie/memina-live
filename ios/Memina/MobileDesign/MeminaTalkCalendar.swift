@@ -101,6 +101,9 @@ struct MeminaTalkDateHeader: View {
                     }.ignoresSafeArea(.container, edges: .top)
                         .allowsHitTesting(false).accessibilityHidden(true)
                 } else {
+                    // Lists that scroll under the header (Talks): cards and pinned day headers pass fully
+                    // under the controls. The short fade starts below the controls and ends before the
+                    // first row at rest, which stays undimmed.
                     GeometryReader { proxy in
                         let height = proxy.size.height + 44 + 12
                         LinearGradient(stops: [
@@ -178,9 +181,12 @@ struct MeminaTalkDateHeader: View {
     private var canGoForward: Bool { (filter.range?.upperBound ?? .now) < Calendar.current.startOfDay(for: .now) }
 }
 
+/// One day at a time: no Day and Range modes, no All dates and no apply
+/// button. Tapping a day shows its talks and closes the calendar.
 struct MeminaTalkCalendar: View {
     @Binding var filter: MeminaTalkDateFilter
     let firstDate: Date?
+    /// Days with at least one talk, marked under their numbers.
     var talkDays: Set<Date> = []
     let close: () -> Void
     @State private var draft: ClosedRange<Date>?

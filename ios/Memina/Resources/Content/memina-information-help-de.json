@@ -1,0 +1,241 @@
+{
+  "introduction": "Praktische Schritte für die aktuelle App, von der Wahl deiner Bibliothek über das Aufnehmen eines Gesprächs und das Prüfen der Ergebnisse bis zum Entdecken geplanter Verbindungen",
+  "topics": [
+    {
+      "id": 1,
+      "title": "Beginne mit deiner Bibliothek",
+      "shortTitle": "Erste Schritte",
+      "introduction": "Am schnellsten verstehst du die App, wenn du weißt, welche Bibliothek du gerade siehst. Deine Aufnahmen und die Beispielbibliothek werden getrennt aufbewahrt.",
+      "paragraphs": [
+        {
+          "number": "1.1",
+          "title": "Die Bedienelemente finden",
+          "text": "Tippe oben in den Einstellungen auf deinen Avatar oder Namen, um dein Profil zu öffnen. Darunter kannst du den Status von Memina band prüfen, die App anpassen und Verbindungen verwalten."
+        },
+        {
+          "number": "1.2",
+          "title": "Deine Aufnahmen verwenden",
+          "text": "Öffne in den App-Einstellungen Bibliothek und wähle Deine Aufnahmen, um mit deinen eigenen Gesprächen und Stimmprofilen zu arbeiten. Wähle Beispiele, um zur Beispielbibliothek zurückzukehren. Beim Umschalten bleiben beide Bibliotheken erhalten, daher ist das Wechseln der sichtbaren Sammlung keine Löschaktion."
+        },
+        {
+          "number": "1.2.1",
+          "title": "Umfang der Beispielbibliothek",
+          "text": "Wird die Beispielbibliothek angezeigt, wähle im Bereich Bibliothek der App-Einstellungen den Umfang der Beispiele. Die verfügbaren Größen reichen von einer leeren Bibliothek bis zu größeren Sammlungen. Das ändert die Beispiele, die die Oberfläche anzeigt; es erzeugt keine eigenen Aufnahmen von dir."
+        },
+        {
+          "number": "1.2.2",
+          "title": "Wenn das Umschalten nicht möglich ist",
+          "text": "Das Umschalten der Bibliothek ist gesperrt, solange eine Aufnahme oder eine zugehörige Verarbeitung läuft. Beende die Aufnahme oder warte, bis der laufende Vorgang abgeschlossen ist, und wechsle dann die Bibliothek. Wiederholtes Tippen löst eine nicht beendete Aufnahme nicht auf."
+        },
+        {
+          "number": "1.3",
+          "title": "Dein Name und dein Foto",
+          "text": "Öffne dein Profil, um deinen Namen und dein Bild zu bearbeiten. Dein echter Name wird so angezeigt, wie du ihn eingegeben hast. Die App kann den Nachnamen auf den Anfangsbuchstaben kürzen, wenn der Platz nicht reicht, während das gespeicherte Profil den vollständigen Namen behält."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Ein Gespräch aufnehmen",
+      "shortTitle": "Aufnahme",
+      "introduction": "Eine gute Aufnahme beginnt mit der richtigen Bibliothek, dem Zugriff auf das Mikrofon und einem klaren Aufnahmestatus. Ist Mit Memina band aufnehmen eingeschaltet, nimmt das Mikrofon des Armbands das Gespräch per Bluetooth auf; ohne Armband nimmt es das iPhone auf.",
+      "paragraphs": [
+        {
+          "number": "2.1",
+          "title": "Bevor du beginnst",
+          "text": "Nutze die Bibliothek mit deinen Aufnahmen und öffne Gespräch aufnehmen unter Gespräche. In den App-Einstellungen wählt Mit Memina band aufnehmen unter Stimme das Mikrofon des Armbands; schalte es aus, um stattdessen mit dem iPhone aufzunehmen. Erlaube den Zugriff auf das Mikrofon, wenn das iPhone danach fragt. Achte darauf, dass Armband oder Telefon dort liegen, wo Stimmen gut zu hören sind, und mach die Beteiligten darauf aufmerksam, dass du aufnimmst."
+        },
+        {
+          "number": "2.2",
+          "title": "Starten, pausieren und fortsetzen",
+          "text": "Starte die Aufnahme mit den Aufnahmesteuerungen. Timer und Pegelanzeige folgen der echten Mikrofonsitzung. Pause hält den Fortschritt der Aufnahme an; Fortsetzen setzt dieselbe Aufnahme fort. Ein pausierter Bildschirm sollte nicht mit einer laufenden Aufnahme verwechselt werden."
+        },
+        {
+          "number": "2.2.1",
+          "title": "Audiounterbrechung",
+          "text": "Ein Anruf oder eine andere Audiounterbrechung kann die Aufnahme pausieren. Kehre zum Aufnahmebildschirm zurück und lies den Status, bevor du fortsetzt. Meldet der Bildschirm einen Fehler, nutze die sichtbare Wiederherstellungsaktion, statt anzunehmen, dass das Mikrofon noch läuft."
+        },
+        {
+          "number": "2.2.2",
+          "title": "Die Aufnahme beenden",
+          "text": "Beenden schließt die Aufnahme ab und speichert das aufgenommene Audio für die Verarbeitung. Behalte die Originalaufnahme, bis die Ergebnisse, die du brauchst, verfügbar sind. Ein Verarbeitungsfehler nach der Aufnahme bedeutet nicht, dass du das Gespräch erneut aufnehmen musst."
+        },
+        {
+          "number": "2.3",
+          "title": "Nach dem Verlassen des Bildschirms",
+          "text": "Das gespeicherte Aufnahmejournal verfolgt ausstehende Arbeiten. Du kannst den Aufnahmebildschirm verlassen und zu Gespräche zurückkehren, um den vorhandenen Status einzusehen. Hochladen und Verarbeitung setzen weiterhin voraus, dass der eingerichtete Server erreichbar ist."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Ergebnisse lesen und prüfen",
+      "shortTitle": "Ergebnisse",
+      "introduction": "Betrachte die Aufnahme als Quelle und die erzeugten Ergebnisse als Lesehilfen. Transkript, Zusammenfassung und Analyse sind getrennte Phasen.",
+      "paragraphs": [
+        {
+          "number": "3.1",
+          "title": "Das Gespräch öffnen",
+          "text": "Öffne ein gespeichertes Gespräch unter Gespräche. Die Gesprächsansicht zeigt seine aktuellen Informationen und bietet einen Weg zum Transkript. Nutze Quellenlinks und Zeitangaben, wo vorhanden, um zu der Stelle im Gespräch zurückzukehren, auf der ein Ergebnis beruht."
+        },
+        {
+          "number": "3.1.1",
+          "title": "Sprecherkennzeichnungen",
+          "text": "Ein benannter Sprecher, eine mögliche Übereinstimmung und eine anonyme Stimme sind unterschiedliche Zustände. Eine vertraut wirkende Stimmkennzeichnung belegt keine bestätigte Identität. Lass die Unsicherheit sichtbar, wenn du prüfst, wer eine bestimmte Zeile gesagt hat."
+        },
+        {
+          "number": "3.2",
+          "title": "Eine unfertige Phase prüfen",
+          "text": "Lies den Status der betroffenen Phase. Ein Transkript kann gespeichert sein, während Zusammenfassung oder Analyse nicht verfügbar ist. Den vorhandenen Status zu prüfen ist etwas anderes, als einen neuen Versuch anzufordern, und das erneute Öffnen einer Seite sollte nicht von selbst eine weitere Erzeugung starten."
+        },
+        {
+          "number": "3.2.1",
+          "title": "Gezielt erneut versuchen",
+          "text": "Ist eine Phase fehlgeschlagen und bietet Erneut versuchen an, nutze diese Aktion einmal und verfolge den neuen Status. Wiederholte Versuche, während dieselbe Arbeit noch aussteht, können Verwirrung stiften. Behalte das Original-Audio und die abgeschlossenen Phasen, während ein späteres Ergebnis wiederhergestellt wird."
+        },
+        {
+          "number": "3.3",
+          "title": "Vorschläge prüfen",
+          "text": "Aufgaben und Treffen, die aus einem Gespräch entnommen wurden, sind Vorschläge, bis du sie in der App bestätigst. Prüfe Person, Formulierung, Datum und Kontext. In einem Gespräch kann eine Idee erwähnt werden, ohne dass eine Verpflichtung entsteht; sieh dir daher die ursprüngliche Formulierung an, bevor du das Ergebnis speicherst."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Personen und deine Stimme",
+      "shortTitle": "Stimmen",
+      "introduction": "Gespeicherte Personen helfen, Gespräche zu ordnen. Eingelernte Stimmprofile helfen dem Verarbeitungsserver, Sprecher zu vergleichen, ersparen dir aber nicht die Prüfung unsicherer Übereinstimmungen.",
+      "paragraphs": [
+        {
+          "number": "4.1",
+          "title": "Ein Stimmprofil hinzufügen",
+          "text": "Nutze die echte Aufnahmebibliothek, wenn du eine gespeicherte Stimme hinzufügst. Gib die Angaben der Person über die vorhandenen Profilsteuerungen ein und folge dem Ablauf der Stimmaufnahme. Eine Beispielperson in der Beispielbibliothek ist kein eingelerntes Profil von jemandem, den du aufgenommen hast."
+        },
+        {
+          "number": "4.2",
+          "title": "Deine eigene Stimme",
+          "text": "Die App-Einstellungen enthalten Stimmprofil aktualisieren; das öffnet dieselbe Stimmeinrichtung wie Dein Profil. Nimm dort eine neue Stimmprobe auf, wenn dein Stimmprofil aktualisiert werden muss. Bereits gespeicherte Stimmdaten bleiben erhalten, bis eine neue Stimmprobe gespeichert ist."
+        },
+        {
+          "number": "4.2.1",
+          "title": "Die Aufnahme verbessern",
+          "text": "Such dir einen ruhigen Ort, sprich natürlich und halte das Mikrofon in gleichbleibendem Abstand. Pausiere, wenn eine andere Person die Stimmprobe unterbricht. Vermeide, dass ein kurzes Stück fremder Sprache Teil einer Aufnahme wird, die eine einzige Stimme darstellen soll."
+        },
+        {
+          "number": "4.2.2",
+          "title": "Ursprünglicher Server",
+          "text": "Gespeicherte Stimmprofile gehören zu dem Server, der sie registriert hat. Wenn ein Bildschirm dich bittet, dich wieder mit dem ursprünglichen Server zu verbinden, nutze diese Verbindung. Das Speichern einer anderen Serveradresse verschiebt die eingelernte Stimme nicht auf den neuen Server."
+        },
+        {
+          "number": "4.3",
+          "title": "Ein unbekannter Sprecher",
+          "text": "Eine Kennzeichnung als unbekannt oder als mögliche Übereinstimmung bedeutet, dass das System für diese Äußerung keine sichere gespeicherte Identität festgestellt hat. Es ist besser, die Unsicherheit stehen zu lassen, als jeder ähnlich klingenden Stimme einen vertrauten Namen zuzuweisen."
+        },
+        {
+          "number": "4.4",
+          "title": "Ein Profil entfernen",
+          "text": "Nutze die Entfernen-Steuerungen des Profils und lies das Ergebnis. Das Entfernen einer auf dem Server gespeicherten Stimme erfordert die passende Verbindung. Schlägt das Entfernen fehl, sollte die App den Fehler anzeigen; die gespeicherte Identität darf nicht als gelöscht gelten, nur weil die Anfrage versucht wurde."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Verbindungen entdecken",
+      "shortTitle": "Kalender",
+      "introduction": "Verbindungen zeigt geplante Dienste vorab. Anbieterkarten sind mit Bald verfügbar gekennzeichnet; Kontoverbindung und Kalendereinrichtung sind noch nicht verfügbar.",
+      "paragraphs": [
+        {
+          "number": "5.1",
+          "title": "Dienste durchsuchen",
+          "text": "Öffne Verbindungen unter Einstellungen, um den Dienstkatalog zu durchsuchen. Nutze die Suche oder die Filter Alle und Verbunden, um einen Anbieter zu finden. Beim Öffnen einer Karte siehst du die aktuelle Verfügbarkeit."
+        },
+        {
+          "number": "5.2",
+          "title": "Bald verfügbar",
+          "text": "Ein Anbieter mit der Kennzeichnung Bald verfügbar lässt sich in dieser Version nicht verbinden. Die Karte fragt keinen Zugriff an, meldet sich nicht bei einem Konto an und importiert keine Termine."
+        },
+        {
+          "number": "5.2.1",
+          "title": "Treffen speichern in",
+          "text": "Einstellungen für den Zielkalender sind in der Vorschau nicht verfügbar. Bestätigte Treffen kannst du weiterhin prüfen und als Pläne in Memina speichern."
+        },
+        {
+          "number": "5.2.2",
+          "title": "Synchronisierung",
+          "text": "Automatisches Speichern und Jetzt synchronisieren sind in der aktuellen Oberfläche von Verbindungen nicht verfügbar. Eine Karte mit Bald verfügbar sollte nicht als aktive Synchronisierungssteuerung betrachtet werden."
+        },
+        {
+          "number": "5.3",
+          "title": "Vorhandene Termine",
+          "text": "Die Vorschau bewahrt zuvor gespeicherte Termine und Verbindungsdaten. Verwalte vorhandene Kalenderberechtigungen in den iPhone-Einstellungen und vorhandene Termine in Kalender."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Wenn etwas nicht funktioniert",
+      "shortTitle": "Fehlerbehebung",
+      "introduction": "Beginne mit dem sichtbaren Zustand und dem Teil, der fehlgeschlagen ist. Ein Verbindungsproblem, ein pausiertes Mikrofon und eine fehlgeschlagene Zusammenfassung erfordern unterschiedliche Schritte zur Behebung.",
+      "paragraphs": [
+        {
+          "number": "6.1",
+          "title": "Der Server ist nicht erreichbar",
+          "text": "Öffne Einstellungen → Verbindungen → Serververbindung und prüfe Adresse und Token. Prüfe bei einer lokalen Adresse in den iPhone-Einstellungen Meminas Zugriff aufs lokale Netzwerk."
+        },
+        {
+          "number": "6.1.1",
+          "title": "Kopplungsdaten",
+          "text": "Nutze die Adresse und die Kopplungsdaten, die deine eigene Servereinrichtung liefert. Halte den Token privat. Wenn auf dem Telefon eine gespeicherte Aufnahme von einem anderen Server liegt, verbinde dich wieder mit diesem ursprünglichen Server, statt zu erwarten, dass eine neue Kopplung die alten Daten findet."
+        },
+        {
+          "number": "6.2",
+          "title": "Die Aufnahme ist pausiert oder stumm",
+          "text": "Prüfe die Mikrofonberechtigung und den tatsächlichen Status der Aufnahme. Hat eine Audiounterbrechung die Aufnahme pausiert, setze sie ausdrücklich fort, wenn es passt. Eine bewegte Anzeige allein sollte nicht als Beweis dienen, dass das Mikrofon brauchbaren Ton aufgenommen hat."
+        },
+        {
+          "number": "6.3",
+          "title": "Ein Ergebnis ist fehlgeschlagen",
+          "text": "Behalte das gespeicherte Gespräch und stelle fest, ob Transkription, Zusammenfassung oder Analyse fehlgeschlagen ist. Nutze die Prüf- oder Wiederholungsaktion der Phase, wo sie verfügbar ist. Ein fertiges Transkript oder eine andere erfolgreiche Phase kann nützlich bleiben, während die fehlgeschlagene Phase wiederhergestellt wird."
+        },
+        {
+          "number": "6.4",
+          "title": "Eine Verbindung zeigt Bald verfügbar",
+          "text": "Der Anbieter lässt sich in dieser Version nicht einrichten. Es gibt noch keinen Anmelde- oder Kalenderauswahlschritt, den du abschließen könntest. Vorhandene Pläne und Kalendertermine wurden nicht entfernt."
+        },
+        {
+          "number": "6.5",
+          "title": "Der Bibliotheksmodus ist gesperrt",
+          "text": "Beende die aktive Aufnahme oder warte die Verarbeitung ab, bevor du die Bibliothek wechselst. Die Sperre schützt einen Vorgang, der noch seinen aktuellen Speicher nutzt. Sie bedeutet nicht, dass die andere Bibliothek entfernt wurde."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Die Arbeit verfolgen",
+      "shortTitle": "Änderungsprotokoll",
+      "introduction": "Das Änderungsprotokoll ist das Entwicklungsjournal in Memina. Es hält die Entscheidungen und Änderungen hinter der App in einem Leseraum zusammen.",
+      "paragraphs": [
+        {
+          "number": "7.1",
+          "title": "Einen Eintrag lesen",
+          "text": "Öffne Änderungsprotokoll unter Einstellungen und wähle dann einen Eintrag oder dessen Aktion Eintrag lesen. Die Vollansicht hält Datum, Titel und Beschreibung zusammen. Längerer Text lässt sich scrollen, ohne die feste Zurück-Taste zu verlieren."
+        },
+        {
+          "number": "7.1.1",
+          "title": "Zurück zum Journal",
+          "text": "Nutze den Zurück-Pfeil der Leseansicht, um zur Liste der Einträge zurückzukehren. Das Journal behält seine Scrollposition, sodass du nach dem Lesen eines Eintrags die Liste nicht von vorn beginnen musst. Der äußere Zurück-Pfeil führt vom Änderungsprotokoll zurück zu Einstellungen."
+        },
+        {
+          "number": "7.2",
+          "title": "Fortschritt und Veröffentlichungen",
+          "text": "Das aktuelle Journal hält laufende Arbeit fest. Ein datierter Eintrag ist für sich genommen kein Versprechen, dass eine App-Version veröffentlicht wurde oder dass jede geplante Funktion verfügbar ist. Lies die Formulierung des Eintrags, um zu verstehen, was tatsächlich geändert oder erkundet wurde."
+        },
+        {
+          "number": "7.3",
+          "title": "Diese Anleitungen lesen",
+          "text": "Das schwebende Themenelement unten in Informationen zeigt das aktuelle Thema und seine Position in der Anleitung. Mit den seitlichen Pfeilen wechselst du jeweils ein Thema weiter, oder tippe auf den Themennamen, um Inhalt zu öffnen und direkt zu einem Abschnitt zu springen."
+        }
+      ]
+    }
+  ]
+}

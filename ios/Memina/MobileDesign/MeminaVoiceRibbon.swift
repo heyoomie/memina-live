@@ -5,6 +5,7 @@ import os
 /// Shared personal silk artwork. The card uses the full seeded composition;
 /// the microphone uses the same strands opened into a horizontal signal.
 struct MeminaSilkArtwork: View {
+    @Environment(\.meminaLaunchOptions) private var launchOptions
     enum Form: Float { case card = 0, voice = 1, home = 2 }
     let seed: UInt32
     var form: Form = .card
@@ -27,6 +28,9 @@ struct MeminaSilkArtwork: View {
     }
 
     private var effectiveSeed: UInt32 {
+        #if DEBUG
+        if let value = launchOptions.value(after: .silkSeed).flatMap({ UInt32($0) }) { return value }
+        #endif
         return seed
     }
 }

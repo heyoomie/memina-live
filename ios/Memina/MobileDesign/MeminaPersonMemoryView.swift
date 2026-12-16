@@ -15,7 +15,7 @@ struct MeminaPersonMemoryPage: View {
     @State private var deletingFact: MeminaMemoryFact?
     /// Where the latest Load more started, so the new details settle out of glyphs as they arrive.
     @State private var arrival: (from: Int, at: Date)?
-    private var context: String { "\(person.id)-\(session.serverPairing.baseURLText)-\(session.serverPairing.token)-\(scenePhase == .active)" }
+    private var context: String { "\(person.id)-\(session.demoEnabled)-\(session.serverPairing.baseURLText)-\(session.serverPairing.token)-\(scenePhase == .active)" }
     var body: some View {
         MeminaPersonDetailsPage(title: "Details", backLabel: "Back to person", contextTitle: store.person(person.id)?.fullName ?? person.fullName) {
             ScrollView {
@@ -60,7 +60,13 @@ struct MeminaPersonMemoryPage: View {
                 }
         }.task(id: context) {
             guard scenePhase == .active else { return }
-            await memory.connect(person: person.id, pairing: session.serverPairing)
+            var examples: [String: [MeminaMemorySource]] = [:]
+            #if DEBUG
+            if session.isDesignCanvas, session.demoEnabled, !session.usesOwnLibrary, store === session.livePeople {
+                examples = PersonProfileFixtures.memorySources(person: person, store: store)
+            }
+            #endif
+            await memory.connect(person: person.id, pairing: session.serverPairing, demo: session.demoEnabled, exampleSources: examples)
         }.safeAreaInset(edge: .bottom) {
             if memory.loaded && !memory.needsPairing {
                 VStack(spacing: 8) {
@@ -261,6 +267,7 @@ struct MeminaMemoryFactRow: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: 14) {
+            // The value line sits right under the divider, its status line right under it.
             VStack(alignment: .leading, spacing: 10) {
                 MeminaPieceTheme.control.frame(height: 1).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 6) {

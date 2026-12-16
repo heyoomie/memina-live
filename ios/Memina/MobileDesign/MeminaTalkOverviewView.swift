@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Recovery for results that failed or never arrived. Present only when a server
+/// Developer recovery for results that failed or never arrived. Present only when a server
 /// workspace can actually retry; checking reads existing server work first.
 struct MeminaTalkOverviewRecovery {
     let summaryBusy: Bool
@@ -67,7 +67,7 @@ struct MeminaTalkOverviewView: View {
         return MeminaTalkOverviewResultSection(kind: .decision, items: ordered) { decision in
             Button { openDecision(decision) } label: {
                 MeminaDecisionCard(decision: decision,
-                    score: store.importanceIndex(at: Date.now)
+                    score: store.importanceIndex(at: MeminaTestClock.fixtureNow())
                         .score(talkID: decision.id.talkID, resultID: decision.id.eventID)?.tenths,
                     inConversation: true)
             }
@@ -477,7 +477,7 @@ struct MeminaTalkOverviewPlanCard: View {
 
     var body: some View {
         if let plan = item.storedPlan, plan.isConfirmed, !plan.isDone {
-            let now = Date.now
+            let now = MeminaTestClock.fixtureNow()
             let importance = store.importanceIndex(at: now)
             if plan.kind == .task {
                 MeminaTaskCardContent(task: MeminaPendingTasks.rated(plan, importance: importance),

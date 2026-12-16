@@ -1,0 +1,41 @@
+{
+ "entries": [
+  {
+   "id": "rhythm",
+   "title": "Finding the right rhythm",
+   "date": "October 8, 2026",
+   "summary": "A quieter More screen, clearer settings and smoother ways to move between pages",
+   "graphic": "rhythm",
+   "paragraphs": [
+    "I spent this round simplifying More. The goal was to make the things I use most easier to find, while keeping the page calm and easy to read.",
+    "App settings comes first. Device settings and Connections sit together, with short descriptions of what each space is for.",
+    "The smaller details matter too: how the profile name lines up, how an icon sits beside the text, and how a page feels as it opens.",
+    "This journal is where I can keep those decisions together, and look back at how Memina takes shape."
+   ]
+  },
+  {
+   "id": "details",
+   "title": "The little things matter",
+   "date": "October 7, 2026",
+   "summary": "Working through spacing, type and the details that make Memina feel more considered",
+   "graphic": "details",
+   "paragraphs": [
+    "A lot of this work happens between the obvious features. A little more space can make a page easier to understand. A smaller icon can make a whole row feel better balanced.",
+    "I am collecting those small decisions here: what I tried, what felt right, and what still needs another look.",
+    "Keeping the process visible helps me see the progress, even when the change is only a few pixels."
+   ]
+  },
+  {
+   "id": "foundation",
+   "title": "Building from the inside",
+   "date": "October 5, 2026",
+   "summary": "Exploring how conversations, notes and everyday plans can fit together",
+   "graphic": "foundation",
+   "paragraphs": [
+    "I am thinking about the paths through memina: where a conversation begins, where a useful thought lands, and how to find it again later.",
+    "This entry is a place for the sketches and decisions behind that work. Some ideas will stay, and some will change as the app grows.",
+    "The aim is to build something that feels clear in an ordinary day."
+   ]
+  }
+ ]
+}

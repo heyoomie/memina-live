@@ -15,6 +15,7 @@ struct MeminaChatView: View {
     @State private var sourceDestination: SourceDestination?
     @State private var personDestination: UUID?
     @State private var conversationPresentationID = UUID()
+    @State private var headerHeight: CGFloat = 56
     @State private var sourceError: String?
     @State private var voice = MeminaAgentVoiceCapture()
     @State private var dictationBase: String?
@@ -26,18 +27,30 @@ struct MeminaChatView: View {
     @State private var messageFieldFrame = CGRect.zero
     @State private var sendFlight: MeminaChatSendFlight?
     @State private var catalogs = MeminaChatCatalogCache()
-    /// GPT thinks with more effort for the next replies, until turned off or the chat closes.
-    @State private var thinkLonger = false
+    @State private var welcomePhase: MeminaChatWelcome.Phase = .greeting
     private let conversationWidth: CGFloat = 620
     /// This month's spend against the budget on the server, read after every reply.
     @State private var usage: PersonalAgentUsage?
-    private enum Panel { case conversation, history }
+    private enum Panel { case conversation, history, motion }
+    @Environment(\.meminaLaunchOptions) private var launchOptions
+    private var motionToolsEnabled: Bool {
+        #if DEBUG
+        session.usesOwnLibrary || launchOptions.contains(.miLab)
+        #else
+        false
+        #endif
+    }
     private var miVisible: Bool { panel == .conversation && sourceDestination == nil && personDestination == nil && scenePhase == .active }
     /// Without a line the talk opens at its start.
     private struct SourceDestination: Hashable { let talkID: UUID; let lineID: UUID? }
     @State private var copied: UUID?
     init(opensAtQuestion: Bool = false) {
         _keepsQuestionAtTop = State(initialValue: opensAtQuestion)
+        #if DEBUG
+        if MeminaLaunchOptions.current.contains(.agentVoiceFixture) {
+            _voice = State(initialValue: MeminaAgentVoiceCapture(input: MeminaAgentVoiceFixture()))
+        }
+        #endif
     }
 
     private var chat: MeminaChatModel { session.assistantChat }
@@ -52,6 +65,11 @@ struct MeminaChatView: View {
                 ?? String(memina: .init("Meeting unavailable", table: "Assistant"))
         }
         return session.people.profileTalks.first { $0.id == talkID }?.title ?? String(memina: "Talk unavailable")
+    }
+    private var isPreview: Bool {
+        if let conversation = chat.selectedConversation,
+           conversation.focusedTalkID != nil || conversation.focusedPersonID != nil { return session.usesTalkChatExamples }
+        return session.demoEnabled
     }
     private var cleanDraft: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var tooLong: Bool { cleanDraft.unicodeScalars.count > 500 }
@@ -84,8 +102,10 @@ struct MeminaChatView: View {
                 switch panel {
                 case .conversation: chatContent
                 case .history:
-                    MeminaChatHistoryView(chat: chat, onBack: { show(.conversation) },
+                    MeminaChatHistoryView(chat: chat, people: session.people.visiblePeople, onBack: { show(.conversation) },
                         onSelect: selectConversation, onNew: startNewConversation)
+                case .motion:
+                    MeminaMiMotionLab(onBack: { show(.conversation) })
                 }
             }
                 .toolbar(.hidden, for: .navigationBar)
@@ -107,6 +127,7 @@ struct MeminaChatView: View {
             if readOnly { writing = false; retainPartialVoice(); voice.cancel() }
         }
         .task(id: copied) {
+            // Copied is a moment: the label settles back into Copy a second later.
             guard copied != nil else { return }
             do { try await Task.sleep(for: .seconds(1.2)) } catch { return }
             copied = nil
@@ -119,6 +140,9 @@ struct MeminaChatView: View {
         }
         .task(id: chat.isLoading) {
             guard !chat.isLoading else { return }
+            #if DEBUG
+            if let fixture = MeminaDebugAgentReply.usage { usage = fixture; return }
+            #endif
             usage = await session.personalAgentUsage()
         }
         // A pending reply keeps loading after the sheet closes and is saved into the chat history
@@ -145,15 +169,19 @@ struct MeminaChatView: View {
         .accessibilityAddTraits(.isModal)
     }
 
-    private var chatContent: some View {
-        VStack(spacing: 0) {
-            header
-            ZStack {
-            GeometryReader { geometry in
+    private var conversationScroll: some View {
+        GeometryReader { geometry in
+            let viewportHeight = max(0, geometry.size.height - headerHeight)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 28) {
-                        if chat.exchanges.isEmpty { welcome.frame(minHeight: max(300, geometry.size.height - 48)) }
+                        if chat.exchanges.isEmpty {
+                            if let source = chat.continuationSource {
+                                continuation(source)
+                            } else {
+                                welcome(height: max(300, viewportHeight - 48))
+                            }
+                        }
                         if chat.focusedReviewID == nil, let error = chat.storageError { storageNotice(error) }
                         MeminaPagedRows(chat.exchanges, newestFirst: true, identifier: "chat-load-more",
                             onPrepend: { id in proxy.scrollTo(id, anchor: .top) }, focusedID: chat.focusedReviewID,
@@ -165,9 +193,9 @@ struct MeminaChatView: View {
                                     }
                                 }
                             }, onLatest: { chat.returnToLatest() }) { exchange in
-                            exchangeView(exchange, viewportHeight: geometry.size.height)
+                            exchangeView(exchange, scrollHeight: geometry.size.height)
                                 .frame(minHeight: exchange.id == chat.exchanges.last?.id
-                                    ? max(0, geometry.size.height - 20) : 0, alignment: .top)
+                                    ? max(0, viewportHeight - 20) : 0, alignment: .top)
                                 .id(exchange.id)
                         }
                         Color.clear.frame(height: 1).id("chat-bottom")
@@ -178,6 +206,8 @@ struct MeminaChatView: View {
                     .frame(maxWidth: conversationWidth)
                     .frame(maxWidth: .infinity)
                 }
+                .contentMargins(.top, headerHeight, for: .scrollContent)
+                .scrollEdgeEffectHidden(for: .top)
                 .scrollContentBackground(.hidden)
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
@@ -200,7 +230,7 @@ struct MeminaChatView: View {
                         proxy.scrollTo(latest, anchor: .top)
                     }
                 }
-                .onChange(of: geometry.size.height) { _, _ in
+                .onChange(of: viewportHeight) { _, _ in
                     // Retain the question's anchor while the keyboard finishes dismissing.
                     guard keepsQuestionAtTop, let latest = chat.exchanges.last?.id else { return }
                     withAnimation(reduceMotion ? nil : T3HomeMotion.transition) {
@@ -240,30 +270,54 @@ struct MeminaChatView: View {
                     }
                 }
             }
-            }
-            .id(conversationPresentationID)
-            .transition(reduceMotion ? .opacity : .asymmetric(
-                insertion: .opacity.combined(with: .offset(y: 16)),
-                removal: .opacity.combined(with: .offset(y: -12)).combined(with: .scale(scale: 0.985))))
-            }
-            .background {
-                GeometryReader { geometry in
-                    let showGlyphs = thinkLonger && miVisible && !chat.isReadOnly
-                    MeminaT3GlyphField(placement: .chat, isVisible: showGlyphs)
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .opacity(showGlyphs ? 1 : 0)
-                }
-                .animation(reduceMotion ? nil : T3LoginTheme.transition, value: thinkLonger)
-            }
-            .contentShape(.rect)
         }
-        .safeAreaBar(edge: .bottom, spacing: 0) { if chat.isReadOnly { readOnlyFooter } else { composer } }
-        .background(T3LoginTheme.background.ignoresSafeArea())
+    }
+
+    private var chatContent: some View {
+        ZStack {
+            conversationScroll
+                .id(conversationPresentationID)
+                .transition(reduceMotion ? .opacity : .asymmetric(
+                    insertion: .opacity.combined(with: .offset(y: 16)),
+                    removal: .opacity.combined(with: .offset(y: -12)).combined(with: .scale(scale: 0.985))))
+        }
+        .contentShape(.rect)
+        .safeAreaBar(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                if let sourceError {
+                    HStack(spacing: 8) {
+                        MeminaErrorMessage(title: sourceError)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        MeminaChatIconButton("xmark", label: "Dismiss", identifier: "chat-source-error-dismiss") {
+                            self.sourceError = nil
+                        }
+                    }
+                    .padding(.leading, 20).padding(.trailing, 12)
+                    .frame(maxWidth: 652)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("chat-source-error")
+                    .onAppear { AccessibilityNotification.Announcement(sourceError).post() }
+                }
+                if chat.isReadOnly { readOnlyFooter } else { composer }
+            }
+        }
         .preferredColorScheme(.dark)
         .coordinateSpace(name: "assistant-send-space")
         .overlay(alignment: .topLeading) {
             if let sendFlight { MeminaChatFlyingMessage(flight: sendFlight) }
         }
+        .meminaScrollHeaderFade(height: headerHeight)
+        .overlay(alignment: .top) {
+            header
+                .background {
+                    // A tap between controls must not open a link underneath the header.
+                    Color.clear.contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
+                .accessibilityElement(children: .contain)
+                .accessibilitySortPriority(1)
+        }
+        .background(T3LoginTheme.background.ignoresSafeArea())
         .task(id: sendFlight?.id) {
             guard let id = sendFlight?.id else { return }
             do { try await Task.sleep(for: .milliseconds(550)) } catch { return }
@@ -277,7 +331,7 @@ struct MeminaChatView: View {
 
     private var header: some View {
         HStack(spacing: 4) {
-            MeminaChatIconButton("menu-2", label: "Chat history", identifier: "chat-history") {
+            MeminaChatIconButton("menu-2", bold: true, label: "Chat history", identifier: "chat-history") {
                 prepareToNavigate(); show(.history)
             }
             .disabled(chat.isRestoringHistory)
@@ -310,37 +364,36 @@ struct MeminaChatView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 4)
             .layoutPriority(1)
-            MeminaChatIconButton("plus", label: "New chat", identifier: "chat-new") { startNewConversation() }
+            if motionToolsEnabled && !chat.isRestoringHistory {
+                MeminaChatIconButton("adjustments-horizontal", label: "Mi animations", identifier: "chat-motion-lab") {
+                    prepareToNavigate(); show(.motion)
+                }
+            }
+            MeminaChatIconButton("plus", bold: true, label: "New chat", identifier: "chat-new") { startNewConversation() }
                 .disabled(chat.isRestoringHistory)
-            MeminaChatIconButton("xmark", label: "Close assistant", identifier: "chat-close") {
+            MeminaChatIconButton("xmark", bold: true, label: "Close assistant", identifier: "chat-close") {
                 prepareToNavigate(); dismiss()
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 6)
     }
 
-    private var welcome: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 24)
-            MeminaMiLiveMark(clip: voice.isActive ? .voice : (writing || !draft.isEmpty ? .focus : .welcome),
-                             playing: miVisible && (!voice.isActive || voice.phase == .listening),
-                             level: voice.isActive ? voice.level : 0, typing: typing)
-                .frame(width: 132, height: 132)
-                .frame(height: 144)
-                .padding(.bottom, 16)
-                .accessibilityIdentifier("chat-mi-welcome")
-            Text("What’s on your mind?")
-                .meminaText(.screenTitle)
-                .foregroundStyle(T3LoginTheme.text)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            Text("A thought, a talk, a next step")
-                .meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
-                .multilineTextAlignment(.center).padding(.top, 10)
-            Spacer(minLength: 40)
-            suggestions
-                .padding(.bottom, 8)
-        }
-        .frame(maxWidth: .infinity)
+    private func welcome(height: CGFloat) -> some View {
+        let latest = session.people.profileTalks.max { $0.startedAt < $1.startedAt }
+        let editing = writing || !draft.isEmpty || voice.isActive
+        return MeminaChatWelcome(phase: $welcomePhase, height: height, visible: miVisible,
+            editing: editing, listening: voice.isActive, level: voice.level, typing: typing,
+            name: session.account.profile.firstName, talk: latest,
+            canAsk: !chat.isLoading && !voice.isActive && cleanDraft.isEmpty,
+            open: { talk, evidence in
+                if let evidence {
+                    openSource(.init(talkID: talk.id, talkTitle: talk.title, talkStartedAt: talk.startedAt.ISO8601Format(),
+                        lineID: evidence.segmentID, quote: evidence.quote, speakerName: nil, identityStatus: "unknown"))
+                } else {
+                    openResource(.init(target: .recording(talk.id, talk.title)))
+                }
+            },
+            ask: { question, talkID in send(question, about: talkID) })
     }
 
     /// Asked in the app language, so a live reply answers in it too.
@@ -350,29 +403,39 @@ struct MeminaChatView: View {
 
     private var suggestions: some View { suggestionRows(starterQuestions, identifier: "chat-suggestion") }
 
-    /// Questions one tap away: the starters on an empty chat and GPT's follow-ups under the latest reply.
+    /// Quick questions after an interrupted sample or under the latest completed reply.
     private func suggestionRows(_ questions: [String], identifier: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(questions.enumerated()), id: \.offset) { index, question in
-                Button { send(question) } label: {
-                    HStack(spacing: 12) {
-                        Text(question).meminaText(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        T3ChatIcon("arrow-up-right", size: 16, scales: false)
-                    }
-                    .foregroundStyle(T3LoginTheme.muted)
-                    .padding(.horizontal, 8).padding(.vertical, 10).frame(minHeight: 46)
-                    .contentShape(.rect)
+                MeminaChatSuggestionRow(question: question, identifier: "\(identifier)-\(index)",
+                                        showsDivider: index < questions.count - 1) {
+                    send(question)
                 }
-                .buttonStyle(T3HomeControlStyle()).disabled(isResponding || chat.isLoading || chat.isReadOnly)
-                .accessibilityIdentifier("\(identifier)-\(index)")
-                if index < questions.count - 1 { Rectangle().fill(T3LoginTheme.border).frame(height: 0.5).padding(.horizontal, 8) }
+                .disabled(isResponding || chat.isLoading || chat.isReadOnly)
             }
         }
     }
 
     /// Says why nothing can be sent here before offering the way forward.
+    private func continuation(_ source: MeminaChatModel.Conversation) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            MeminaChatReplyHeading(phase: .other, startedAt: .distantPast, visible: miVisible)
+            Text(memina: .init("Continue from this chat", table: "Assistant"))
+                .meminaText(.section).foregroundStyle(T3LoginTheme.text)
+            Button { selectConversation(source.id) } label: {
+                T3ChatLabel(source.title, icon: "arrow-up-right")
+                    .foregroundStyle(MeminaT3.link).frame(minHeight: 44)
+            }
+            .buttonStyle(T3HomeControlStyle()).accessibilityIdentifier("chat-previous-thread")
+            if let last = source.exchanges.last(where: { $0.response != nil })?.response {
+                let text = MeminaChatRichReply(text: last.message, resources: []).plainText
+                Text(verbatim: text).meminaText(.body).foregroundStyle(T3LoginTheme.muted)
+                    .modifier(MeminaHomePreviewLines(5, label: text))
+            }
+        }
+        .padding(.top, 18)
+    }
+
     private var readOnlyFooter: some View {
         VStack(spacing: 12) {
             Text(readOnlyReason)
@@ -381,11 +444,22 @@ struct MeminaChatView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("chat-read-only-reason")
-            Button(action: startNewConversation) {
-                T3ChatLabel(String(memina: "Start a new chat"), icon: "plus")
+            let legacy = chat.selectedConversation?.isLegacy == true
+            Button {
+                if legacy { startNewConversation() }
+                else {
+                    prepareToNavigate()
+                    chat.continueArchive()
+                    draft = chat.currentDraft
+                    inlineSelections = [:]; sourceError = nil; followsLatest = true; newReplyID = nil
+                    conversationPresentationID = UUID()
+                }
+            } label: {
+                T3ChatLabel(legacy ? String(memina: "Start a new chat")
+                    : String(memina: .init("Continue in a new chat", table: "Assistant")), icon: "plus")
             }
-                .buttonStyle(T3LoginButtonStyle(variant: .outline))
-                .accessibilityIdentifier("chat-read-only-new")
+            .buttonStyle(T3LoginButtonStyle(variant: .outline))
+            .accessibilityIdentifier("chat-read-only-new")
         }
         .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 10)
         .accessibilityElement(children: .contain)
@@ -403,14 +477,16 @@ struct MeminaChatView: View {
         withAnimation(reduceMotion ? nil : T3LoginTheme.transition) { panel = next }
     }
     private func prepareToNavigate() {
+        welcomePhase = .ready
         typing = nil
         writing = false; retainPartialVoice(); voice.cancel()
         sendFlight = nil; presentationExchangeID = nil; keepsQuestionAtTop = false
         chat.saveDraft(draft)
     }
-    private func selectConversation(_ id: UUID) {
+    private func selectConversation(_ id: UUID, reviewID: UUID? = nil) {
         prepareToNavigate(); chat.selectConversation(id); draft = chat.currentDraft
         inlineSelections = [:]; sourceError = nil; followsLatest = true; newReplyID = nil
+        if let reviewID, chat.focusDraft(reviewID) { inlineSelections[reviewID] = .draft }
         show(.conversation)
     }
     private func startNewConversation() {
@@ -418,13 +494,14 @@ struct MeminaChatView: View {
         prepareToNavigate()
         withAnimation(reduceMotion ? T3LoginTheme.transition : T3HomeMotion.transition) {
             chat.newConversation(); draft = chat.currentDraft
+            welcomePhase = .ready
             inlineSelections = [:]; sourceError = nil; followsLatest = true; newReplyID = nil
             if hasConversation { conversationPresentationID = UUID() }
             panel = .conversation
         }
     }
 
-    private func exchangeView(_ exchange: MeminaChatModel.Exchange, viewportHeight: CGFloat) -> some View {
+    private func exchangeView(_ exchange: MeminaChatModel.Exchange, scrollHeight: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 24) {
             Text(exchange.question)
                 .meminaText(.body).foregroundStyle(T3LoginTheme.text)
@@ -444,107 +521,124 @@ struct MeminaChatView: View {
                 .accessibilityLabel("You: \(exchange.question)")
             let streamed = chat.pendingID == exchange.id ? chat.partialReply : ""
             let waiting = chat.pendingID == exchange.id && streamed.isEmpty
-            VStack(alignment: .leading, spacing: 14) {
-                MeminaChatReplyHeading(
-                    phase: waiting ? .waiting : (exchange.response != nil || !streamed.isEmpty ? .answer : .other),
-                    startedAt: chat.pendingStartedAt ?? exchange.createdAt ?? .distantPast, visible: miVisible,
-                    typing: exchange.id == chat.exchanges.last?.id && !isResponding ? typing : nil)
+            let hasText = exchange.response != nil || !streamed.isEmpty
+            let resources = exchange.response.map {
+                catalogs.catalog(response: $0, people: session.people.visiblePeople, talks: session.people.profileTalks)
+            } ?? []
+            let sources = resources.filter(\.isSource)
+            let sourceFollowsText = !sources.isEmpty && exchange.response?.chartData == nil && exchange.response?.mode != "draft"
+            VStack(alignment: .leading, spacing: sourceFollowsText ? MeminaChatReplyLayout.sourceGap : 14) {
+                ZStack(alignment: .topLeading) {
+                    if let error = exchange.error, !hasText {
+                        HStack(alignment: .top, spacing: MeminaChatReplyLayout.markGap) {
+                            MeminaChatReplyAvatar(width: MeminaChatReplyLayout.markSize)
+                            replyStatus(error)
+                                .frame(minHeight: MeminaChatReplyLayout.markSize, alignment: .leading)
+                        }
+                    } else {
+                        MeminaChatReplyHeading(
+                            phase: waiting ? .waiting : (hasText ? .answer : .other),
+                            startedAt: chat.pendingStartedAt ?? exchange.createdAt ?? .distantPast, visible: miVisible,
+                            typing: exchange.id == chat.exchanges.last?.id && !isResponding ? typing : nil)
+                    }
+                    if hasText {
+                        // One view from the first streamed words to the checked reply, so the text never flashes.
+                        // A streamed reply has been read as it arrived and is not written out again.
+                        MeminaChatReplyText(text: exchange.response?.message ?? streamed, resources: resources, openResource: openResource,
+                            reveals: exchange.response != nil && presentationExchangeID == exchange.id && !reduceMotion && miVisible,
+                            streaming: exchange.response == nil) {
+                                if presentationExchangeID == exchange.id {
+                                    withAnimation(reduceMotion ? nil : T3LoginTheme.transition) { presentationExchangeID = nil }
+                                }
+                            }
+                            .id(exchange.id)
+                            .background {
+                                // A long reply can be readable well before the end of the scroll view.
+                                if newReplyID == exchange.id {
+                                    Color.clear.onGeometryChange(for: Bool.self) { proxy in
+                                        let frame = proxy.frame(in: .scrollView)
+                                        return frame.height > 0 && frame.minY + min(24, frame.height) <= scrollHeight
+                                    } action: { reached in
+                                        if reached && newReplyID == exchange.id { newReplyID = nil }
+                                    }
+                                }
+                            }
+                            .transition(.opacity)
+                    }
+                }
                 if let review = exchange.dayReview {
                     if let error = chat.storageError { storageNotice(error) }
                     MeminaDayReviewMessage(review: review, reveals: !reduceMotion && chat.focusedReviewID == exchange.id
                         && (exchange.createdAt.map { Date.now.timeIntervalSince($0) < 60 } ?? false))
                 }
-                if exchange.response != nil || !streamed.isEmpty {
-                    // One view from the first streamed words to the checked reply, so the text never flashes.
-                    // A streamed reply has been read as it arrived and is not written out again.
-                    let resources = exchange.response.map { catalogs.catalog(response: $0, people: session.people.visiblePeople, talks: session.people.profileTalks) } ?? []
-                    MeminaChatReplyText(text: exchange.response?.message ?? streamed, resources: resources, openResource: openResource,
-                        reveals: exchange.response != nil && presentationExchangeID == exchange.id && !reduceMotion && miVisible,
-                        streaming: exchange.response == nil) {
-                            if presentationExchangeID == exchange.id {
-                                withAnimation(reduceMotion ? nil : T3LoginTheme.transition) { presentationExchangeID = nil }
-                            }
-                        }
-                        .id(exchange.id)
-                        .background {
-                            // A long reply can be readable well before the end of the scroll view.
-                            if newReplyID == exchange.id {
-                                Color.clear.onGeometryChange(for: Bool.self) { proxy in
-                                    let frame = proxy.frame(in: .scrollView)
-                                    return frame.height > 0 && frame.minY + min(24, frame.height) <= viewportHeight
-                                } action: { reached in
-                                    if reached && newReplyID == exchange.id { newReplyID = nil }
-                                }
-                            }
-                        }
-                        .transition(.opacity)
-                }
-                if let response = exchange.response {
-                    let resources = catalogs.catalog(response: response, people: session.people.visiblePeople, talks: session.people.profileTalks)
-                    if presentationExchangeID != exchange.id {
-                    VStack(alignment: .leading, spacing: 0) {
-                    if let chart = response.chartData {
-                        // Under the text it illustrates, once the text is in.
-                        MeminaChatChartView(chart: chart, people: session.people.visiblePeople)
-                            .padding(.top, 10).padding(.bottom, 18)
-                            .transition(.opacity)
-                    }
-                    MeminaAgentInlineActions(response: response, confirmation: exchange.confirmation,
-                        isPreview: exchange.isPreview, actionsEnabled: !chat.isReadOnly,
-                        selection: Binding(get: { inlineSelections[exchange.id] },
-                            set: { inlineSelections[exchange.id] = $0 }),
-                        onExpand: { writing = false; followsLatest = false },
-                        onOpenSource: openSource, resources: resources, onOpenResource: openResource,
-                        currentPlanDate: response.draft?.planID.flatMap { id in
-                            session.people.activeProfilePlans.first { $0.id == id }?.date
-                        },
-                        onConfirm: { chat.confirm(exchange.id) { session.people.confirmAgentDraft($0) } },
-                        onDismiss: { chat.dismissDraft(exchange.id) })
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 18) {
-                            replyActions(exchange, response)
-                            if exchange.answerSeconds != nil { Spacer(minLength: 0) }
-                            answerTime(exchange)
-                        }
-                        VStack(alignment: .leading, spacing: 0) {
-                            HStack(spacing: 18) { replyActions(exchange, response) }
-                            answerTime(exchange)
-                        }
-                        VStack(alignment: .leading, spacing: 0) {
-                            replyActions(exchange, response)
-                            answerTime(exchange)
-                        }
-                    }
-                    if let followUps = response.followUps, !followUps.isEmpty, exchange.id == chat.exchanges.last?.id,
-                       !chat.isLoading, !chat.isReadOnly {
-                        suggestionRows(followUps, identifier: "chat-follow-up")
-                            .padding(.top, 6)
-                            .transition(.opacity)
-                            .accessibilityElement(children: .contain)
-                            .accessibilityLabel("Suggested questions")
-                    }
-                    }
-                    }
+                if let response = exchange.response, presentationExchangeID != exchange.id {
+                    replyTools(exchange, response: response, sources: sources)
                 }
                 if let error = exchange.error {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(error).meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("chat-error")
-                        if exchange.response == nil && !exchange.isPreview && !chat.isReadOnly && exchange.retryable != false {
+                    if hasText {
+                        replyStatus(error)
+                    } else if !chat.isReadOnly {
+                        if exchange.isPreview {
+                            if exchange.id == chat.exchanges.last?.id { suggestions }
+                        } else if exchange.retryable != false {
                             Button { chat.retry(exchange.id, request: request) } label: {
                                 T3ChatLabel(String(memina: "Try again"), icon: "arrow.clockwise")
                             }
                             .buttonStyle(T3LoginButtonStyle(variant: .link, expands: false))
                             .disabled(chat.isLoading).accessibilityIdentifier("chat-retry")
                         }
-                        if exchange.response == nil && exchange.isPreview && !chat.isReadOnly { suggestions }
                     }
                 }
             }
         }
         .animation(reduceMotion ? T3LoginTheme.transition : T3HomeMotion.transition, value: exchange.response?.clientRequestID)
         .accessibilityElement(children: .contain).accessibilityIdentifier("chat-exchange-\(exchange.id)")
+    }
+
+    // History stores the localized status, which can predate a change of app language.
+    private static let stoppedMessages = Set(MeminaAppLanguage.allCases.map { String(memina: "Response stopped", in: $0) })
+
+    private func replyStatus(_ message: String) -> some View {
+        let stopped = Self.stoppedMessages.contains(message)
+        return Text(verbatim: message)
+            .meminaText(stopped ? .section : .secondary)
+            .foregroundStyle(stopped ? T3LoginTheme.text : T3LoginTheme.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("chat-error")
+    }
+
+    private func replyTools(_ exchange: MeminaChatModel.Exchange, response: PersonalAgentResponse,
+                            sources: [MeminaChatResource]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let chart = response.chartData {
+                // Under the text it illustrates, once the text is in.
+                MeminaChatChartView(chart: chart, people: session.people.visiblePeople)
+                    .padding(.top, 10).padding(.bottom, 18)
+                    .transition(.opacity)
+            }
+            MeminaAgentInlineActions(response: response, confirmation: exchange.confirmation,
+                isPreview: exchange.isPreview, actionsEnabled: !chat.isReadOnly,
+                selection: Binding(get: { inlineSelections[exchange.id] },
+                    set: { inlineSelections[exchange.id] = $0 }),
+                onExpand: { writing = false; followsLatest = false },
+                onOpenSource: openSource, sources: sources, onOpenResource: openResource,
+                currentPlanDate: response.draft?.planID.flatMap { id in
+                    session.people.activeProfilePlans.first { $0.id == id }?.date
+                },
+                people: session.people.visiblePeople,
+                onConfirm: { chat.confirm(exchange.id) { session.people.confirmAgentDraft($0) } })
+            MeminaReplyActions(id: exchange.id, message: response.message, copied: $copied)
+            if exchange.id == chat.exchanges.last?.id, !chat.isLoading, !chat.isReadOnly {
+                let followUps = exchange.suggestedQuestions(sources: sources)
+                if !followUps.isEmpty {
+                    suggestionRows(followUps, identifier: "chat-follow-up")
+                        .padding(.top, 6)
+                        .transition(.opacity)
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel("Suggested questions")
+                }
+            }
+        }
     }
 
     private var composer: some View {
@@ -570,9 +664,6 @@ struct MeminaChatView: View {
                 Text(error).meminaText(.caption).foregroundStyle(T3LoginTheme.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("chat-audio-source-error")
-            } else if let sourceError {
-                MeminaEmptyCard(title: Text(verbatim: sourceError))
-                    .accessibilityIdentifier("chat-audio-source-error")
             }
             if chat.isReplyingElsewhere, let owner = chat.pendingConversationID {
                 // One paid reply at a time: the other chat finishes first, and nothing is cancelled.
@@ -591,7 +682,16 @@ struct MeminaChatView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("chat-replying-elsewhere")
             }
-            composerTools
+            if let usage { budgetMeter(usage).frame(maxWidth: .infinity, alignment: .trailing) }
+            if chat.exchanges.isEmpty, chat.continuationSource == nil, (welcomePhase == .ready || reduceMotion),
+               !writing, draft.isEmpty, !voice.isActive {
+                Text(memina: .init("Or just text your question", table: "Assistant"))
+                    .meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity).padding(.bottom, 4)
+                    .transition(.opacity)
+                    .accessibilityIdentifier("chat-question-hint")
+            }
             MeminaMiComposer(text: editedDraft, focus: $writing, prompt: String(memina: "Message Mi"), context: .chat,
                              voice: voice, microphoneBusy: microphoneInUse, tooLong: tooLong, canSend: canSend,
                              isResponding: isResponding, startDictation: startDictation, submit: submitOrStop)
@@ -605,39 +705,6 @@ struct MeminaChatView: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 6)
         .frame(maxWidth: 652).frame(maxWidth: .infinity)
-    }
-
-    /// Above the field: how hard GPT thinks about the next reply, and how much of this month's budget is spent.
-    private var composerTools: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            thinkLongerToggle
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            if let usage { budgetMeter(usage) }
-        }
-        .padding(.horizontal, 2)
-    }
-
-    private var thinkLongerToggle: some View {
-        Button { thinkLonger.toggle() } label: {
-            HStack(spacing: 6) {
-                T3ChatIcon("brain", size: 15, scales: false)
-                Text("Think longer").meminaText(.segment(selected: thinkLonger))
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .foregroundStyle(thinkLonger ? T3LoginTheme.primary : T3LoginTheme.muted)
-            .padding(.horizontal, 12).padding(.vertical, 7)
-            .frame(minHeight: 44).contentShape(.rect)
-        }
-        .buttonStyle(T3HomeControlStyle(hoverFeedback: false))
-        .animation(reduceMotion ? nil : T3LoginTheme.transition, value: thinkLonger)
-        .accessibilityLabel("Think longer")
-        .accessibilityValue(thinkLonger ? String(memina: "On") : String(memina: "Off"))
-        .accessibilityHint(Text(memina: .init("GPT takes more time over the next replies", table: "Assistant")))
-        .accessibilityAddTraits(.isToggle)
-        .accessibilityIdentifier("chat-think-longer")
     }
 
     private func budgetMeter(_ usage: PersonalAgentUsage) -> some View {
@@ -666,45 +733,6 @@ struct MeminaChatView: View {
         let whole = value == Decimal(NSDecimalNumber(decimal: value).intValue)
         return value.formatted(.currency(code: "USD").precision(.fractionLength(cents || !whole ? 2 : 0))
             .locale(MeminaLanguage.shared.locale))
-    }
-
-    @ViewBuilder private func replyActions(_ exchange: MeminaChatModel.Exchange, _ response: PersonalAgentResponse) -> some View {
-        Button {
-            UIPasteboard.general.string = MeminaChatRichReply(text: response.message, resources: []).plainText
-            copied = exchange.id
-        } label: {
-            HStack(spacing: 6) {
-                T3ChatIcon(copied == exchange.id ? "checkmark" : "doc.on.doc", size: 15, scales: false)
-                // The glyphs carry the change: no crossfade, and the longer label keeps
-                // its room stays stable.
-                ZStack(alignment: .leading) {
-                    Text("Copy reply").hidden()
-                    Text(copied == exchange.id ? "Copied" : "Copy reply")
-                        .contentTransition(.identity)
-                        .meminaGlyphDecode(trigger: copied == exchange.id, duration: 0.25)
-                }.meminaText(.caption)
-                    .transaction { $0.animation = nil }
-            }
-            .modifier(MeminaReplyToolLine())
-        }
-        .buttonStyle(T3HomeControlStyle()).foregroundStyle(T3LoginTheme.muted)
-        .accessibilityIdentifier("chat-copy-\(exchange.id)")
-
-    }
-
-    @ViewBuilder private func answerTime(_ exchange: MeminaChatModel.Exchange) -> some View {
-        if let seconds = exchange.answerSeconds {
-            Text(Self.answerTime(seconds))
-                .meminaText(.caption).foregroundStyle(T3LoginTheme.muted)
-                .modifier(MeminaReplyToolLine())
-                .accessibilityIdentifier("chat-answer-time")
-        }
-    }
-
-    static func answerTime(_ seconds: Int) -> String {
-        let duration = Duration.seconds(seconds).formatted(
-            .units(allowed: [.minutes, .seconds], width: .abbreviated).locale(MeminaLanguage.shared.locale))
-        return String(memina: "Answered in \(duration)")
     }
 
     // Only edits in the composer drive the reaction. Draft restoration and voice use other paths.
@@ -809,25 +837,80 @@ struct MeminaChatView: View {
     private func request(_ question: String) async throws -> PersonalAgentResponse {
         if let owner = chat.pendingConversationID, let conversation = chat.conversations.first(where: { $0.id == owner }) {
             if let personID = conversation.focusedPersonID {
-                return try await session.askAgentAboutPerson(question, personID: personID, thinkLonger: thinkLonger)
+                return try await session.askAgentAboutPerson(question, personID: personID)
             }
             if let talkID = conversation.focusedTalkID {
                 return try await session.askAgentAboutTalk(question, talkID: talkID,
-                    meetingID: conversation.focusedMeetingID, thinkLonger: thinkLonger)
+                    meetingID: conversation.focusedMeetingID)
             }
+        }
+        #if DEBUG
+        // Isolated visual regression fixture: real history and server requests are untouched.
+        if ProcessInfo.processInfo.environment["MEMINA_TEST_AGENT_REPLY"] == "timecodes" {
+            return .init(clientRequestID: UUID(), mode: "answer",
+                message: "Source moments\n\nThe checklist at 00:04; the research notes at 00:06.\n\nThe extended review starts at 1:02:03.",
+                claims: nil, sources: [], plans: nil, metrics: [], draft: nil,
+                confirmationRequired: false, usage: nil)
+        }
+        #endif
+        if isPreview {
+            #if DEBUG
+            if launchOptions.contains(.agentHeldRequest) {
+                try await Task.sleep(for: .seconds(30))
+            }
+            #endif
+            #if DEBUG
+            let previewDelay = launchOptions.contains(.agentVisibleWaitFixture) ? 3_000 : 1_300
+            #else
+            let previewDelay = 1_300
+            #endif
+            try await Task.sleep(for: .milliseconds(previewDelay))
+            let talks = session.people.profileTalks
+            let talk = talks.first { $0.id == MeminaTalkCardFixtures.firstID }
+                ?? talks.max { $0.startedAt < $1.startedAt }
+            return try MeminaChatSample.response(to: question, talk: talk, plans: session.people.activeProfilePlans,
+                people: session.people.visiblePeople)
         }
         let chat = self.chat
         let id = chat.pendingID
-        return try await session.askPersonalAgent(question, history: chat.history(before: id),
-            thinkLonger: thinkLonger) { text in chat.showPartial(text, for: id) }
+        #if DEBUG
+        if let failure = MeminaDebugAgentFailure.error {
+            try await Task.sleep(for: .milliseconds(400))
+            throw failure
+        }
+        if MeminaDebugAgentReply.streams { return try await scriptedStream(question, id: id) }
+        #endif
+        return try await session.askPersonalAgent(question, history: chat.history(before: id)) { text in chat.showPartial(text, for: id) }
     }
 
-    private func send(_ question: String) {
+    #if DEBUG
+    /// A scripted reply written out paragraph by paragraph, as a live one streams in.
+    private func scriptedStream(_ question: String, id: UUID?) async throws -> PersonalAgentResponse {
+        let talk = session.people.profileTalks.first { $0.id == MeminaTalkCardFixtures.firstID }
+        var response = try MeminaChatSample.response(to: question, talk: talk, plans: session.people.activeProfilePlans,
+            people: session.people.visiblePeople)
+        if let kind = MeminaDebugAgentReply.chartKind {
+            response.chart = MeminaDebugAgentReply.chart(kind, talks: session.people.profileTalks, now: .now)
+            response = response.countingChart(store: session.people, now: .now)
+        }
+        var written = ""
+        for paragraph in response.message.components(separatedBy: "\n\n") {
+            try await Task.sleep(for: .milliseconds(700))
+            written += (written.isEmpty ? "" : "\n\n") + paragraph
+            chat.showPartial(written, for: id)
+        }
+        try await Task.sleep(for: .milliseconds(700))
+        return response
+    }
+    #endif
+
+    private func send(_ question: String, about talkID: UUID? = nil) {
         guard !voice.isActive, !chat.isReadOnly, !isResponding else { return }
         let fromField = !reduceMotion && !cleanDraft.isEmpty && question.trimmingCharacters(in: .whitespacesAndNewlines) == cleanDraft
         let origin = messageFieldFrame
         followsLatest = true; newReplyID = nil
-        if chat.send(question, request: request) {
+        if chat.send(question, preview: talkID == nil ? isPreview : session.usesTalkChatExamples,
+                     focusedTalkID: talkID, request: request) {
             presentationExchangeID = chat.exchanges.last?.id
             keepsQuestionAtTop = true
             if fromField, origin.width > 0, let exchange = chat.exchanges.last {
@@ -842,13 +925,67 @@ struct MeminaChatView: View {
     }
 }
 
+/// Both actions use just this reply, without the question, citations or chat history.
+private struct MeminaReplyActions: View {
+    let id: UUID
+    let message: String
+    @Binding var copied: UUID?
+
+    var body: some View {
+        let text = MeminaChatRichReply(text: message, resources: []).plainText
+        let copy = Button {
+            UIPasteboard.general.string = text
+            copied = id
+        } label: {
+            HStack(spacing: 6) {
+                T3ChatIcon(copied == id ? "checkmark" : "doc.on.doc", size: 15, scales: false)
+                ZStack(alignment: .leading) {
+                    Text("Copy reply").hidden()
+                    Text(copied == id ? "Copied" : "Copy reply")
+                        .contentTransition(.identity)
+                        .meminaGlyphDecode(trigger: copied == id, duration: 0.25)
+                }.meminaText(.caption)
+                    .transaction { $0.animation = nil }
+            }
+            .modifier(MeminaReplyToolLine())
+        }
+        .accessibilityIdentifier("chat-copy-\(id)")
+        let share = ShareLink(item: text) {
+            HStack(spacing: 6) {
+                Image(systemName: "square.and.arrow.up")
+                    .resizable().scaledToFit().frame(width: 15, height: 15)
+                    .offset(y: -0.5)
+                    .accessibilityHidden(true)
+                Text("Share").meminaText(.caption)
+            }
+            .modifier(MeminaReplyToolLine())
+        }
+        .accessibilityIdentifier("chat-share-\(id)")
+
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                copy
+                Spacer(minLength: 18)
+                share
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                copy
+                share
+            }
+        }
+        .buttonStyle(T3HomeControlStyle())
+        .foregroundStyle(T3LoginTheme.muted)
+    }
+}
+
 /// One line in a reply's tool row; accessibility sizes may wrap.
 private struct MeminaReplyToolLine: ViewModifier {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     func body(content: Content) -> some View {
         content.lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: false)
-            .frame(minHeight: 44)
+            .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
     }
 }

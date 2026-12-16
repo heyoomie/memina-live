@@ -10,7 +10,7 @@ struct MeminaHomeRecordingSummary: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { tick in
             let store = session.people
-            let data = summary.content(store: store, pending: session.pendingRecordings,
+            let data = summary.content(store: store, pending: store.isDemo ? [] : session.pendingRecordings,
                                         filter: session.libraryDateFilter, now: tick.date)
             VStack(alignment: .leading, spacing: 0) {
                 duration(data)

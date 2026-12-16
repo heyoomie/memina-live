@@ -10,6 +10,7 @@ struct MeminaBottomBar: View {
     var assistantIsThinking = false
     var identifierPrefix = "new-tab"
     @Environment(\.meminaPieceReduceMotion) private var inheritedReduceMotion
+    @Environment(\.meminaOnboardingHidesDockOrb) private var onboardingHidesDockOrb
     private var reduceMotion: Bool { inheritedReduceMotion || reduceMotionOverride }
 
     var body: some View {
@@ -23,12 +24,17 @@ struct MeminaBottomBar: View {
                 if let assistantArtwork {
                     Image(decorative: assistantArtwork).resizable().scaledToFit()
                 } else {
-                    MeminaMiLiveMark(clip: assistantIsThinking ? .thinking : .idle, playing: true)
+                    MeminaMiLiveMark(clip: assistantIsThinking ? .thinking : .idle, playing: !onboardingHidesDockOrb)
                 }
             }
             .frame(width: MeminaDockLayout.assistantSize, height: MeminaDockLayout.assistantSize)
             .contentShape(Rectangle())
         }
+        .anchorPreference(key: MeminaOnboardingAgentAnchor.self, value: .bounds) { $0 }
+        .opacity(onboardingHidesDockOrb ? 0 : 1)
+        .animation(nil, value: onboardingHidesDockOrb)
+        .allowsHitTesting(!onboardingHidesDockOrb)
+        .accessibilityHidden(onboardingHidesDockOrb)
         .buttonStyle(T3HomeControlStyle(radius: MeminaMobileCorners.control))
         .accessibilityLabel("Chat with Mi")
         .accessibilityValue(assistantIsThinking ? "Thinking" : "")
@@ -214,7 +220,7 @@ struct T3BottomBar<Assistant: View>: View {
         case .home: "house"
         case .conversations: "audio-lines"
         case .people: "users"
-        case .more: "menu"
+        case .more: "settings"
         }
     }
 }

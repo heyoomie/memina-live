@@ -27,8 +27,25 @@ struct MeminaMilestoneMedal: View {
     private(set) var lean = CGSize.zero
     @ObservationIgnored private let motion = CMMotionManager()
     @ObservationIgnored private var rest: CMAttitude?
+    #if DEBUG
+    @ObservationIgnored private var sweep: Task<Void, Never>?
+    #endif
 
     func start() {
+        #if DEBUG
+        // The Simulator has no sensors: a phone leaning in a slow circle goes through the same steps.
+        if MeminaLaunchOptions.current.contains(.milestoneTiltSweep) {
+            sweep = Task { [weak self] in
+                var angle = 0.0
+                while !Task.isCancelled, let self {
+                    lean = Self.eased(lean, roll: sin(angle) * 0.42, pitch: cos(angle) * 0.42)
+                    angle += 0.03
+                    try? await Task.sleep(for: .milliseconds(16))
+                }
+            }
+            return
+        }
+        #endif
         guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
         rest = nil
         motion.deviceMotionUpdateInterval = 1 / 60
@@ -39,6 +56,9 @@ struct MeminaMilestoneMedal: View {
     }
 
     func stop() {
+        #if DEBUG
+        sweep?.cancel()
+        #endif
         motion.stopDeviceMotionUpdates()
         lean = .zero
     }

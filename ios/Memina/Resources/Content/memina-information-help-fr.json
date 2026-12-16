@@ -1,0 +1,241 @@
+{
+  "introduction": "Étapes pratiques pour l’app actuelle, du choix de votre bibliothèque à l’enregistrement d’une conversation, en passant par la vérification des résultats et la découverte des connexions prévues",
+  "topics": [
+    {
+      "id": 1,
+      "title": "Commencez par votre bibliothèque",
+      "shortTitle": "Pour commencer",
+      "introduction": "Le moyen le plus rapide de comprendre l’app est de savoir quelle bibliothèque vous consultez. Vos enregistrements et la bibliothèque d’exemples sont conservés séparément.",
+      "paragraphs": [
+        {
+          "number": "1.1",
+          "title": "Trouver les commandes",
+          "text": "Touchez votre avatar ou votre nom en haut des Réglages pour ouvrir votre profil. En dessous, vous pouvez consulter l’état de Memina band, régler l’app et gérer les connexions."
+        },
+        {
+          "number": "1.2",
+          "title": "Utiliser vos enregistrements",
+          "text": "Dans Réglages de l’app, ouvrez Bibliothèque et choisissez Vos enregistrements pour travailler avec vos propres conversations et profils vocaux. Choisissez Exemples pour revenir à la bibliothèque d’exemples. Les deux bibliothèques sont conservées quand vous basculez, donc changer la collection affichée n’est pas une action de suppression."
+        },
+        {
+          "number": "1.2.1",
+          "title": "Taille de la bibliothèque d’exemples",
+          "text": "Quand la bibliothèque d’exemples est affichée, choisissez la quantité d’exemples dans la section Bibliothèque des Réglages de l’app. Les tailles disponibles vont d’une bibliothèque vide à des collections plus grandes. Cela modifie les exemples affichés par l’interface ; cela ne génère pas d’enregistrements de votre part."
+        },
+        {
+          "number": "1.2.2",
+          "title": "Quand le basculement n’est pas disponible",
+          "text": "Le changement de bibliothèque est verrouillé tant qu’un enregistrement ou un traitement associé est en cours. Terminez l’enregistrement ou attendez la fin de l’opération en cours, puis changez de bibliothèque. Toucher l’écran à répétition ne règle pas une capture inachevée."
+        },
+        {
+          "number": "1.3",
+          "title": "Votre nom et votre photo",
+          "text": "Ouvrez votre profil pour modifier votre nom et votre image. Votre vrai nom s’affiche tel que vous l’avez saisi. L’app peut abréger le nom de famille en initiale quand la place manque, tandis que le profil enregistré conserve le nom complet."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Enregistrer une conversation",
+      "shortTitle": "Enregistrement",
+      "introduction": "Un bon enregistrement commence par la bonne bibliothèque, l’accès au micro et un état d’enregistrement clair. Quand Enregistrer avec Memina band est activé, le micro du bracelet capte la conversation par Bluetooth ; sans bracelet, c’est l’iPhone qui l’enregistre.",
+      "paragraphs": [
+        {
+          "number": "2.1",
+          "title": "Avant de commencer",
+          "text": "Utilisez votre bibliothèque d’enregistrements et ouvrez Enregistrer une conversation depuis Conversations. Dans Réglages de l’app, sous Voix, Enregistrer avec Memina band choisit le micro du bracelet ; désactivez-le pour enregistrer avec l’iPhone à la place. Autorisez l’accès au micro quand l’iPhone le demande. Vérifiez que le bracelet ou le téléphone est placé là où les voix s’entendent clairement, et informez les personnes présentes que vous enregistrez."
+        },
+        {
+          "number": "2.2",
+          "title": "Démarrer, mettre en pause et reprendre",
+          "text": "Utilisez les commandes d’enregistrement pour lancer la capture. Le minuteur et l’indicateur de niveau suivent la vraie session du micro. Pause arrête la progression de la capture ; Reprendre continue la même prise. Un écran en pause ne doit pas être confondu avec un enregistrement actif."
+        },
+        {
+          "number": "2.2.1",
+          "title": "Interruption audio",
+          "text": "Un appel téléphonique ou une autre interruption audio peut mettre l’enregistrement en pause. Revenez à l’écran d’enregistrement et lisez son état avant de reprendre. Si l’écran signale une erreur, utilisez l’action de récupération visible plutôt que de supposer que le micro fonctionne encore."
+        },
+        {
+          "number": "2.2.2",
+          "title": "Terminer la prise",
+          "text": "Terminer ferme l’enregistrement et sauvegarde l’audio capté pour son traitement. Conservez la prise d’origine jusqu’à ce que les résultats dont vous avez besoin soient disponibles. Un échec du traitement après la capture ne signifie pas que vous devez enregistrer à nouveau la conversation."
+        },
+        {
+          "number": "2.3",
+          "title": "Après avoir quitté l’écran",
+          "text": "Le journal des enregistrements sauvegardés suit le travail en attente. Vous pouvez quitter l’écran d’enregistrement et revenir à Conversations pour consulter l’état existant. L’envoi et le traitement exigent toujours que le serveur configuré soit joignable ."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Lire et vérifier les résultats",
+      "shortTitle": "Résultats",
+      "introduction": "Considérez l’enregistrement comme la source et les résultats générés comme des aides à la lecture. La transcription, le résumé et l’analyse sont des étapes distinctes.",
+      "paragraphs": [
+        {
+          "number": "3.1",
+          "title": "Ouvrir la conversation",
+          "text": "Ouvrez une conversation sauvegardée depuis Conversations. La vue de la conversation présente ses informations actuelles et un accès à la transcription. Utilisez les liens vers la source et les informations de minutage, quand ils existent, pour retrouver la partie de la conversation à l’origine d’un résultat."
+        },
+        {
+          "number": "3.1.1",
+          "title": "Étiquettes des interlocuteurs",
+          "text": "Un interlocuteur nommé, une correspondance possible et une voix anonyme sont des états différents. Une étiquette de voix d’apparence familière n’établit pas une identité confirmée. Gardez l’incertitude visible quand vous vérifiez qui a dit une réplique donnée."
+        },
+        {
+          "number": "3.2",
+          "title": "Vérifier une étape inachevée",
+          "text": "Lisez l’état de l’étape concernée. Une transcription peut être sauvegardée alors que le résumé ou l’analyse n’est pas disponible. Vérifier l’état existant n’est pas la même chose que demander une nouvelle tentative, et rouvrir une page ne doit pas, à lui seul, lancer une nouvelle génération."
+        },
+        {
+          "number": "3.2.1",
+          "title": "Utiliser une nouvelle tentative explicite",
+          "text": "Si une étape a échoué et propose Réessayer, utilisez cette action une seule fois et suivez son nouvel état. Répéter les tentatives pendant que le même travail est en attente peut créer de la confusion. Conservez l’audio d’origine et les étapes terminées pendant qu’un résultat ultérieur est récupéré."
+        },
+        {
+          "number": "3.3",
+          "title": "Examiner les suggestions",
+          "text": "Une tâche ou une réunion extraite est une suggestion tant que vous ne l’avez pas confirmée dans l’app. Vérifiez sa personne, sa formulation, sa date et son contexte. Une conversation peut mentionner une idée sans créer d’engagement : relisez donc la formulation d’origine avant de sauvegarder le résultat."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Les personnes et votre voix",
+      "shortTitle": "Voix",
+      "introduction": "Les personnes enregistrées aident à organiser les conversations. Les profils vocaux enregistrés aident le serveur de traitement à comparer les interlocuteurs, mais ils ne dispensent pas de vérifier les correspondances incertaines.",
+      "paragraphs": [
+        {
+          "number": "4.1",
+          "title": "Ajouter un profil vocal",
+          "text": "Utilisez la vraie bibliothèque d’enregistrements pour ajouter une voix enregistrée. Saisissez les informations de la personne avec les commandes de profil disponibles et suivez le parcours d’enregistrement de la voix. Une personne d’exemple de la bibliothèque d’exemples n’est pas l’ajout de la voix de quelqu’un que vous avez enregistré."
+        },
+        {
+          "number": "4.2",
+          "title": "Votre propre voix",
+          "text": "Réglages de l’app inclut Mettre à jour le profil vocal, qui ouvre la même configuration de la voix que Votre profil. Enregistrez-y un nouvel échantillon quand votre profil vocal doit être mis à jour. Les données vocales déjà enregistrées sont conservées jusqu’à ce qu’un nouvel échantillon soit enregistré."
+        },
+        {
+          "number": "4.2.1",
+          "title": "Améliorer la prise",
+          "text": "Choisissez un endroit calme, parlez naturellement et gardez le micro à une distance constante. Mettez en pause si une autre personne interrompt l’échantillon. Évitez qu’un court extrait de la voix de quelqu’un d’autre fasse partie d’une prise destinée à représenter une seule voix."
+        },
+        {
+          "number": "4.2.2",
+          "title": "Serveur d’origine",
+          "text": "Les profils vocaux enregistrés appartiennent au serveur auprès duquel ils ont été enregistrés. Si un écran vous demande de vous reconnecter au serveur d’origine, utilisez cette connexion. Enregistrer une autre adresse de serveur ne transfère pas la voix enregistrée vers le nouveau serveur."
+        },
+        {
+          "number": "4.3",
+          "title": "Un interlocuteur inconnu",
+          "text": "Une étiquette d’inconnu ou de correspondance possible signifie que le système n’a pas établi avec assurance une identité enregistrée pour ces propos. Il vaut mieux conserver l’incertitude que d’attribuer un nom familier à chaque voix qui sonne de façon semblable."
+        },
+        {
+          "number": "4.4",
+          "title": "Supprimer un profil",
+          "text": "Utilisez les commandes de suppression du profil et lisez le résultat. La suppression d’une voix hébergée sur le serveur exige la connexion appropriée. Si la suppression échoue, l’app doit afficher cet échec ; l’identité enregistrée ne doit pas être considérée comme effacée simplement parce que la demande a été tentée."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Découvrir les connexions",
+      "shortTitle": "Calendriers",
+      "introduction": "Connexions présente en avant-première des services prévus. Les cartes de fournisseurs portent la mention Bientôt disponible ; la connexion de compte et la configuration du calendrier ne sont pas encore disponibles.",
+      "paragraphs": [
+        {
+          "number": "5.1",
+          "title": "Parcourir les services",
+          "text": "Ouvrez Connexions depuis Réglages pour parcourir le catalogue de services. Utilisez la recherche ou les filtres Tout et Connecté pour trouver un fournisseur. L’ouverture d’une carte affiche sa disponibilité actuelle."
+        },
+        {
+          "number": "5.2",
+          "title": "Bientôt disponible",
+          "text": "Un fournisseur marqué Bientôt disponible ne peut pas être connecté depuis cette version. La carte ne demande pas d’accès, n’ouvre pas de session sur un compte et n’importe pas d’événements."
+        },
+        {
+          "number": "5.2.1",
+          "title": "Enregistrer les réunions dans",
+          "text": "Les réglages de destination du calendrier ne sont pas disponibles dans l’aperçu. Vous pouvez toujours examiner et enregistrer les réunions confirmées comme plans dans Memina."
+        },
+        {
+          "number": "5.2.2",
+          "title": "Synchronisation",
+          "text": "L’enregistrement automatique et Synchroniser maintenant ne sont pas disponibles dans l’interface actuelle de Connexions. Une carte Bientôt disponible ne doit pas être considérée comme une commande de synchronisation active."
+        },
+        {
+          "number": "5.3",
+          "title": "Événements existants",
+          "text": "L’aperçu conserve les événements enregistrés précédemment et les données de connexion. Gérez les autorisations de calendrier existantes dans Réglages de l’iPhone et les événements existants dans Calendrier."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Quand quelque chose ne fonctionne pas",
+      "shortTitle": "Dépannage",
+      "introduction": "Commencez par l’état visible et la partie qui a échoué. Un problème de connexion, un micro en pause et un résumé en échec demandent des étapes de récupération différentes.",
+      "paragraphs": [
+        {
+          "number": "6.1",
+          "title": "Impossible de joindre le serveur",
+          "text": "Ouvrez Réglages → Connexions → Connexion au serveur et vérifiez l’adresse et le jeton. Pour une adresse locale, vérifiez l’autorisation Réseau local de Memina dans les réglages de l’iPhone."
+        },
+        {
+          "number": "6.1.1",
+          "title": "Informations d’association",
+          "text": "Utilisez l’adresse et l’identifiant d’association fournis par la configuration de votre propre serveur. Gardez le jeton privé. Si le téléphone contient un enregistrement sauvegardé provenant d’un autre serveur, reconnectez-vous à ce serveur d’origine au lieu de vous attendre à ce qu’une nouvelle association retrouve les anciennes données."
+        },
+        {
+          "number": "6.2",
+          "title": "L’enregistrement est en pause ou silencieux",
+          "text": "Vérifiez l’autorisation du micro et l’état réel de l’enregistrement. Si une interruption audio a mis la prise en pause, reprenez explicitement quand c’est approprié. Un visuel animé seul ne doit pas servir de preuve que le micro a capté un son exploitable."
+        },
+        {
+          "number": "6.3",
+          "title": "Un résultat a échoué",
+          "text": "Conservez la conversation sauvegardée et identifiez si la transcription, le résumé ou l’analyse a échoué. Utilisez l’action de vérification ou de nouvelle tentative de l’étape lorsqu’elle est disponible. Une transcription terminée ou une autre étape réussie peut rester utile pendant que l’étape échouée est récupérée."
+        },
+        {
+          "number": "6.4",
+          "title": "Une connexion indique Bientôt disponible",
+          "text": "Le fournisseur n’est pas disponible à la configuration dans cette version. Il n’y a pas encore d’étape d’ouverture de session ou de choix de calendrier à effectuer. Les plans et les événements de calendrier existants n’ont pas été supprimés."
+        },
+        {
+          "number": "6.5",
+          "title": "Le mode bibliothèque est verrouillé",
+          "text": "Terminez l’enregistrement en cours ou attendez la fin du traitement avant de changer de bibliothèque. Le verrou protège une opération qui utilise encore son stockage actuel. Il ne signifie pas que l’autre bibliothèque a été supprimée."
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Suivre le travail",
+      "shortTitle": "Journal des modifications",
+      "introduction": "Journal des modifications est le journal de développement intégré à Memina. Il réunit dans un même espace de lecture les décisions et les modifications à l’origine de l’app.",
+      "paragraphs": [
+        {
+          "number": "7.1",
+          "title": "Lire une entrée",
+          "text": "Ouvrez Journal des modifications depuis Réglages, puis choisissez une entrée ou son action Lire l’entrée. Le lecteur complet garde ensemble la date, le titre et la description. Un texte plus long peut défiler sans perdre la commande de retour fixe."
+        },
+        {
+          "number": "7.1.1",
+          "title": "Revenir au journal",
+          "text": "Utilisez la flèche de retour du lecteur pour revenir à la liste des entrées. Le journal garde sa position de défilement : consulter une entrée n’oblige donc pas à reprendre la liste depuis le début. La flèche de retour extérieure ramène de Journal des modifications à Réglages."
+        },
+        {
+          "number": "7.2",
+          "title": "Avancement et versions",
+          "text": "Le journal actuel consigne le travail en cours. Une entrée datée n’est pas, à elle seule, la promesse qu’une version de l’app a été publiée ou que chaque fonctionnalité prévue est disponible. Lisez la formulation de l’entrée pour comprendre ce qui a réellement été modifié ou exploré."
+        },
+        {
+          "number": "7.3",
+          "title": "Lire ces guides",
+          "text": "La commande flottante de sujet, en bas d’Informations, affiche le sujet actuel et sa position dans le guide. Utilisez les flèches latérales pour passer d’un sujet à l’autre, ou touchez le nom du sujet pour ouvrir Sommaire et accéder directement à une section."
+        }
+      ]
+    }
+  ]
+}

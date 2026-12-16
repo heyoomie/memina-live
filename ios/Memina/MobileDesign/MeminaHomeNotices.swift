@@ -41,6 +41,7 @@ struct MeminaHomeNotices: View {
     let open: (MeminaHomeNotice.Action, MeminaDayReview?) -> Void
 
     @Environment(AppSession.self) private var session
+    @Environment(\.meminaLaunchOptions) private var options
     @AppStorage("memina.home.reviewedSettings") private var reviewedSettings = false
     @AppStorage("memina.home.reviewedSummaryDay") private var reviewedSummaryDay = 0.0
     @State private var digest: MeminaDayReview?
@@ -56,17 +57,21 @@ struct MeminaHomeNotices: View {
     private struct DigestKey: Equatable {
         let library: LibraryKey
         let day: Date
+        let sections: MeminaReviewSections
         let pending: [ConversationCaptureModel.Pending]
     }
 
+    private var fixture: Bool { options.contains(.homeNoticeCards) }
+    private var showsRealLibrary: Bool { !session.demoEnabled || session.usesOwnLibrary }
+    private var updatesQueue: Bool { isVisible && (showsRealLibrary || fixture) }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { tick in
             let store = session.people
             let library = LibraryKey(store: ObjectIdentifier(store), revision: store.revision, language: MeminaLanguage.shared.current)
             let day = summaryDay(at: tick.date)
-            let pending = session.pendingRecordings
-            let digestKey = DigestKey(library: library, day: day, pending: pending)
+            let pending = showsRealLibrary && !fixture ? session.pendingRecordings : []
+            let digestKey = DigestKey(library: library, day: day, sections: MeminaAppPreferences.shared.reviewSections, pending: pending)
             let currentlyReady = loadedDigest == digestKey ? digest : nil
             let items = cards(pending: pending, review: currentlyReady)
             let visibleItems = items.filter { !dismissed.contains($0.id) }
@@ -79,20 +84,24 @@ struct MeminaHomeNotices: View {
                 // A resolved device issue can surface again if it recurs.
                 dismissed.subtract(previous.subtracting(current))
             }
-            .task(id: isVisible ? digestKey : nil) {
-                guard isVisible, loadedDigest != digestKey else { return }
+            .task(id: updatesQueue ? digestKey : nil) {
+                guard updatesQueue, loadedDigest != digestKey else { return }
                 let snapshot = MeminaHomeDashboardSnapshot(talks: store.profileTalks, pending: pending,
                     people: store.visiblePeople, plans: store.profilePlans,
                     filter: .init(range: day...day), now: tick.date)
-                digest = MeminaDayReview.prepare(snapshot, plans: store.profilePlans)
+                let prepared = fixture ? MeminaDayReview.demoReading(snapshot, plans: store.profilePlans)
+                    : MeminaDayReview.prepare(snapshot, plans: store.profilePlans)
+                digest = prepared?.including(digestKey.sections)
                 loadedDigest = digestKey
             }
         }
     }
 
     private func activate(_ item: MeminaHomeNotice, review: MeminaDayReview?) {
-        if item.action == .settings { reviewedSettings = true }
-        if item.action == .summary, let review { reviewedSummaryDay = review.date.timeIntervalSince1970 }
+        if !fixture && !options.isIsolated {
+            if item.action == .settings { reviewedSettings = true }
+            if item.action == .summary, let review { reviewedSummaryDay = review.date.timeIntervalSince1970 }
+        }
         open(item.action, review)
     }
 
@@ -101,10 +110,22 @@ struct MeminaHomeNotices: View {
         let today = calendar.startOfDay(for: now)
         let minutes = min(1_439, max(0, MeminaAppPreferences.shared.summaryMinutes))
         let scheduled = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: today) ?? today
-        return now >= scheduled ? today : calendar.date(byAdding: .day, value: -1, to: today) ?? today
+        return fixture || now >= scheduled ? today : calendar.date(byAdding: .day, value: -1, to: today) ?? today
     }
 
     private func cards(pending: [ConversationCaptureModel.Pending], review: MeminaDayReview?) -> [MeminaHomeNotice] {
+        if fixture {
+            var examples: [MeminaHomeNotice] = [
+                .init(.recording, "Recording paused", Self.bandDisconnectedDetail,
+                      icon: "mic-off", rim: .coral, action: .capture, label: "Open talk"),
+                .init(.sampleSync, "2 recordings waiting to sync", String(memina: "Audio is saved on this iPhone"),
+                      icon: "rotate-cw", rim: .blue, action: .mac, label: "Check server"),
+                Self.battery(12), Self.settings
+            ]
+            if let review { examples.append(Self.summary(for: review.date)) }
+            return Array(examples.prefix(max(0, options.integer(after: .homeNoticeCards) ?? examples.count)))
+        }
+
         var items: [MeminaHomeNotice] = []
         let audio = session.activeCapture.audio
         if audio.state == .paused, let reason = audio.errorMessage, !reason.isEmpty {
@@ -136,8 +157,8 @@ struct MeminaHomeNotices: View {
         }
         let band = session.bandStatus
         if band.connected, let percent = band.batteryPercent, (0...20).contains(percent) { items.append(Self.battery(percent)) }
-        if !reviewedSettings { items.append(Self.settings) }
-        if let review, review.date.timeIntervalSince1970 != reviewedSummaryDay {
+        if !options.isIsolated && !reviewedSettings { items.append(Self.settings) }
+        if showsRealLibrary, let review, review.date.timeIntervalSince1970 != reviewedSummaryDay {
             items.append(Self.summary(for: review.date))
         }
         return items

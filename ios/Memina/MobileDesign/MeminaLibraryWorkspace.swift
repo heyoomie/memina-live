@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 
+/// An explicit real-data workspace, separate from every demo-library level.
 @MainActor @Observable
 final class MeminaLibraryWorkspace {
     let store: PeopleStore
@@ -25,7 +26,7 @@ final class MeminaLibraryWorkspace {
     @ObservationIgnored private var bandInboxTask: Task<Void, Never>?
     @ObservationIgnored private var bandRetryAfter = Date.distantPast
 
-    static var productDirectory: URL { URL.applicationSupportDirectory.appending(path: "Memina/Library") }
+    static var productDirectory: URL { URL.applicationSupportDirectory.appending(path: "Flow/DevMode") }
 
     init(inMemory: Bool = false, directory: URL? = nil, recordingsDirectory: URL? = nil,
          opened: PeopleStoreSnapshot.Opened? = nil) {
@@ -135,6 +136,53 @@ final class MeminaLibraryWorkspace {
             if pairing == nil { self.bandRetryAfter = .distantFuture }
         }
     }
+
+    #if DEBUG
+    func prepareUITestFixture(options: MeminaLaunchOptions) {
+        let failed = options.contains(.devFailed)
+        MeminaTalkCardFixtures.populate(store)
+        if let talk = store.profileTalks.first(where: { $0.id == MeminaTalkCardFixtures.firstID }) {
+            capture.prepareListUITestFixture(importedTalk: talk)
+        }
+        profiles = store.people.compactMap { person in
+            person.voiceProfileIDs.first.map { ServerVoiceProfile(id: $0, personID: person.id, name: person.fullName,
+                modelID: "ui-fixture", sampleCount: 2, speechSeconds: 38) }
+        }
+        if failed, var talk = store.profileTalks.first(where: { $0.id == MeminaTalkCardFixtures.firstID }) {
+            if options.contains(.devRetryArrives) {
+                // A retry seen from the talk, without a server: the work starts after six seconds and its
+                // results arrive four seconds later, as the server would report them (placement 43).
+                let original = talk
+                Task { @MainActor [store] in
+                    try? await Task.sleep(for: .seconds(6))
+                    guard var working = store.profileTalks.first(where: { $0.id == original.id }) else { return }
+                    working.summaryStatus = "pending"; working.summaryError = nil
+                    working.analysisStatus = "pending"; working.analysisError = nil
+                    _ = store.saveProfileTalk(working)
+                    try? await Task.sleep(for: .seconds(4))
+                    _ = store.saveProfileTalk(original)
+                }
+            }
+            talk.summary = ""; talk.summaryDetails = nil; talk.summaryStatus = "failed"
+            talk.summaryError = .init(code: "fixture", message: "Summary is unavailable\nThe transcript is saved")
+            talk.analysis = nil; talk.analysisStatus = "failed"; talk.analysisIsCurrent = false
+            talk.analysisError = .init(code: "fixture", message: "The analysis model is unavailable on the server")
+            _ = store.saveProfileTalk(talk)
+        }
+        if options.contains(.devAnalysisNotStarted),
+           var talk = store.profileTalks.first(where: { $0.id == MeminaTalkCardFixtures.firstID }) {
+            talk.analysis = nil; talk.analysisStatus = "not_requested"
+            talk.analysisIsCurrent = false; talk.analysisError = nil
+            _ = store.saveProfileTalk(talk)
+        }
+        if options.contains(.devSpeakerAlias),
+           var talk = store.profileTalks.first(where: { $0.id == MeminaTalkCardFixtures.firstID }) {
+            talk.summary = "Голос 2 подготовит исследовательские заметки к обсуждению новой версии"
+            talk.summaryDetails = nil
+            _ = store.saveProfileTalk(talk)
+        }
+    }
+    #endif
 
     func refreshProfiles(using client: LocalAudioClient) async {
         guard !checking else { return }

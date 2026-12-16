@@ -39,12 +39,11 @@ struct MeminaTalkDetailView: View {
     private let backAccessibilityLabel: String
     private let showsQuestionBar: Bool
     private var activeWorkspace: MeminaLibraryWorkspace? {
-        workspace ?? (store === session.ownLibrary.store ? session.ownLibrary : nil)
+        workspace ?? (session.usesOwnLibrary && store === session.developer.store ? session.developer : nil)
     }
     private var talk: ProfileTalk? { store.profileTalks.first { $0.id == talkID } }
-    private var talkPairing: LocalServerPairing { session.serverPairing }
     private var talkClient: LocalAudioClient? {
-        guard let client = talkPairing.client else { return nil }
+        guard let client = session.serverPairing.client else { return nil }
         if let origin = talk?.serverCredentialIdentity, origin != client.serverIdentity { return nil }
         return client
     }
@@ -85,7 +84,7 @@ struct MeminaTalkDetailView: View {
                         openPerson: { overviewPerson = $0 }, openSource: { openOverviewSource($0, content: content) },
                         openDecision: { decision in
                             pausePlayback()
-                            let score = store.importanceIndex(at: Date.now)
+                            let score = store.importanceIndex(at: MeminaTestClock.fixtureNow())
                                 .score(talkID: content.talk.id, resultID: decision.id.eventID)?.tenths
                             overviewResult = .init(talk: content.talk, kind: .decision(decision), importance: score)
                         },
@@ -156,19 +155,22 @@ struct MeminaTalkDetailView: View {
         .meminaTalkNotice($notice, bottom: 16)
         .task(id: talk?.audioFilename) { await prepareAudio() }
         .task(id: talkID) {
+            #if DEBUG
+            MeminaTalkTimelineFixture.apply(to: store, talkID: talkID)
+            #endif
             if let workspace = activeWorkspace, let client = talkClient {
-                await workspace.refreshResults(talkID, using: client, serverURL: talkPairing.baseURLText)
+                await workspace.refreshResults(talkID, using: client, serverURL: session.serverPairing.baseURLText)
             }
         }
         .task(id: summaryAttempt) {
             if summaryAttempt > 0, let workspace = activeWorkspace, let client = talkClient {
-                await workspace.retrySummary(talkID, using: client, serverURL: talkPairing.baseURLText,
+                await workspace.retrySummary(talkID, using: client, serverURL: session.serverPairing.baseURLText,
                                              retryFailed: retriesFailedSummary)
             }
         }
         .task(id: analysisAttempt) {
             if analysisAttempt > 0, let workspace = activeWorkspace, let client = talkClient {
-                await workspace.analyze(talkID, using: client, serverURL: talkPairing.baseURLText)
+                await workspace.analyze(talkID, using: client, serverURL: session.serverPairing.baseURLText)
             }
         }
     }
@@ -298,7 +300,7 @@ struct MeminaTalkDetailView: View {
     private var recovery: MeminaTalkOverviewRecovery? {
         guard let workspace = activeWorkspace else { return nil }
         let connected = talkClient != nil
-        let reason: String? = !connected ? String(memina: "Retry is available once the server is connected")
+        let reason: String? = !connected ? String(memina: "Reconnect to the server that processed this recording")
             : workspace.busy && !workspace.summarizing && !workspace.analyzing
             ? String(memina: "Retry is available once the server finishes the current task") : nil
         return .init(summaryBusy: workspace.summarizing, analysisBusy: workspace.analyzing,
@@ -353,7 +355,7 @@ struct MeminaTalkDetailView: View {
         guard player.duration > 0 else { return }
         if let sourceLine, let line = talk?.transcript.first(where: { $0.id == sourceLine }) { seek(line.offset) }
         do {
-            let measured = try await MeminaTalkWaveform.read(AudioService.recordingURL(filename: filename))
+            let measured = try await MeminaTalkWaveform.read(AudioService.playbackURL(filename: filename))
             guard !Task.isCancelled else { return }
             waveform = measured
         } catch is CancellationError { return }

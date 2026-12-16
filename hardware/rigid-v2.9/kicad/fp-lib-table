@@ -1,0 +1,4 @@
+(fp_lib_table
+(version 7)
+(lib (name "Neural") (type "KiCad") (uri "${KIPRJMOD}/Neural.pretty") (options "") (descr "memina Neural Band V2.9"))
+)

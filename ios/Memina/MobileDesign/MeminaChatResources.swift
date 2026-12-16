@@ -29,6 +29,14 @@ struct MeminaChatResource: Identifiable {
         T3LoginTheme.primary
     }
 
+    /// A profile matched by name is a navigation link, not evidence for the answer.
+    var isSource: Bool {
+        switch target {
+        case .talk, .recording: true
+        case .person: false
+        }
+    }
+
     static func catalog(response: PersonalAgentResponse, people: [PersonProfile], talks: [ProfileTalk] = []) -> [Self] {
         catalog(sources: response.sources, recordings: recordings(in: response, talks: talks),
                 mentioned: mentionedPeople(in: response.message, people: people))
@@ -123,8 +131,7 @@ struct MeminaChatResourceLabel: View {
     }
 }
 
-/// One visual size for talk, person and proposal pills. The compact silhouette
-/// keeps a separate 44 pt touch target; long and accessibility text can grow.
+/// The same visible pill is used in the reply and in its sources.
 struct MeminaChatPillStyle: ViewModifier {
     let color: Color
     var emphasized = false
@@ -138,26 +145,39 @@ struct MeminaChatPillStyle: ViewModifier {
             .overlay {
                 shape.strokeBorder(emphasized ? T3LoginTheme.primary : T3LoginTheme.border)
             }
-            .frame(minHeight: 44)
-            .contentShape(.rect)
     }
 }
 
 struct MeminaChatResourceButton: View {
+    enum Placement {
+        case inline, firstSource, additionalSource
+
+        var alignment: Alignment {
+            switch self {
+            case .inline: .center
+            case .firstSource: .bottom
+            case .additionalSource: .top
+            }
+        }
+    }
+
     let resource: MeminaChatResource
     var prefix = "chat-resource"
+    var placement: Placement = .inline
     let open: (MeminaChatResource) -> Void
     var body: some View {
-        Button { open(resource) } label: { MeminaChatResourceLabel(resource: resource) }
+        Button { open(resource) } label: {
+            // Adjust only the empty space inside the hit target, never the pill.
+            MeminaChatResourceLabel(resource: resource)
+                .padding(.bottom, placement == .inline ? 0 : 6)
+                .frame(minHeight: 44, alignment: placement.alignment)
+                .contentShape(.rect)
+        }
             .buttonStyle(T3HomeControlStyle())
             .accessibilityLabel(resource.title)
-            .accessibilityHint(resource.isPerson ? String(memina: "Open person") : String(memina: "Open conversation"))
+            .accessibilityHint(resource.isSource ? String(memina: "Open conversation") : String(memina: "Open person"))
             .accessibilityIdentifier("\(prefix)-\(resource.key)")
     }
-}
-
-private extension MeminaChatResource {
-    var isPerson: Bool { if case .person = target { true } else { false } }
 }
 
 /// Formatting leaves durable storage intact. Copy and speech use the complete

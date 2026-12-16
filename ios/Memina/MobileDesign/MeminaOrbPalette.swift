@@ -1,6 +1,7 @@
 import SwiftUI
 
 enum MeminaOrbStyle: String, CaseIterable, Identifiable {
+    case thinking = "Thinking"
     case particles = "Particles"
     case thought = "Thought"
     case glass = "Glass"

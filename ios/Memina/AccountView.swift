@@ -13,8 +13,7 @@ struct AccountView: View {
         VStack(spacing: 0) {
             MeminaProfilePageHeader(backLabel: backLabel, backIdentifier: backIdentifier,
                                     titleIdentifier: titleIdentifier)
-            MeminaProfileEditor(store: store, recordedLanguages: (people ?? session.people).recordedLanguages,
-                                people: people ?? session.people)
+            MeminaProfileEditor(store: store, people: people ?? session.people)
         }
         .foregroundStyle(T3LoginTheme.text)
         .background(T3LoginTheme.background.ignoresSafeArea())
@@ -34,10 +33,9 @@ private struct MeminaProfilePageHeader: View {
 
     var body: some View {
         let capHeight = (UIFont(name: MDSFont.name(.semibold), size: titlePointSize)?.capHeight ?? titlePointSize)
-        HStack(spacing: 4) {
+        HStack(spacing: 0) {
             Button { dismiss() } label: {
-                Image("T3DeviceBack").renderingMode(.template).resizable().scaledToFit()
-                    .frame(width: 24, height: 24).accessibilityHidden(true)
+                MeminaNavigationArrow.back
                     .offset(y: -0.5).frame(width: 44, height: 44).contentShape(.rect)
             }
             .buttonStyle(T3HomeControlStyle())
@@ -52,6 +50,19 @@ private struct MeminaProfilePageHeader: View {
                 .accessibilityIdentifier(titleIdentifier)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16).padding(.bottom, 4)
+        .meminaPageHeaderInsets()
     }
 }
+
+#if DEBUG
+#Preview("Your profile") {
+    @Previewable @State var session: AppSession = {
+        let value = AppSession(kind: .canvas)
+        value.livePeople.replaceExamples(with: ProfileDemo.make(now: .now))
+        return value
+    }()
+    NavigationStack {
+        AccountView(store: session.account)
+    }.environment(session).preferredColorScheme(.dark)
+}
+#endif

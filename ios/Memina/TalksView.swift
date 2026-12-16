@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Talks and People read the same saved conversations and the same demo switch
 struct TalksView: View {
     @Environment(AppSession.self) private var session
     @State private var cardArrivals = MeminaCardArrivalLedger()
@@ -15,7 +16,12 @@ struct TalksView: View {
     @State private var viewportHeight: CGFloat = 0
     @State private var listControlsHeight: CGFloat = 0
     @State private var selectedTalk: TalkRoute?
+    @Environment(\.meminaLaunchOptions) private var launchOptions
+    #if DEBUG
+    @State private var openedTalkPreview = false
+    #endif
     @State private var deletion: Deletion?
+    /// A deleted talk waits hidden for five seconds with Undo before it is removed.
     @State private var removedTalk: RemovedTalk?
     @Environment(MeminaGlyphCrumbles.self) private var crumbles: MeminaGlyphCrumbles?
     @Environment(\.meminaPieceReduceMotion) private var reduceMotion
@@ -60,10 +66,6 @@ struct TalksView: View {
         }
     }
 
-    private var showsPhoneRecorder: Bool {
-        canManage
-    }
-
     private func emptyTitle(_ emptyReason: EmptyReason) -> String {
         switch emptyReason {
         case .search: favoritesOnly ? String(memina: "No matches in Favorites") : String(memina: "No matches")
@@ -80,7 +82,7 @@ struct TalksView: View {
         case .dates: favoritesOnly ? String(memina: "See saved talks from other dates.")
                                    : String(memina: "Choose different dates or see all your talks.")
         case .bookmarks: String(memina: "Swipe left on a talk to add it to Favorites.")
-        case .recordings: showsPhoneRecorder ? String(memina: "Record on this iPhone or use your Memina band.")
+        case .recordings: canManage ? String(memina: "Record on this iPhone or use your Memina band.")
                                               : String(memina: "Record a conversation with your Memina band to see it here.")
         }
     }
@@ -106,6 +108,7 @@ struct TalksView: View {
         case talk(ProfileTalk)
         var id: UUID { switch self { case .recording(let value): value.id; case .talk(let value): value.id } }
         var title: String { switch self { case .recording: String(memina: "Delete recording"); case .talk: String(memina: "Delete talk") } }
+        /// Names what goes, so the confirmation is never about an anonymous item.
         var subject: String {
             switch self {
             case .recording(let value): String(memina: "Recording from \(ProfileCopy.date(value.startedAt, format: "MMM d, HH:mm"))")
@@ -120,9 +123,9 @@ struct TalksView: View {
         static let duration: TimeInterval = 5
         var deadline: Date { startedAt.addingTimeInterval(Self.duration) }
     }
-    private var canManage: Bool { store === session.ownLibrary.store }
+    private var canManage: Bool { session.usesOwnLibrary && !store.isDemo }
     private var capture: ConversationCaptureModel { session.activeCapture }
-    private var recordings: [ConversationCaptureModel.Pending] { session.pendingRecordings }
+    private var recordings: [ConversationCaptureModel.Pending] { store.isDemo ? [] : session.pendingRecordings }
     private var unprocessedRecordings: [ConversationCaptureModel.Pending] {
         let pending = recordings
         guard !pending.isEmpty else { return [] }
@@ -141,12 +144,12 @@ struct TalksView: View {
                 T3TalksSearch(query: $searchQuery, isOpen: $searchOpen, filter: $searchFilter)
                     .padding(.bottom, T3TalksSearch.bottomSpacing)
             }
-            if showsPhoneRecorder {
+            if canManage {
                 Button {
                     Task {
-                        guard await session.ownLibrary.prepareNewRecording() else { return }
+                        guard await session.developer.prepareNewRecording() else { return }
                         showsCapture = true
-                        session.ownLibrary.startRecording(pairing: session.serverPairing)
+                        session.developer.startRecording(pairing: session.serverPairing)
                     }
                 } label: {
                     HStack(spacing: 8) {
@@ -161,11 +164,11 @@ struct TalksView: View {
                     RoundedRectangle(cornerRadius: MeminaMobileCorners.control).fill(T3LoginTheme.control).frame(height: 36)
                 }
                 .buttonStyle(T3HomeControlStyle(visualHeight: 36))
-                .disabled(!session.ownLibrary.canBeginRecording)
+                .disabled(!session.developer.canBeginRecording)
                 .accessibilityIdentifier("talks-record")
                 .padding(.bottom, 12)
             }
-            if let error = store.errorMessage {
+            if let error = store.errorMessage, !store.isDemo {
                 Text(Copy.clean(error)).meminaText(.caption).foregroundStyle(T3LoginTheme.error)
                     .fixedSize(horizontal: false, vertical: true).padding(.bottom, 12)
             }
@@ -269,15 +272,22 @@ struct TalksView: View {
                 }
             }
             .navigationDestination(isPresented: $showsCapture) {
-                MeminaRecordingView(workspace: session.ownLibrary, pairing: session.serverPairing)
+                MeminaDevRecordingView(workspace: session.developer, pairing: session.serverPairing)
             }
             .navigationDestination(item: $selectedTalk) { talk in
-                let workspace = canManage ? session.ownLibrary : nil
+                let workspace = session.usesOwnLibrary ? session.developer : nil
                 TalkDetailView(talkID: talk.id, store: store, opensTranscript: talk.opensTranscript,
                                fullText: talk.fullText, lineID: talk.lineID, workspace: workspace)
             }
         }
         .task {
+            #if DEBUG
+            guard !openedTalkPreview, allowsDetails, session.isDesignCanvas, !session.usesOwnLibrary,
+                  launchOptions.contains(.talkPreviewTranscript),
+                  let first = store.profileTalks.max(by: { $0.startedAt < $1.startedAt }) else { return }
+            openedTalkPreview = true
+            selectedTalk = TalkRoute(id: first.id, opensTranscript: true)
+            #endif
         }
         .tint(T3LoginTheme.primary)
         // Keep the list's geometry while a detail hides the floating navigation.
@@ -859,6 +869,8 @@ private struct MeminaRecordingRow: View {
                 HStack(spacing: 12) {
                     T3LoginIcon(name: "audio-lines", size: 18).foregroundStyle(T3LoginTheme.muted)
                         .accessibilityHidden(true)
+                    // The status sits beside the length, so the date keeps the full width and
+                    // stays on one line at the default size.
                     VStack(alignment: .leading, spacing: 6) {
                         Text(ProfileCopy.date(pending.startedAt, format: "MMM d, HH:mm"))
                             .meminaText(.label).foregroundStyle(T3LoginTheme.text)
@@ -902,6 +914,8 @@ private enum MeminaRecordingStatus: Equatable {
     }
 }
 
+/// A quiet status chip; a failed upload uses the error tint. Processing names the real stage in
+/// glyph progress: the bright share is the stage's place in the pipeline.
 private struct MeminaRecordingStatusChip: View {
     let status: MeminaRecordingStatus
     /// The stage the server reports, when this take is the one being processed.
@@ -966,10 +980,10 @@ private struct TalksPageHeader: ViewModifier {
                 .safeAreaInset(edge: .top, spacing: 0) {
                     HStack {
                         Button(action: back) {
-                            T3LoginIcon(name: "arrow-left").frame(width: 44, height: 44).contentShape(.rect)
+                            MeminaNavigationArrow.back.frame(width: 44, height: 44).contentShape(.rect)
                         }
                         .buttonStyle(T3HomeControlStyle())
-                        .accessibilityLabel("Back to More")
+                        .accessibilityLabel("Back to Settings")
                         .accessibilityIdentifier("saved-back")
                         Text("Saved talks").meminaText(.section)
                         Spacer()
@@ -992,6 +1006,10 @@ private struct TalksNavigationContainer<Content: View>: View {
         else { NavigationStack { content } }
     }
 }
+
+#if DEBUG
+#Preview("Talks") { MeminaNavigationCanvas(initialTab: .conversations) }
+#endif
 
 /// The five second Undo after a talk is deleted, in the same quiet surface as the People undo.
 private struct MeminaTalkUndoBar: View {

@@ -125,6 +125,11 @@ struct MeminaConnectionsView: View {
         .foregroundStyle(MeminaPieceTheme.text).background(MeminaPieceTheme.background)
         // Existing connection state stays truthful; browsing never requests access or writes.
         .task {
+            #if DEBUG
+            if MeminaLaunchOptions.current.contains(.calendarConnectedFixture), !session.calendars.connected {
+                await session.calendars.connect(provider: .apple)
+            }
+            #endif
             session.calendars.refresh()
         }
     }

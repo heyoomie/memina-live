@@ -8,7 +8,7 @@ enum MeminaMiDockSequence: String, CaseIterable {
         case .rest, .pressed: 1
         case .idle: 96
         case .hello: 72
-        case .thinking: 125
+        case .thinking: MeminaMiClip.thinking.frameCount
         }
     }
 
@@ -17,7 +17,7 @@ enum MeminaMiDockSequence: String, CaseIterable {
         case .rest, .pressed: 1
         case .idle: 12
         case .hello: 24
-        case .thinking: 25
+        case .thinking: MeminaMiClip.thinking.framesPerSecond
         }
     }
 

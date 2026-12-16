@@ -24,6 +24,9 @@ enum MeminaTimeTogetherStyle: Int, CaseIterable, Identifiable {
         }
     }
     static var current: Self {
+        #if DEBUG
+        if let value = MeminaLaunchOptions.current.integer(after: .emptyVariant), let style = Self(rawValue: value) { return style }
+        #endif
         return .dialogue
     }
 }
@@ -46,11 +49,15 @@ struct MeminaTimeTogetherIllustration: View {
     var phaseOverride: Double?
     var verticalLift: CGFloat = 0
     @Environment(\.meminaTimeTogetherStyle) private var selectedStyle
+    @Environment(\.meminaLaunchOptions) private var launchOptions
     @Environment(\.meminaPieceReduceMotion) private var still
     @Environment(\.scenePhase) private var scenePhase
     @State private var visible = true
     private var capturePhase: Double? {
         if let phaseOverride { return phaseOverride }
+        #if DEBUG
+        if let phase = launchOptions.number(after: .emptyPhase), phase.isFinite { return phase }
+        #endif
         return nil
     }
     var body: some View {
@@ -348,3 +355,41 @@ private struct MeminaIsometricDrawing {
         cable(.init(0,0,18),.init(41,13,45),lift:12,color:quiet)
     }
 }
+
+#if DEBUG
+/// A review surface only. Variant controls never appear in the ordinary Home dashboard.
+struct MeminaTimeTogetherGallery: View {
+    @State private var selected: MeminaTimeTogetherStyle = .dialogue
+    @State private var previewHome = false
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text("Time together").font(MeminaPieceFont.largeTitle)
+                Text("Five isometric studies").font(MeminaPieceFont.subheadline).foregroundStyle(MeminaPieceTheme.muted)
+                ForEach(MeminaTimeTogetherStyle.allCases) { style in
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text(style.title).font(MeminaPieceFont.headline)
+                            Spacer()
+                            Button { selected = style; previewHome = true } label: {
+                                MeminaPieceIcon("arrow-up-right",size:18)
+                                    .frame(width:44,height:44)
+                                    .foregroundStyle(MeminaPieceTheme.ink)
+                                    .background(MeminaPieceTheme.ice,in:RoundedRectangle(cornerRadius:14))
+                            }.buttonStyle(MeminaSoftPressStyle()).accessibilityLabel("Preview \(style.title) on Home")
+                                .accessibilityIdentifier("empty-study-\(style.rawValue)")
+                        }
+                        MeminaTimeTogetherIllustration(style:style).frame(height:190)
+                        Text(style.detail).font(MeminaPieceFont.caption).foregroundStyle(MeminaPieceTheme.muted)
+                    }.padding(20).background(MeminaPieceTheme.surface,in:RoundedRectangle(cornerRadius:22))
+                }
+            }.padding(24)
+        }.background(MeminaPieceTheme.background.ignoresSafeArea()).foregroundStyle(MeminaPieceTheme.text)
+            .accessibilityIdentifier("empty-studies-gallery")
+            .bandSheet(isPresented: $previewHome) {
+                MeminaNavigationCanvas(emptyTalks: true).environment(\.meminaTimeTogetherStyle, selected)
+            }
+    }
+}
+#Preview("Five Time together studies") { MeminaTimeTogetherGallery().preferredColorScheme(.dark) }
+#endif

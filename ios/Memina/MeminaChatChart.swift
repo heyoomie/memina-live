@@ -1,5 +1,8 @@
 import Foundation
 
+/// The numbers behind a chart in Mi's reply. Claude only picks the kind and, for a day or for topics, sorts
+/// talks into named groups; the phone counts everything from its own talks and tasks when the reply
+/// arrives and keeps the result with the reply, so an earlier answer keeps the picture it was given.
 nonisolated struct MeminaChatChart: Codable, Sendable, Equatable {
     enum Kind: String, Codable, Sendable, CaseIterable { case week, compare, people, day, topics, tasks }
 

@@ -83,9 +83,13 @@ final class AudioPlayerService: NSObject, AVAudioPlayerDelegate {
 
     private func load(filename: String) throws {
         guard self.filename != filename || player == nil else { return }
-        let loaded = try AVAudioPlayer(contentsOf: AudioService.recordingURL(filename: filename))
+        let loaded = try AVAudioPlayer(contentsOf: AudioService.playbackURL(filename: filename))
         loaded.enableRate = true
         loaded.rate = Float(rate)
+        #if DEBUG
+        // UI automation exercises the real playback clock without audible output.
+        if MeminaLaunchOptions.current.contains(.uiSilentAudio) { loaded.volume = 0 }
+        #endif
         guard loaded.duration.isFinite, loaded.duration > 0 else { throw CocoaError(.fileReadCorruptFile) }
         stop()
         player = loaded

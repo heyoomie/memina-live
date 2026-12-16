@@ -11,7 +11,7 @@ enum BandRadio: Equatable, Sendable {
     case unknown, resetting, poweredOn, poweredOff, unauthorized, unsupported
 }
 
-/// Control commands of protocol v1 (hardware/esp32-ble-audio-bench/ble-protocol-v1.json).
+/// Control commands for the ESP32 bench protocol v1.
 enum BandCommand: String, Equatable, Sendable {
     case start = "start_adpcm"
     case stop

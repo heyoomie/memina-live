@@ -168,6 +168,9 @@ final class AudioService: NSObject, AVAudioRecorderDelegate {
 
     override init() {
         super.init()
+        #if DEBUG
+        if SimulatedBandTransport.isRequested { makeBandTransport = { SimulatedBandTransport() } }
+        #endif
         observers.append(NotificationCenter.default.addObserver(
             forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
         ) { [weak self] notification in
@@ -187,7 +190,18 @@ final class AudioService: NSObject, AVAudioRecorderDelegate {
         AudioSessionOwnership.shared.release(sessionID)
     }
 
+    /// Playback can read a bundled example; recording and deletion always use user storage.
+    static func playbackURL(filename: String) -> URL {
+        MeminaDemoTalkAudio.bundledURL(filename: filename) ?? recordingURL(filename: filename)
+    }
+
     static func recordingURL(filename: String) -> URL {
+        #if DEBUG
+        if let root = MeminaLaunchOptions.current.developerLiveRoot {
+            return root.appending(path: "audio")
+                .appending(path: (filename as NSString).lastPathComponent, directoryHint: .notDirectory)
+        }
+        #endif
         return URL.applicationSupportDirectory
             .appending(path: "Recordings", directoryHint: .isDirectory)
             .appending(path: (filename as NSString).lastPathComponent, directoryHint: .notDirectory)
@@ -435,11 +449,8 @@ final class AudioService: NSObject, AVAudioRecorderDelegate {
 
     private func activateRecordingSession() throws {
         let session = AVAudioSession.sharedInstance()
-        try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+        try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
         try session.setActive(true)
-        if let mic = session.availableInputs?.first(where: { $0.portType == .builtInMic }) {
-            try session.setPreferredInput(mic)
-        }
     }
 
     private func makeRecorder(at url: URL) throws -> AVAudioRecorder {
@@ -710,6 +721,8 @@ extension AudioService {
             self.band = nil
         }
     }
+
+    // MARK: Client events for the server log viewer
 
     private func logRecording(_ event: String, _ message: String) {
         MeminaClientEvents.shared.record(.recording, event, message,

@@ -201,6 +201,11 @@ nonisolated struct MeminaAgentAccessClient: Sendable {
         guard pairing.isConfigured, let url = try? LocalAudioClient.validatedBaseURL(pairing.baseURLText),
               var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         parts.port = MeminaAgentAccess.port
+        #if DEBUG
+        if let fixture = MeminaAgentAccessFixture(options: .current), url.absoluteString == fixture.address {
+            parts.port = fixture.port
+        }
+        #endif
         parts.path = "/v1/agent-access"
         guard let base = parts.url else { return nil }
         self.init(baseURL: base, token: pairing.token, session: Self.transport)
@@ -316,7 +321,7 @@ private nonisolated final class MeminaAgentAccessNoRedirect: NSObject, URLSessio
     }
 
     func scheduleLibrarySync(_ library: PeopleStore) {
-        guard let identity = pairing.client?.serverIdentity,
+        guard !library.isDemo, let identity = pairing.client?.serverIdentity,
               read(Self.librariesKey)[identity] != nil else { return }
         // Coalesce requests during upload or retry. Each pass reads the latest saved data.
         syncRequested = true
@@ -335,6 +340,7 @@ private nonisolated final class MeminaAgentAccessNoRedirect: NSObject, URLSessio
     }
 
     func synchronizeLibrary(_ library: PeopleStore) async throws {
+        guard !library.isDemo else { return }
         syncRequested = true
         guard !syncing else { return }
         syncing = true
@@ -465,3 +471,34 @@ enum MeminaAgentTalkLink {
         return TalkRoute(id: talk, lineID: line, opensTranscript: true, fullText: true)
     }
 }
+
+#if DEBUG
+/// The local walkthrough uses an in-memory library and a disposable loopback server.
+struct MeminaAgentAccessFixture {
+    let port: Int
+    var address: String { "http://127.0.0.1:\(port)" }
+
+    init?(options: MeminaLaunchOptions) {
+        guard options.isIsolated, let port = options.integer(after: .agentAccessTestPort),
+              (1024...65535).contains(port), port != MeminaAgentAccess.port else { return nil }
+        self.port = port
+    }
+
+    func seed(_ session: AppSession) {
+        let library = session.developer.store
+        let quote = "К пятнице пришлю чертёж корпуса"
+        let line = ProfileTranscriptLine(offset: 27, text: quote, endOffset: 30)
+        let otherVoice = UUID()
+        let casing = ProfileTalk(title: "Встреча по корпусу", startedAt: .now, duration: 60,
+                                 voiceIDs: [otherVoice], summary: "Согласовали чертёж корпуса", transcript: [line])
+        let supplies = ProfileTalk(title: "Хронология закупок", startedAt: .now.addingTimeInterval(-3600), duration: 45,
+                                    voiceIDs: [otherVoice], summary: "Сверили список поставок")
+        _ = library.saveProfileTalk(casing)
+        _ = library.saveProfileTalk(supplies)
+        let commitment = ProfilePlan(kind: .task, personIDs: [], title: "Прислать чертёж корпуса", isConfirmed: true,
+                                     sourceTalkID: casing.id, evidence: [.init(talkID: casing.id, lineID: line.id, quote: quote)])
+        _ = library.saveReviewedTalkPlan(commitment)
+        try? session.serverPairing.save(baseURLText: address, token: "synthetic-agent-access-test-credential")
+    }
+}
+#endif

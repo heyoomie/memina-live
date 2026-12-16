@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MeminaHomeMeetingsSection: View {
     @Environment(AppSession.self) private var session
+    @Environment(\.meminaLaunchOptions) private var launchOptions
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.bandIsVisible) private var isVisible
     let reminders: MeminaMeetingReminders
@@ -12,10 +13,10 @@ struct MeminaHomeMeetingsSection: View {
         let store = session.people
         let plans = store.activeProfilePlans.filter { $0.kind == .meeting }
         let taskReminders = store.profilePlans.filter(\.isPendingTask).compactMap(MeminaMeetingReminderTarget.init(localPlan:))
-        let connection = session.calendars.connected ? session.calendars : nil
+        let connection = !session.demoEnabled && session.calendars.connected ? session.calendars : nil
         let scope = reminderScope
         TimelineView(.everyMinute) { tick in
-            let now = tick.date
+            let now = MeminaTestClock.fixtureNow(tick.date)
             let day = Calendar.current.startOfDay(for: now)
             let entries = MeminaAgendaEntry.schedule(plans: plans, connection: connection, now: now)
             let plansByID = Dictionary(plans.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -24,7 +25,7 @@ struct MeminaHomeMeetingsSection: View {
                 targets: entries.filter { entry in
                     !entry.allDay && (entry.planID.flatMap { plansByID[$0] }?.isDone != true)
                 }.map(MeminaMeetingReminderTarget.init) + taskReminders, calendar: reminderCalendarScope(connection),
-                localIsAuthoritative: store.errorMessage == nil)
+                localIsAuthoritative: !launchOptions.isIsolated && (scope == .demo || session.usesOwnLibrary) && store.errorMessage == nil)
             let visibleEntries = showsFullSchedule ? entries : MeminaAgendaEntry.homeSchedule(entries, now: now)
             MeminaMeetingDay(entries: visibleEntries, hasLaterMeetings: visibleEntries.count < entries.count,
                              plans: plansByID, store: store, now: now,
@@ -38,7 +39,11 @@ struct MeminaHomeMeetingsSection: View {
     }
 
     private var reminderScope: MeminaMeetingReminders.Scope {
-        return .library
+        #if DEBUG && targetEnvironment(simulator)
+        if launchOptions.contains(.homeFixture), launchOptions.contains(.homeReminderDelivery) { return .demo }
+        #endif
+        if launchOptions.isIsolated { return .preview }
+        return session.demoEnabled ? .demo : .library
     }
 
     private func reminderCalendarScope(_ connection: MeminaCalendarConnection?) -> MeminaMeetingReminders.CalendarScope {
@@ -50,6 +55,9 @@ struct MeminaHomeMeetingsSection: View {
 struct MeminaMeetingDay: View {
     enum Layout {
         case home, fullSchedule
+        #if DEBUG
+        case expandedPreview, cardsPreview
+        #endif
     }
 
     let entries: [MeminaAgendaEntry]
@@ -74,6 +82,13 @@ struct MeminaMeetingDay: View {
         switch layout {
         case .home: homePreview(expanded: expandedDay)
         case .fullSchedule: fullSchedule
+        #if DEBUG
+        case .expandedPreview: homePreview(expanded: true)
+        case .cardsPreview:
+            VStack(spacing: 6) {
+                ForEach(entries) { entry in meetingCard(entry, showsJoin: true) }
+            }
+        #endif
         }
     }
 

@@ -1,13 +1,17 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Product preferences.
+/// Product preferences. Test controls have their own destination.
 struct MeminaAppSettingsView: View {
     var focusExport = false
+    #if DEBUG
+    var openTest: (() -> Void)?
+    #endif
 
     @Environment(AppSession.self) private var session
     @Environment(\.meminaPieceReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @Environment(\.meminaLaunchOptions) private var launchOptions
     @State private var preferences = MeminaAppPreferences.shared
     @State private var editor: Editor?
     @State private var language = MeminaLanguage.shared
@@ -17,7 +21,8 @@ struct MeminaAppSettingsView: View {
     @State private var noticeShown = 0
     @State private var exportTask: Task<Void, Never>?
     @State private var notice: String?
-    private enum Editor { case time, length, tone, language }
+    @State private var proposedRetention: MeminaAudioRetention?
+    private enum Editor { case time, language, retention }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -26,6 +31,19 @@ struct MeminaAppSettingsView: View {
                     daySummary
                     app
                     data
+                    #if DEBUG
+                    if let openTest {
+                        VStack(spacing: 0) {
+                            MeminaSettingsDivider()
+                            Button(action: openTest) {
+                                MeminaSettingsRow("Test")
+                                    .foregroundStyle(MeminaT3.muted)
+                            }
+                            .buttonStyle(MeminaSoftPressStyle())
+                            .accessibilityIdentifier("settings-test")
+                        }
+                    }
+                    #endif
                 }
                 .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 20)
             }
@@ -34,6 +52,19 @@ struct MeminaAppSettingsView: View {
             .accessibilityIdentifier("more-preferences-page")
             .onAppear {
                 if focusExport { proxy.scrollTo("settings-data-section", anchor: .top) }
+            }
+        }
+        .accessibilityHidden(proposedRetention != nil)
+        .overlay {
+            if let proposedRetention {
+                BandConfirmationOverlay(title: String(memina: "Delete older audio automatically?"),
+                    message: String(memina: "This includes existing recordings on this iPhone. Deleted audio cannot be restored. Transcripts and results stay."),
+                    subject: String(memina: proposedRetention.title), confirmTitle: String(memina: "Apply"),
+                    cancelTitle: String(memina: "Cancel"), identifier: "settings-audio-expiry",
+                    cancel: { self.proposedRetention = nil }) {
+                        preferences.audioRetention = proposedRetention
+                        self.proposedRetention = nil
+                    }
             }
         }
         .onDisappear { exportTask?.cancel(); exportTask = nil; exportProgress = nil }
@@ -48,25 +79,9 @@ struct MeminaAppSettingsView: View {
     }
 
     private var daySummary: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MeminaSettingsHeading("Day summary").padding(.bottom, 4)
-            MeminaTimeRow(title: "Send my summary at", minutes: $preferences.summaryMinutes,
-                          expanded: editor == .time, toggle: { toggle(.time) },
-                          identifier: "settings-summary-time")
-            MeminaSettingsDivider()
-            MeminaDropdownField(title: "Length", options: MeminaSummaryStyle.allCases.map { .init(title: $0.title) },
-                                selection: Binding(get: { MeminaSummaryStyle.allCases.firstIndex(of: preferences.summaryStyle) },
-                                                   set: { if let index = $0 { preferences.summaryStyle = MeminaSummaryStyle.allCases[index] } }),
-                                expanded: editor == .length, toggle: { toggle(.length) },
-                                identifier: "settings-summary-length")
-            MeminaSettingsDivider()
-            MeminaDropdownField(title: "Tone", options: MeminaSummaryTone.allCases.map { .init(title: $0.title) },
-                                selection: Binding(get: { MeminaSummaryTone.allCases.firstIndex(of: preferences.summaryTone) },
-                                                   set: { if let index = $0 { preferences.summaryTone = MeminaSummaryTone.allCases[index] } }),
-                                expanded: editor == .tone, toggle: { toggle(.tone) },
-                                identifier: "settings-summary-tone")
-        }
-        .padding(.horizontal, 4)
+        MeminaDaySummaryBuilder(preferences: preferences, timeExpanded: editor == .time,
+                                toggleTime: { toggle(.time) })
+            .padding(.horizontal, 4)
     }
 
     private var app: some View {
@@ -92,13 +107,6 @@ struct MeminaAppSettingsView: View {
                 .accessibilityHint("Simpler transitions and less movement")
                 .accessibilityIdentifier("settings-reduce-motion")
                 .sensoryFeedback(.selection, trigger: preferences.reduceAnimations)
-            MeminaSettingsDivider()
-            MDSSwitch(title: "Record with Memina band", detail: preferences.recordsWithBand
-                      ? "Talks use the band microphone over Bluetooth" : "Talks use the iPhone microphone",
-                      isOn: $preferences.recordsWithBand)
-                .padding(.vertical, 6)
-                .accessibilityIdentifier("settings-record-band")
-                .sensoryFeedback(.selection, trigger: preferences.recordsWithBand)
         }
         .meminaText(.navigation)
         .padding(.horizontal, 4)
@@ -107,6 +115,17 @@ struct MeminaAppSettingsView: View {
     private var data: some View {
         VStack(alignment: .leading, spacing: 8) {
             MeminaSettingsHeading("Your data").padding(.horizontal, 4)
+            VStack(alignment: .leading, spacing: 0) {
+                MeminaDropdownField(title: "Keep audio", options: MeminaAudioRetention.allCases.map { .init(title: $0.title) },
+                    selection: retentionSelection, expanded: editor == .retention, toggle: { toggle(.retention) },
+                    identifier: "settings-audio-retention")
+                Text(memina: preferences.audioRetention == .forever
+                     ? "Audio stays on this iPhone until you delete it."
+                     : "Only processed audio on this iPhone expires. Transcripts and results stay.")
+                    .meminaText(.caption).foregroundStyle(MeminaT3.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 8)
+            }.padding(.horizontal, 4)
             Button(action: startExport) {
                 exportLabel
                     .padding(.horizontal, 12)
@@ -127,6 +146,20 @@ struct MeminaAppSettingsView: View {
             }
         }
         .id("settings-data-section")
+    }
+
+    private var retentionSelection: Binding<Int?> {
+        Binding(get: { MeminaAudioRetention.allCases.firstIndex(of: preferences.audioRetention) }, set: { index in
+            guard let index else { return }
+            let next = MeminaAudioRetention.allCases[index]
+            let previous = preferences.audioRetention
+            guard next != previous else { return }
+            if next != .forever && (previous == .forever || next.rawValue < previous.rawValue) {
+                proposedRetention = next
+            } else {
+                preferences.audioRetention = next
+            }
+        })
     }
 
     private func toggle(_ value: Editor) {
@@ -181,6 +214,16 @@ struct MeminaAppSettingsView: View {
         notice = nil
         exportProgress = MeminaExportProgress(done: 0, total: snapshot.count)
         exportTask = Task {
+            #if DEBUG
+            // A small sample library finishes at once; the paced check shows each step of the progress.
+            if launchOptions.contains(.exportPaced) {
+                for done in 1...snapshot.count {
+                    try? await Task.sleep(for: .milliseconds(900))
+                    guard !Task.isCancelled else { return }
+                    exportProgress = MeminaExportProgress(done: done, total: snapshot.count)
+                }
+            }
+            #endif
             let text = await MeminaLibraryTextDocument.text(for: snapshot) { done in
                 Task { @MainActor in
                     if exportProgress != nil { exportProgress = MeminaExportProgress(done: done, total: snapshot.count) }
@@ -195,7 +238,59 @@ struct MeminaAppSettingsView: View {
 
 }
 
-private struct MeminaSettingsDivider: View {
+#if DEBUG
+struct MeminaTestSettingsView: View {
+    var openVoice: () -> Void
+
+    @Environment(\.startMeminaOnboardingPreview) private var startOnboarding
+    @State private var preferences = MeminaAppPreferences.shared
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 8) {
+                    MeminaSettingsHeading("Library")
+                    MeminaLibrarySwitch()
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    MeminaSettingsHeading("Recording")
+                    VStack(spacing: 0) {
+                        MDSSwitch(title: "Record with Memina band", detail: preferences.recordsWithBand
+                                  ? "Talks use the band microphone over Bluetooth" : "Talks use the iPhone microphone",
+                                  isOn: $preferences.recordsWithBand)
+                            .meminaText(.navigation)
+                            .padding(.vertical, 6)
+                            .accessibilityIdentifier("settings-record-band")
+                        MeminaSettingsDivider()
+                        Button(action: openVoice) {
+                            MeminaSettingsRow("Update voice profile")
+                        }
+                        .buttonStyle(MeminaSoftPressStyle())
+                        .accessibilityHint("Opens your voice profile")
+                        .accessibilityIdentifier("settings-voice-profile")
+                    }
+                    .padding(.horizontal, 12)
+                    .meminaPanel()
+                }
+                if let startOnboarding {
+                    Button(action: startOnboarding) {
+                        MeminaSettingsRow("Start onboarding")
+                            .padding(.horizontal, 12)
+                            .meminaPanel()
+                    }
+                    .buttonStyle(MeminaSoftPressStyle())
+                    .accessibilityIdentifier("dev-start-onboarding")
+                }
+            }
+            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 20)
+        }
+        .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
+        .accessibilityIdentifier("settings-test-scroll")
+    }
+}
+#endif
+
+struct MeminaSettingsDivider: View {
     var body: some View {
         Rectangle().fill(MeminaT3.border).frame(height: 1).accessibilityHidden(true)
     }

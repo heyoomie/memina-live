@@ -30,6 +30,7 @@ nonisolated struct AccountProfile: Codable, Equatable, Sendable {
     }
 }
 
+/// Local account identity stays independent of the People demo store
 @Observable
 final class AccountStore {
     private(set) var profile: AccountProfile

@@ -4,6 +4,7 @@ import UIKit
 /// Quiet bottom feedback shared by the Talks list and the talk detail.
 struct MeminaTalkNotice: View {
     let text: String
+    /// The notice settles out of glyphs as it arrives, like Copied on a button.
     @State private var shown = 0
     var body: some View {
         Text(text).meminaText(.secondary)

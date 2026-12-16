@@ -22,6 +22,7 @@ struct MeminaChatReplyText: View {
     /// The reply is still arriving from GPT: new words come in as glyphs and settle a moment later.
     var streaming = false
     var onFinish: () -> Void
+    /// While this reply is read aloud, the heard part settles and a short glyph front leads it.
     var speech: MeminaAgentSpeechPlayback?
     @Environment(\.meminaPieceReduceMotion) private var appReduceMotion
     private var reduceMotion: Bool { appReduceMotion }
@@ -167,7 +168,10 @@ struct MeminaChatReplyText: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     }
-                    .padding(.top, block.id == 0 ? 0 : reply.blocks[block.id - 1].heading ? 6 : 14)
+                    // Reserve the mark's column for the lead only. Subsequent paragraphs use the full width.
+                    .frame(minHeight: block.id == 0 ? MeminaChatReplyLayout.markSize : nil, alignment: .leading)
+                    .padding(.leading, block.id == 0 ? MeminaChatReplyLayout.leadInset : 0)
+                    .padding(.top, block.id == 0 ? 0 : reply.blocks[block.id - 1].heading ? 6 : 10)
                 }
             }
         }
@@ -223,7 +227,7 @@ struct MeminaChatReplyAvatar: View {
     var width: CGFloat = 32
 
     var body: some View {
-        MiMarkArt(clip: .idle, progress: 0, wings: true)
+        MiMarkArt(clip: .idle, progress: 0)
             .frame(width: width, height: width)
             .accessibilityHidden(true)
     }
@@ -241,17 +245,24 @@ struct MeminaChatReplyHeading: View {
     @ViewBuilder private var heading: some View {
         if phase == .waiting {
             MeminaChatThinking(startedAt: startedAt, playing: visible)
-        } else {
-            HStack(spacing: 8) {
-                if phase == .answer, visible, !reduceMotion, let foundSince {
+        } else if phase == .answer {
+            let size = MeminaChatReplyLayout.markSize
+            Group {
+                if visible, !reduceMotion, let foundSince {
                     TimelineView(.animation(minimumInterval: 1.0 / 30)) { tick in
                         foundAvatar(elapsed: tick.date.timeIntervalSince(foundSince))
                     }
-                } else if phase == .answer, visible, let typing {
-                    MeminaMiLiveMark(clip: .focus, typing: typing).frame(width: 32, height: 32)
+                } else if visible, let typing {
+                    MeminaMiLiveMark(clip: .focus, typing: typing)
                 } else {
-                    MeminaChatReplyAvatar()
+                    MeminaChatReplyAvatar(width: size)
                 }
+            }
+            .frame(width: size, height: size)
+            .allowsHitTesting(false)
+        } else {
+            HStack(spacing: 8) {
+                MeminaChatReplyAvatar()
                 Text(verbatim: "Mi").meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
             }
             .frame(minHeight: 39)
@@ -284,13 +295,15 @@ struct MeminaChatReplyHeading: View {
         // Settle into the standard portrait over the last third of the nod.
         let progress = CGFloat(max(0, (phase - 0.68) / 0.32))
         let blend = progress * progress * (3 - 2 * progress)
-        let width = 52 - 20 * blend
-        return MiMarkArt(clip: .ready, progress: phase, wings: true)
-            .frame(width: width, height: min(width, 39))
-            .frame(width: width, height: 39)
+        let size = MeminaChatReplyLayout.markSize
+        let width = 52 - (52 - size) * blend
+        return MiMarkArt(clip: .ready, progress: phase)
+            .frame(width: width, height: size)
     }
 }
 
+/// Mi thinking, without a halo. After ten seconds a calm line says how long it has
+/// been and that the reply keeps loading if the chat is closed.
 struct MeminaChatThinking: View {
     let startedAt: Date
     var playing = true
@@ -325,6 +338,10 @@ struct MeminaChatThinking: View {
     }
 }
 
+/// Dictated words settle out of the glyph field as recognition hears them: new
+/// characters arrive as changing glyphs and settle a moment later with a flash of the accent; a
+/// revised word settles again. Drawn over the message field, whose own text is hidden meanwhile;
+/// VoiceOver keeps reading the field.
 struct MeminaDictationEcho: View {
     let text: String
     @Environment(\.meminaPieceReduceMotion) private var appReduceMotion

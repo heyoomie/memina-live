@@ -12,6 +12,9 @@ struct T3HomeHeader: View {
     @ScaledMetric(relativeTo: .subheadline) private var streakPointSize = MeminaTextRole.selectedSegment.size
     @ScaledMetric(relativeTo: .subheadline) private var dateScale: CGFloat = 1
     @State private var availableWidth: CGFloat = 0
+    #if DEBUG
+    @State private var streakDate = Date.now
+    #endif
     @Binding var filter: MeminaTalkDateFilter
     @Binding var calendarOpen: Bool
     let openDevice: () -> Void
@@ -70,7 +73,13 @@ struct T3HomeHeader: View {
     }
 
     private var streakDays: Int? {
+        #if DEBUG
+        // Only sample days stand in for wear while the sensor is unverified.
+        guard session.demoEnabled, !session.usesOwnLibrary else { return 0 }
+        return session.people.achievementHistory.consecutiveBandDays(asOf: streakDate)
+        #else
         nil
+        #endif
     }
 
     private func sideSlotWidth(streak: Int?, inset: CGFloat) -> CGFloat {
@@ -144,9 +153,42 @@ struct T3HomeHeader: View {
 
     private func profileControls(streak: Int?) -> some View {
         HStack(spacing: streakAvatarGap) {
+            #if DEBUG
+            if let streak {
+                bandStreak(streak)
+                    .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in streakDate = .now }
+                    .onChange(of: scenePhase) { _, phase in
+                        if phase == .active { streakDate = .now }
+                    }
+            }
+            #endif
             profile
         }
     }
+
+    #if DEBUG
+    private func bandStreak(_ days: Int) -> some View {
+        let motion = appReduced || !isVisible || scenePhase != .active ? nil : T3LoginTheme.transition
+        return HStack(spacing: streakIconGap) {
+            Image(decorative: "MeminaBandStreakFlame")
+                .renderingMode(days == 0 ? .template : .original)
+                .resizable()
+                .scaledToFit()
+                .frame(width: streakIconSize, height: streakIconSize)
+                .foregroundStyle(T3LoginTheme.muted)
+            Text(days, format: .number)
+                .meminaText(.selectedSegment)
+                .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                .foregroundStyle(days == 0 ? T3LoginTheme.muted : T3LoginTheme.text)
+                .contentTransition(motion == nil ? .identity : .numericText(value: Double(days)))
+                .animation(motion, value: days)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(memina: "Band streak"))
+        .accessibilityValue(Text(memina: "\(days) days"))
+        .accessibilityIdentifier("header-band-streak")
+    }
+    #endif
 
     private func dateRail() -> some View {
         let accessible = typeSize.isAccessibilitySize

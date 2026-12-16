@@ -25,7 +25,7 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .home: String(memina: "Home")
         case .conversations: String(memina: "Talks")
         case .people: String(memina: "People")
-        case .more: String(memina: "More")
+        case .more: String(memina: "Settings")
         }
     }
 }

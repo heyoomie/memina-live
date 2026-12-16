@@ -1,0 +1,223 @@
+{
+  "introduction": "Wie deine Informationen durch Memina laufen, was auf deinem iPhone gespeichert wird und was an deinen verbundenen Server gesendet wird",
+  "topics": [
+    {
+      "id": 1,
+      "title": "Deine Informationen",
+      "shortTitle": "Deine Daten",
+      "introduction": "Ein Gespräch, ein Stimmprofil und ein Kalenderereignis sind verschiedene Arten von Informationen. Jede hat ihren eigenen Zweck und ihre eigenen Steuerelemente.",
+      "paragraphs": [
+        {
+          "number": "1.1",
+          "title": "Gespräche",
+          "text": "Wenn du ein Gespräch aufnimmst, speichert Memina eine Audiodatei und die Informationen, die zur Anzeige der Aufnahme nötig sind, etwa Startzeit und Dauer. Die Verarbeitung kann ein Transkript, Sprecherkennzeichnungen, eine Zusammenfassung und aus dem Gespräch abgeleitete Vorschläge hinzufügen."
+        },
+        {
+          "number": "1.1.1",
+          "title": "Audio und Transkript",
+          "text": "Das Audio ist die ursprüngliche Quelle. Das Transkript ist eine erzeugte Interpretation dieser Quelle, mit Zeitangaben, wo sie verfügbar sind. Ein Schreibfehler oder eine unsichere Sprecherkennzeichnung ändert die ursprüngliche Aufnahme nicht. Prüfe die Quelle, wenn ein Detail wichtig ist."
+        },
+        {
+          "number": "1.1.2",
+          "title": "Zusammenfassungen und Vorschläge",
+          "text": "Eine Zusammenfassung macht ein Gespräch leichter durchzusehen. Aufgaben, Treffen und Entscheidungen erscheinen als getrennte Ergebnisse. Sie können unvollständig oder falsch sein, deshalb solltest du einen Vorschlag prüfen, bevor du ihn als Plan oder Zusage verwendest."
+        },
+        {
+          "number": "1.2",
+          "title": "Namen, Fotos und Stimmprofile",
+          "text": "Dein Profil enthält den Namen und das Foto, die du wählst. Personen können eigene Namen und gespeicherte Stimmprofile haben. Ein Stimmprofil dient dazu, einen Sprecher mit einer registrierten Stimme zu vergleichen; es macht nicht jede spätere Sprecheridentifikation sicher."
+        },
+        {
+          "number": "1.2.1",
+          "title": "Dein Profilfoto",
+          "text": "Die Fotoauswahl für das Profilfoto gibt Memina das Bild, das du auswählst. Die App erstellt dafür eine kleinere Kopie für dein Profil und entfernt bei dieser Vorbereitung die Metadaten des Fotos. Wenn du ein Foto auswählst, wird nicht deine gesamte Fotomediathek importiert."
+        },
+        {
+          "number": "1.3",
+          "title": "Entwicklungsjournal",
+          "text": "Das Änderungsprotokoll ist eine Aufzeichnung der Arbeit an Memina. Seine Einträge beschreiben den Fortschritt der Entwicklung und können eine Illustration enthalten. Einen Eintrag zu öffnen startet keine Aufnahme, lädt kein Gespräch hoch und ändert kein gespeichertes Stimmprofil."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Aufnahme und Verarbeitung",
+      "shortTitle": "Verarbeitung",
+      "introduction": "Das Telefon stellt die Oberfläche bereit und nimmt das Audio auf. Der konfigurierte Server führt die Gesprächsverarbeitung aus, die das aktuelle lokale Setup verwendet.",
+      "paragraphs": [
+        {
+          "number": "2.1",
+          "title": "Aufnahme starten",
+          "text": "Eine Aufnahme beginnt durch eine ausdrückliche Aufnahmeaktion und erfordert die Berechtigung für das Mikrofon. Die Aufnahmesteuerung zeigt den tatsächlichen Zustand: Aufnahme oder Pause. Eine Audiounterbrechung kann die Aufnahme pausieren; gehe zurück zur Aufnahme und prüfe ihren Zustand, bevor du fortfährst."
+        },
+        {
+          "number": "2.1.1",
+          "title": "Ein Gespräch beenden",
+          "text": "Beenden speichert das aufgenommene Audio und übergibt es an die bestehende Verarbeitungspipeline. Das lokale Aufnahmejournal verfolgt ausstehende Arbeit, damit das Verlassen des Bildschirms die gespeicherte Aufnahme nicht zu einer neuen, unabhängigen Aufnahme macht."
+        },
+        {
+          "number": "2.2",
+          "title": "Dein verbundener Server",
+          "text": "Bei echten Aufnahmen sendet Memina das Audio und die Metadaten der Anfrage an die Serveradresse, die in Serververbindung gespeichert ist. Dieser Server kann ein Transkript erstellen, Sprecher mit gespeicherten Stimmprofilen vergleichen und eine Zusammenfassung sowie strukturierte Vorschläge erzeugen."
+        },
+        {
+          "number": "2.2.1",
+          "title": "Getrennte Verarbeitungsschritte",
+          "text": "Transkription, Zusammenfassung und Analyse können unabhängig voneinander abgeschlossen werden oder fehlschlagen. Ein abgeschlossenes Transkript kann verfügbar bleiben, wenn ein späterer Schritt fehlschlägt. Beim erneuten Öffnen eines Ergebnisses sollte sein bestehender Zustand erscheinen; ein ausdrücklicher Wiederholungsversuch ist eine eigene Aktion."
+        },
+        {
+          "number": "2.2.2",
+          "title": "Ursprünglicher Server",
+          "text": "Eine gespeicherte Aufnahme oder ein gespeichertes Stimmprofil kann zu dem Server gehören, auf dem es verarbeitet wurde. Wenn du einen anderen Server verbindest, sind die Daten des alten Servers dort nicht verfügbar. Verbinde dich erneut mit dem ursprünglichen Server, wenn ein Bildschirm danach fragt."
+        },
+        {
+          "number": "2.3",
+          "title": "Die Beispielbibliothek",
+          "text": "Die Beispielbibliothek ist von deiner Bibliothek mit echten Aufnahmen getrennt. Der Wechsel zwischen beiden ändert, welche Sammlung die Oberfläche zeigt. Die andere Sammlung wird dabei nicht gelöscht, und die Beispielbibliothek ersetzt keine abgeschlossene Analyse deiner eigenen Aufnahme."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Systemberechtigungen",
+      "shortTitle": "Berechtigungen",
+      "introduction": "Die Berechtigungen des iPhone steuern den Zugriff auf das Mikrofon, auf Kalender, auf ausgewählte Fotos und auf Geräte in deinem lokalen Netzwerk. Diese Berechtigungen kannst du in den iPhone-Einstellungen prüfen.",
+      "paragraphs": [
+        {
+          "number": "3.1",
+          "title": "Mikrofon",
+          "text": "Der Mikrofonzugriff ist nötig, um ein Gespräch oder eine Stimmprobe auf dem Telefon aufzunehmen. Wenn der Zugriff verweigert wurde, aktiviere ihn für Memina in den iPhone-Einstellungen, bevor du erneut aufnimmst. Den Mikrofonzugriff zu erlauben startet für sich genommen keine Aufnahme."
+        },
+        {
+          "number": "3.2",
+          "title": "Ausgewählte Fotos",
+          "text": "Die Fotoauswahl des Systems liefert die Elemente, die du auswählst. Du kannst die Auswahl abbrechen, ohne dein Profilbild zu ändern. Dieser Ablauf mit ausgewählten Elementen erfordert nicht, dass Memina jedes Bild in deiner Fotomediathek liest."
+        },
+        {
+          "number": "3.3",
+          "title": "Kalender",
+          "text": "Verbindungen zeigt derzeit eine Vorschau geplanter Dienste. Wenn du einen Anbieter öffnest, der mit Bald verfügbar markiert ist, wird weder Kalenderzugriff angefragt noch ein Account verbunden. Jede Kalenderberechtigung, die in einer früheren Version erteilt wurde, wird weiterhin über die iPhone-Einstellungen gesteuert."
+        },
+        {
+          "number": "3.3.1",
+          "title": "Kalenderauswahl",
+          "text": "Die Kalenderauswahl ist in der aktuellen Vorschau von Verbindungen nicht verfügbar. Zuvor gespeicherte Auswahlen und Ereignisse bleiben erhalten; das Öffnen einer Anbieterkarte ändert sie nicht."
+        },
+        {
+          "number": "3.4",
+          "title": "Lokales Netzwerk",
+          "text": "Die Berechtigung für das lokale Netzwerk ermöglicht dem iPhone den Zugriff auf einen Server unter einer lokalen Netzwerkadresse. Prüfe die Berechtigung und Adresse, wenn ein Server in deinem Netzwerk nicht erreichbar ist."
+        },
+        {
+          "number": "3.5",
+          "title": "Eine Berechtigung später ändern",
+          "text": "Das Entziehen einer Berechtigung kann dazu führen, dass die zugehörige Funktion nicht mehr funktioniert. Für sich genommen löscht es kein Audio, das schon auf dem Telefon gespeichert ist, kein Stimmprofil, das schon auf einem Server liegt, und kein Treffen, das schon in den Kalender geschrieben wurde."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Kalendersteuerung",
+      "shortTitle": "Kalender",
+      "introduction": "Der aktuelle Katalog unter Verbindungen ist eine Vorschau. Steuerelemente zur Kalendereinrichtung sind hier noch nicht verfügbar. Ein vorgeschlagenes Treffen muss weiterhin geprüft werden, bevor es in Memina zu einem bestätigten Plan wird.",
+      "paragraphs": [
+        {
+          "number": "4.1",
+          "title": "Kalender lesen",
+          "text": "Die Anbieternamen unter Verbindungen beschreiben geplante Integrationen. Eine Karte mit Bald verfügbar stellt keine Verbindung her und beginnt nicht, die Daten dieses Anbieters zu lesen."
+        },
+        {
+          "number": "4.2",
+          "title": "Ein Ziel wählen",
+          "text": "Einen beschreibbaren Kalender und eine Ereignisdauer zu wählen, ist in dieser Vorschau nicht verfügbar. Ein Treffen in Memina zu speichern ist etwas anderes, als es in einen externen Kalender zu exportieren."
+        },
+        {
+          "number": "4.2.1",
+          "title": "Bestätigte Treffen",
+          "text": "Ein Entwurfsvorschlag bleibt ein Entwurf, bis du ihn bestätigst. Die Vorschau von Verbindungen aktiviert keine neue Kalendersynchronisierung und bietet kein Steuerelement für automatisches Speichern."
+        },
+        {
+          "number": "4.2.2",
+          "title": "Vorhandene Ereignisse",
+          "text": "Vorhandene Kalenderereignisse und zuvor gespeicherte Verknüpfungen bleiben erhalten. Dass eine geplante Integration angezeigt wird, erstellt, aktualisiert oder löscht kein Ereignis."
+        },
+        {
+          "number": "4.3",
+          "title": "Trennen",
+          "text": "Steuerelemente zur Verwaltung von Verbindungen sind in dieser Vorschau nicht verfügbar. Du kannst den Kalenderzugriff in den iPhone-Einstellungen prüfen. Das Entziehen der Berechtigung löscht keine Ereignisse, die bereits im Kalender gespeichert sind."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Speicherung und Entfernung",
+      "shortTitle": "Speicherung",
+      "introduction": "Die App und der Verarbeitungsserver halten unterschiedliche Datensätze. Man sollte nicht davon ausgehen, dass das Entfernen von Informationen an einem Ort jede zugehörige Kopie am anderen Ort entfernt.",
+      "paragraphs": [
+        {
+          "number": "5.1",
+          "title": "Auf dem iPhone",
+          "text": "Die echte Bibliothek, das Accountprofil und Informationen zu ausstehenden Aufnahmen nutzen lokalen, von der App verwalteten Speicher. Audiodateien liegen im Aufnahmeordner der App. Der Kopplungsnachweis nutzt den Schlüsselbund des iPhone; die Serveradresse wird als Einstellung gespeichert."
+        },
+        {
+          "number": "5.2",
+          "title": "Auf dem Server",
+          "text": "Der Server empfängt Aufnahmen und speichert Verarbeitungsaufträge und registrierte Stimmprofile. Diese Datensätze sind von den lokalen Anzeigedaten des Telefons getrennt. Die aktuelle Oberfläche bietet kein einzelnes Steuerelement, das alle lokalen Datensätze und alle Datensätze auf dem Server auf einmal löscht."
+        },
+        {
+          "number": "5.2.1",
+          "title": "Ein lokales Gespräch löschen",
+          "text": "Wenn du ein Gespräch über die Steuerelemente der lokalen Bibliothek des Telefons löschst, werden sein lokaler Datensatz und gegebenenfalls das zugehörige lokale Audio entfernt. Das sollte nicht als Bestätigung verstanden werden, dass auch der ursprüngliche Verarbeitungsauftrag auf dem Server gelöscht wurde."
+        },
+        {
+          "number": "5.3",
+          "title": "Eine gespeicherte Stimme entfernen",
+          "text": "Eine gespeicherte Stimme hat neben dem lokalen Zustand auch eine Identität auf dem Server. Das Entfernen nutzt die passende Serververbindung und kann den Server erfordern, auf dem diese Stimme gespeichert wurde. Eine fehlgeschlagene Anfrage bleibt ein fehlgeschlagenes Entfernen und gilt nicht stillschweigend als erfolgreiche Löschung."
+        },
+        {
+          "number": "5.3.1",
+          "title": "Ausstehende Stimmarbeit",
+          "text": "Eine Stimmprobe, die noch aufgenommen oder verarbeitet wird, ist etwas anderes als ein registriertes Profil. Schließe den ausstehenden Vorgang ab oder kläre ihn, bevor du Steuerelemente nutzt, die die gespeicherte Identität ändern. So vermeidest du, eine neue Probe mit einem älteren registrierten Profil zu vermischen."
+        },
+        {
+          "number": "5.4",
+          "title": "Den Zugriff sichern",
+          "text": "Verwende einen Code auf dem iPhone und schütze den Zugriff auf den Server, auf dem deine Aufnahmen gespeichert sind. Die Account-Datei nutzt den iOS-Dateischutz, doch das begründet kein eigenes Ende-zu-Ende-Verschlüsselungssystem für jeden Teil des aktuellen Setups aus App und Server."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Verbindung und Umfang",
+      "shortTitle": "Verbindung",
+      "introduction": "Diese Seite beschreibt die aktuelle Umsetzung und ihre Steuerelemente. Sie erfindet keinen öffentlichen Cloud-Dienst, keinen Zeitplan zur Datenaufbewahrung und keine Versprechen, die für Memina nicht festgelegt wurden.",
+      "paragraphs": [
+        {
+          "number": "6.1",
+          "title": "Kopplungsnachweis",
+          "text": "Der Kopplungs-Token dient als Berechtigungsnachweis für den konfigurierten Server. Die App speichert ihn in einem Schlüsselbund-Eintrag, der nur auf diesem Gerät gilt und verfügbar ist, wenn das Telefon entsperrt ist. Halte ihn aus Screenshots, Nachrichten und geteilten Notizen zur Fehlersuche heraus."
+        },
+        {
+          "number": "6.1.1",
+          "title": "Serveradresse",
+          "text": "Memina verwendet die gespeicherte Adresse der gewählten Verbindung. Wenn du die Adresse änderst, werden die gespeicherten Aufnahmen des alten Servers nicht übertragen."
+        },
+        {
+          "number": "6.1.2",
+          "title": "Schutz der Übertragung",
+          "text": "Eine Adresse, die mit http:// beginnt, sendet Anfragen ohne HTTPS-Transportverschlüsselung. Der Schutz der Verbindung hängt daher von der Serveradresse und dem verwendeten Netzwerk ab. Verwende für das lokale Entwicklungs-Setup einen Server und ein Netzwerk, denen du vertraust."
+        },
+        {
+          "number": "6.2",
+          "title": "Aktueller Produktstand",
+          "text": "Memina befindet sich noch in der Entwicklung. Einige Seiten zu Geräten sind noch im Aufbau, und die Verarbeitungsqualität muss anhand der Aufnahme selbst geprüft werden. Eine abgeschlossene technische Anfrage garantiert nicht, dass jedes erzeugte Detail stimmt."
+        },
+        {
+          "number": "6.3",
+          "title": "Deine Prüfung",
+          "text": "Prüfe die Berechtigungen in den iPhone-Einstellungen, sieh dir die Bibliotheken an, die du nutzt, und kontrolliere den Server, der deine Aufnahmen verarbeitet. Wenn eine künftige Version ändert, wo Daten verarbeitet werden, oder neue Freigabesteuerungen hinzufügt, muss diese Erklärung mit dieser Umsetzung angepasst werden."
+        }
+      ]
+    }
+  ]
+}

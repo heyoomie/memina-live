@@ -1,0 +1,206 @@
+{
+ "introduction": "The idea, the pieces and the decisions behind Memina",
+ "topics": [
+  {
+   "id": 1,
+   "title": "A memory for everyday life",
+   "shortTitle": "The idea",
+   "introduction": "Memina is being built around a simple goal: make the useful parts of everyday conversations easier to find and turn into something you can review and act on.",
+   "illustration": "InformationAboutMemory",
+   "paragraphs": [
+    {
+     "number": "1.1",
+     "title": "Start with the conversation",
+     "text": "Useful details often arrive in ordinary speech: a date, a thought, a promise to follow up, or a meeting that needs to be arranged. The conversation is the source. Memina aims to help organize those details without separating them from the context in which they were said."
+    },
+    {
+     "number": "1.2",
+     "title": "Make information easier to review",
+     "text": "A transcript helps you look through what was said. A summary helps you revisit its main points. Structured suggestions can give a useful detail a clearer place to go, such as a note, task, meeting or draft."
+    },
+    {
+     "number": "1.2.1",
+     "title": "Keep the source available",
+     "text": "A useful result should lead back to the conversation behind it. Source timing and transcript navigation make it easier to check wording, hear the surrounding context and decide whether a generated detail is accurate enough to use."
+    },
+    {
+     "number": "1.2.2",
+     "title": "Keep decisions with you",
+     "text": "Finding a possible task does not make it a confirmed commitment. Memina's direction is to present suggestions for review and keep the confirmation step explicit. The person using the app remains responsible for the final choice."
+    },
+    {
+     "number": "1.3",
+     "title": "Build for an ordinary day",
+     "text": "The project focuses on recording, reading, remembering and reviewing useful actions. The interface should make those steps understandable without asking you to learn the processing system behind them."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Three connected pieces",
+   "shortTitle": "The pieces",
+   "introduction": "Memina band, the phone app and the processing server have different jobs. Keeping those jobs clear helps explain both the product direction and the current setup.",
+   "paragraphs": [
+    {
+     "number": "2.1",
+     "title": "Memina band",
+     "text": "The band is the device being developed for capturing audio and local device states. Its physical construction, reliability and performance need their own testing. A visual concept or a digital model is not proof of a finished, tested device."
+    },
+    {
+     "number": "2.2",
+     "title": "The iPhone app",
+     "text": "The phone is the bridge and the interface. It presents conversations, people, plans and results, and it records audio itself when no band is used. Its screens show the state of a recording or processing request and provide the controls used to review it."
+    },
+    {
+     "number": "2.3",
+     "title": "The processing server",
+     "text": "The configured server performs speech and conversation processing. The app sends work to the saved address and reads the resulting jobs and profiles through that connection."
+    },
+    {
+     "number": "2.3.1",
+     "title": "Speech and speakers",
+     "text": "Speech processing turns audio into a transcript. Speaker processing separates speech and compares it with registered voice profiles where available. A separated voice and a confirmed person are not interchangeable conclusions."
+    },
+    {
+     "number": "2.3.2",
+     "title": "Summary and structure",
+     "text": "Later stages produce a summary and suggestions extracted from the conversation. These stages can fail separately and can require review or retry. Their technical completion does not establish that every generated statement is correct."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "From a talk to useful details",
+   "shortTitle": "Your talks",
+   "introduction": "The intended path is straightforward: capture a conversation, keep its source, review what it contains and confirm the details worth carrying into the rest of your day.",
+   "illustration": "InformationAboutAttention",
+   "paragraphs": [
+    {
+     "number": "3.1",
+     "title": "A saved source",
+     "text": "A recording gives the conversation a stable starting point. The transcript and its timings make that source easier to navigate. Results should remain connected to that source rather than becoming unsupported claims on a separate screen."
+    },
+    {
+     "number": "3.2",
+     "title": "Results",
+     "text": "A task is a request for you or a promise you made. A suggested meeting can become a plan after confirmation. A decision records an explicit agreement."
+    },
+    {
+     "number": "3.2.1",
+     "title": "Decisions and drafts",
+     "text": "Important details and unresolved points belong in the summary. A draft can help prepare wording for a later action."
+    },
+    {
+     "number": "3.2.2",
+     "title": "Tasks and meetings",
+     "text": "A suggested action needs review of its wording, person and timing before it becomes a plan in Memina. External calendar setup is currently Coming soon. Mentioning a date in speech does not establish a confirmed commitment."
+    },
+    {
+     "number": "3.3",
+     "title": "People and uncertainty",
+     "text": "Saved people and enrolled voice profiles can make a library easier to organize. When a speaker remains uncertain, that uncertainty should stay visible. The product should help you understand the evidence rather than conceal a possible mismatch behind a confident-looking name."
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Room for your control",
+   "shortTitle": "Your control",
+   "introduction": "Clear controls are part of the product, not an extra layer. You should be able to tell what is being recorded, what was generated and what still needs your decision.",
+   "paragraphs": [
+    {
+     "number": "4.1",
+     "title": "Explicit recording",
+     "text": "Recording has a start, pause and finish. The app should display those states plainly and respect an interruption. A saved take and an active microphone session are different things, and the interface needs to make that difference understandable."
+    },
+    {
+     "number": "4.2",
+     "title": "Explicit confirmation",
+     "text": "Generated suggestions are reviewed before becoming confirmed app plans. This matters because conversations contain possibilities, questions and abandoned ideas as well as clear commitments. The confirmation step gives you the opportunity to check that meaning."
+    },
+    {
+     "number": "4.2.1",
+     "title": "Calendar choices",
+     "text": "Connections makes the availability of each planned service visible. The current preview does not offer account setup or calendar synchronization controls, and preserves data saved by earlier versions."
+    },
+    {
+     "number": "4.3",
+     "title": "Visible limits",
+     "text": "A pending request, a failed stage and an uncertain speaker match need clear labels. The same is true for features that are still being developed. A clean interface should make the current state easier to understand, rather than make it look more complete than it is."
+    },
+    {
+     "number": "4.4",
+     "title": "Understand your information",
+     "text": "Privacy & data explains the current app and server data flow. Help explains the practical controls. Together they give the context needed to use the current implementation without guessing what a permission, setting or recovery action does."
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "An app with clear places",
+   "shortTitle": "The app",
+   "introduction": "The interface gives different kinds of information their own places. The aim is to make the next useful step easy to find while keeping the reading surfaces calm.",
+   "paragraphs": [
+    {
+     "number": "5.1",
+     "title": "Talks",
+     "text": "Talks is the place to find recorded conversations and open their current information and transcript. In your recording library, it also provides the route to record a new talk. A result reader is a deeper page, with its own return path."
+    },
+    {
+     "number": "5.2",
+     "title": "People",
+     "text": "People organizes the identities used in your library. A saved profile and a voice match carry different kinds of evidence. Names, photos and voice enrollment belong to their relevant controls rather than being inferred from the visual appearance of a card."
+    },
+    {
+     "number": "5.3",
+     "title": "Plans and review",
+     "text": "Plans and suggestion-review surfaces give potential actions a place to be checked. A generated item should carry enough context to understand why it appeared. Saving or confirming an item is a separate step from seeing it in an analysis."
+    },
+    {
+     "number": "5.4",
+     "title": "Settings",
+     "text": "Tap your avatar or name at the top of Settings to open your profile. Below it you can check Memina band, adjust the app and manage connections."
+    },
+    {
+     "number": "5.5",
+     "title": "Reading without friction",
+     "text": "Typography, spacing and navigation should support reading. These guides use numbered sections and a floating topic control so that a long explanation can still be navigated one topic at a time, or through its contents."
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "title": "Built one step at a time",
+   "shortTitle": "Our progress",
+   "introduction": "Memina is an ongoing project. Changelog is the place to keep the work, the decisions and the changes visible as the app and device take shape.",
+   "illustration": "InformationAboutProgress",
+   "paragraphs": [
+    {
+     "number": "6.1",
+     "title": "The development journal",
+     "text": "An entry can record a change to a screen, a navigation decision, a piece of research or a refinement to the experience. The current journal is about progress. It can become a public product changelog later as the project reaches that stage."
+    },
+    {
+     "number": "6.1.1",
+     "title": "Describe the actual change",
+     "text": "A useful entry says what changed and why it matters. A design concept, a local implementation and a tested result are different milestones. Keeping that distinction makes the record useful when looking back at a decision."
+    },
+    {
+     "number": "6.1.2",
+     "title": "Keep evidence with the work",
+     "text": "A screenshot shows a particular screen. A build confirms that particular source compiled. A test covers the behavior it actually exercised. None of those should be used to claim unrelated hardware reliability or general processing accuracy."
+    },
+    {
+     "number": "6.2",
+     "title": "Check the real experience",
+     "text": "The project needs both technical checks and human review. A page must be readable and usable, a suggested action must match its conversation, and the band must be tested as a physical device. Those are different kinds of work."
+    },
+    {
+     "number": "6.3",
+     "title": "Keep improving",
+     "text": "The next useful change comes from how the product is used and what its evidence shows. The journal keeps those changes together, including the small adjustments that make Memina clearer and more comfortable over time."
+    }
+   ]
+  }
+ ]
+}

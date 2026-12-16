@@ -49,20 +49,40 @@ extension AppSession {
     /// Recovers only work in the recording journal, never arbitrary opened Talks.
     @discardableResult
     func refreshSubmittedRecordings() async -> Bool {
-        guard !ownLibrary.busy, let client = serverPairing.client else { return false }
-        return await ownLibrary.capture.refreshSubmitted(using: client, serverURL: serverPairing.baseURLText,
-            store: ownLibrary.store, automaticallyAnalyze: true)
+        guard usesOwnLibrary, !developer.busy, let client = serverPairing.client else { return false }
+        return await developer.capture.refreshSubmitted(using: client, serverURL: serverPairing.baseURLText,
+            store: developer.store, automaticallyAnalyze: true)
     }
 
     /// No audio upload or regeneration of completed/failed work.
     func refreshForUser() async -> MeminaRefreshOutcome {
-        guard !ownLibrary.capture.isBusy, !ownLibrary.busy else { return .unavailable(String(memina: "Recording is being processed\nTry again when it finishes")) }
-        guard let client = serverPairing.client else { return .unavailable(String(memina: "Connect to the server to refresh\nOpen More, then Server connection")) }
-        await ownLibrary.refreshProfiles(using: client)
-        guard ownLibrary.errorMessage == nil else { return .unavailable(String(memina: "Could not reach the server\nCheck the connection and try again")) }
-        guard !Task.isCancelled else { return .unavailable(String(memina: "Refresh cancelled")) }
-        let refreshed = await refreshSubmittedRecordings()
-        return refreshed ? .updated : .unavailable(String(memina: "Could not update every recording\nPull again to retry"))
+        guard !demoEnabled else { return .skipped }
+        guard !usesOwnLibrary || (!developer.capture.isBusy && !developer.busy) else { return .unavailable(String(memina: "Recording is being processed\nTry again when it finishes")) }
+        guard let client = serverPairing.client else { return .unavailable(String(memina: "Connect to the server to refresh\nSettings → Connections → Server connection")) }
+        do {
+            // An authenticated read also verifies reachability when there are no pending jobs.
+            if usesOwnLibrary {
+                await developer.refreshProfiles(using: client)
+                guard developer.errorMessage == nil else { return .unavailable(String(memina: "Could not reach the server\nCheck the connection and try again")) }
+            } else {
+                let profiles = try await client.voiceProfiles()
+                guard livePeople.importRegisteredVoices(profiles, serverIdentity: client.serverIdentity) else {
+                    throw LocalAudioClientError.invalidResponse
+                }
+                if ownVoice.belongs(to: client) {
+                    guard ownVoice.reconcileRegisteredProfiles(profiles, serverIdentity: client.serverIdentity) else {
+                        throw LocalAudioClientError.invalidResponse
+                    }
+                    synchronizeOwnVoice()
+                }
+            }
+            guard !Task.isCancelled else { return .unavailable(String(memina: "Refresh cancelled")) }
+            // Only the own library keeps a recording journal.
+            let refreshed = usesOwnLibrary ? await refreshSubmittedRecordings() : true
+            return refreshed ? .updated : .unavailable(String(memina: "Could not update every recording\nPull again to retry"))
+        } catch {
+            return .unavailable(String(memina: "Could not reach the server\nCheck the connection and try again"))
+        }
     }
 }
 
@@ -256,4 +276,10 @@ struct MeminaRefreshArtwork: View {
         .frame(width: 22, height: 22)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+}
+
+#Preview("Refresh spinner") {
+    MeminaRefreshIndicator(phase: .refreshing, progress: 1)
+        .frame(height: 52)
+        .preferredColorScheme(.dark)
 }

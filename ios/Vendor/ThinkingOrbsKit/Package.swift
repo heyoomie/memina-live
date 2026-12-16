@@ -1,0 +1,10 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+// Pinned upstream ThinkingOrbsKit. Source hashes and origin are in upstream.json.
+let package = Package(
+    name: "ThinkingOrbsKit",
+    platforms: [.iOS(.v15)],
+    products: [.library(name: "ThinkingOrbsKit", targets: ["ThinkingOrbsKit"])],
+    targets: [.target(name: "ThinkingOrbsKit")]
+)

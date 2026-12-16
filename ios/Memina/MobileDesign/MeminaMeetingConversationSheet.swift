@@ -60,7 +60,7 @@ struct MeminaMeetingConversationSource: Identifiable {
             store.profileTalks.contains { $0.id == item.talkID && $0.transcript.contains { $0.id == item.lineID } }
         }
         let talk = store.profileTalks.first { $0.id == (evidence?.talkID ?? task.sourceTalkID) }
-        let score = store.importanceIndex(at: Date.now).score(
+        let score = store.importanceIndex(at: MeminaTestClock.fixtureNow()).score(
             talkID: task.sourceTalkID, resultID: task.id, scheduledAt: task.date)
         return .init(talk: talk, evidence: evidence,
                      kind: .task(task, requester: MeminaPendingTasks.requester(for: task, in: store)?.fullName),
@@ -77,7 +77,7 @@ struct MeminaMeetingConversationSource: Identifiable {
                                           allDay: false, notes: MeminaTalkContent(talk: talk).notesForPlanCard(plan),
                                           participants: names.isEmpty ? nil : names.joined(separator: ", "),
                                           location: plan.location)),
-                     importance: store.importanceIndex(at: Date.now)
+                     importance: store.importanceIndex(at: MeminaTestClock.fixtureNow())
                          .score(talkID: talk.id, resultID: plan.id, scheduledAt: plan.date)?.tenths)
     }
 
@@ -86,7 +86,7 @@ struct MeminaMeetingConversationSource: Identifiable {
             ProfilePlanEvidence(talkID: draft.talkID, lineID: $0, quote: draft.detail)
         }
         let importance = draft.kind == .task
-            ? store.importanceIndex(at: Date.now).score(
+            ? store.importanceIndex(at: MeminaTestClock.fixtureNow()).score(
                 talkID: draft.talkID, resultID: draft.id, scheduledAt: draft.date)?.tenths
             : nil
         return .init(talk: talk, evidence: evidence, kind: .draft(draft), importance: importance)
@@ -229,7 +229,7 @@ struct MeminaMeetingConversationSheet: View {
 
     private var taskImportance: Int? {
         guard let task, task.date != source.task?.plan.date else { return source.importance }
-        let score = store.importanceIndex(at: Date.now).score(
+        let score = store.importanceIndex(at: MeminaTestClock.fixtureNow()).score(
             talkID: task.sourceTalkID, resultID: task.id, scheduledAt: task.date)
         return score?.tenths ?? task.ratedTaskImportanceTenths
     }
@@ -276,7 +276,7 @@ struct MeminaMeetingConversationSheet: View {
                     playbackTimeline = MeminaTalkTimeline(voices: voices, duration: player.duration)
                 }
                 guard waveform.isEmpty else { return }
-                let result = try? await MeminaTalkWaveform.read(AudioService.recordingURL(filename: filename), bins: 128)
+                let result = try? await MeminaTalkWaveform.read(AudioService.playbackURL(filename: filename), bins: 128)
                 if !Task.isCancelled { waveform = result?.peaks ?? [] }
             }
             .task {
@@ -670,7 +670,7 @@ struct MeminaMeetingConversationSheet: View {
                     .accessibilityIdentifier("conversation-task-status")
             }
             if let date = task.date {
-                let deadline = MeminaTaskDeadline(task, now: Date.now)
+                let deadline = MeminaTaskDeadline(task, now: MeminaTestClock.fixtureNow())
                 let title = deadline.urgency == .overdue
                     ? Text(memina: LocalizedStringResource("Overdue", table: "HomeTasks")) : Text(memina: "Due")
                 VStack(alignment: .leading, spacing: 4) {
@@ -1308,6 +1308,11 @@ struct MeminaQuestionBar: View {
         self.context = context
         self.onFocusChange = onFocusChange
         self.onSend = onSend
+        #if DEBUG
+        if MeminaLaunchOptions.current.contains(.agentVoiceFixture) {
+            _voice = State(initialValue: MeminaAgentVoiceCapture(input: MeminaAgentVoiceFixture()))
+        }
+        #endif
     }
 
     private var microphoneBusy: Bool {
@@ -1461,15 +1466,16 @@ struct MeminaQuestionBar: View {
     private func send() {
         guard canSend else { return }
         let session = session
+        let preview = session.usesTalkChatExamples
         let started: Bool
         switch context {
         case .talk(let talk, let meetingID):
             let id = talk.id
-            started = chat.send(question, focusedTalkID: id, focusedMeetingID: meetingID) { question in
+            started = chat.send(question, preview: preview, focusedTalkID: id, focusedMeetingID: meetingID) { question in
                 try await session.askAgentAboutTalk(question, talkID: id, meetingID: meetingID)
             }
         case .person(let personID):
-            started = chat.send(question, focusedPersonID: personID) { question in
+            started = chat.send(question, preview: preview, focusedPersonID: personID) { question in
                 try await session.askAgentAboutPerson(question, personID: personID)
             }
         }

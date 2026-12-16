@@ -371,6 +371,16 @@ nonisolated struct LocalAudioClient: Sendable {
             || (first == 192 && second == 168) || (first == 169 && second == 254)
     }
 
+    /// Technical iPhone events for the server log viewer.
+    func sendClientEvents(_ batch: ClientEventBatch) async throws -> ClientEventReceipt {
+        var call = try request(path: "v1/client-events", authenticated: true)
+        call.httpMethod = "POST"
+        call.timeoutInterval = 20
+        call.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        call.httpBody = try JSONEncoder().encode(batch)
+        return try await perform(call)
+    }
+
     private func request(path: String, authenticated: Bool) throws -> URLRequest {
         let base = try Self.validatedBaseURL(baseURL.absoluteString)
         var request = URLRequest(url: base.appending(path: path), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 60)

@@ -238,7 +238,11 @@ final class ConversationCaptureModel {
         savedTalkID = nil
         phase = .ready
         player.stop()
-        let prefersBand = MeminaAppPreferences.shared.recordsWithBand
+        #if DEBUG
+        let prefersBand = SimulatedBandTransport.isRequested || MeminaAppPreferences.shared.recordsWithBand
+        #else
+        let prefersBand = MeminaAppPreferences.bandIsDefaultSource
+        #endif
         audio.source = source ?? (prefersBand ? .band : .phone)
         let zone = TimeZone.current.identifier
         audio.bandMarker = pendingURL.map {
@@ -423,6 +427,10 @@ final class ConversationCaptureModel {
             errorMessage = Self.rejectedMessage
             return
         }
+        guard !store.isDemo else {
+            errorMessage = String(memina: "Switch to Your recordings to process a real conversation")
+            return
+        }
         guard sample.serverURL == nil || sample.serverURL == serverURL || useCurrentServer else {
             errorMessage = String(memina: "Reconnect to the server that received this recording")
             return
@@ -553,7 +561,7 @@ final class ConversationCaptureModel {
     @discardableResult
     func refreshSubmitted(using client: LocalAudioClient, serverURL: String, store: PeopleStore,
                           automaticallyAnalyze: Bool = false) async -> Bool {
-        guard !isBusy, !isRefreshing else { return false }
+        guard !isBusy, !isRefreshing, !store.isDemo else { return false }
         let submitted = recordings.filter { $0.jobID != nil && !$0.failedOnServer && $0.serverURL == serverURL }
         guard !submitted.isEmpty else { return true }
         isRefreshing = true
@@ -565,7 +573,7 @@ final class ConversationCaptureModel {
                 var job = try await client.transcriptionJob(id: jobID)
                 // Deletion, a manual retry, or opening a new take can happen
                 // during the request. Re-read the journal before applying it.
-                guard !Task.isCancelled, !isBusy,
+                guard !Task.isCancelled, !isBusy, !store.isDemo,
                       var current = recordings.first(where: { $0.id == sample.id }),
                       current.jobID == jobID, current.requestID == sample.requestID,
                       current.serverURL == serverURL, !current.failedOnServer,
@@ -674,6 +682,17 @@ final class ConversationCaptureModel {
         guard persist() else { pending = previous; waiting = originalWaiting; return false }
         return true
     }
+
+    #if DEBUG
+    func prepareListUITestFixture(importedTalk: ProfileTalk) {
+        guard MeminaLaunchOptions.current.contains(.devRecordingList) else { return }
+        pending = Pending(talkID: importedTalk.id, filename: "isolated-list-fixture.m4a", duration: importedTalk.duration,
+                          startedAt: importedTalk.startedAt, ownerPersonID: nil, ownerVoiceIDs: [],
+                          requestID: UUID(), jobID: UUID(), imported: true)
+        waiting = [Pending(talkID: UUID(), filename: "isolated-pending-fixture.m4a", duration: 45,
+                           startedAt: .now, ownerPersonID: nil, ownerVoiceIDs: [], requestID: UUID())]
+    }
+    #endif
 
     func resetCompleted() {
         guard phase == .complete else { return }

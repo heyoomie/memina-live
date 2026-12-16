@@ -2,226 +2,228 @@ import SwiftUI
 import PhotosUI
 
 struct MeminaProfileEditor: View {
-    let recordedLanguages: [ConversationLanguage]
-    let people: PeopleStore?
+    let store: AccountStore
+    let people: PeopleStore
+    @State private var editor: ProfileEditEntry?
+    @State private var panelHeight: CGFloat = 328
+    @State private var saves = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                ProfileIdentity(profile: store.profile, openPhoto: { editor = .photo }, edit: { editor = .name })
+                if let message = store.errorMessage, editor == nil { profileError(message) }
+                MeminaProfileSections(people: people)
+            }
+            .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 32)
+        }
+        .accessibilityIdentifier("profile-scroll")
+        .scrollIndicators(.hidden)
+        .foregroundStyle(T3LoginTheme.text)
+        .tint(T3LoginTheme.primary)
+        .preference(key: BandDockHiddenPreference.self, value: true)
+        .accessibilityHidden(editor != nil)
+        .bandSheet(item: $editor, onDismiss: store.dismissIdentityValidationError,
+                   compactHeight: panelHeight, attached: true) { entry in
+            ProfileEditPanel(store: store, entry: entry, height: $panelHeight) { saves += 1 }
+        }
+        .sensoryFeedback(.success, trigger: saves)
+    }
+}
+
+private enum ProfileEditEntry: Identifiable {
+    case name, photo
+    var id: Self { self }
+}
+
+private struct ProfileIdentity: View {
+    let profile: AccountProfile
+    let openPhoto: () -> Void
+    let edit: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private let avatarSize: CGFloat = 64
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            Button(action: openPhoto) {
+                T3HomeAvatar(recipe: profile.avatar, photoData: profile.photoData, size: avatarSize,
+                             radius: MeminaMobileCorners.container)
+                    .accessibilityHidden(true)
+            }
+            .buttonStyle(T3HomeControlStyle(opensPopup: true, radius: MeminaMobileCorners.container))
+            .accessibilityLabel(profile.photoData == nil ? "Add profile photo" : "Change profile photo")
+            .accessibilityIdentifier("profile-avatar")
+            VStack(alignment: .leading, spacing: 0) {
+                Text(profile.fullName.isEmpty ? String(memina: "Your name") : profile.fullName)
+                    .meminaText(.screenTitle)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("profile-name")
+                Spacer(minLength: 0)
+                Button(action: edit) {
+                    HStack(spacing: 6) {
+                        T3LoginIcon(name: "pencil", size: 15)
+                        Text("Edit").meminaText(.button).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(T3LoginTheme.muted)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(T3HomeControlStyle.disclosure)
+                .accessibilityLabel("Edit profile")
+                .accessibilityIdentifier("profile-edit")
+                .padding(.vertical, typeSize.isAccessibilitySize ? 0 : -6)
+            }
+            .frame(maxWidth: .infinity, minHeight: avatarSize, alignment: .topLeading)
+        }
+    }
+}
+
+private func profileError(_ message: String) -> some View {
+    Text(message).meminaText(.secondary).foregroundStyle(T3LoginTheme.error)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityIdentifier("account-error")
+}
+
+private struct ProfileEditPanel: View {
+    let store: AccountStore
+    let entry: ProfileEditEntry
+    @Binding var height: CGFloat
     let onSave: () -> Void
-    @Bindable var store: AccountStore
+    @BandDismiss private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var draft: AccountProfile
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var showsPhotoPicker = false
     @State private var isLoadingPhoto = false
     @State private var photoError: String?
-    @State private var isEditing = false
-    @State private var saved = false
+    @State private var started = false
     @FocusState private var focusedField: Field?
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.meminaPieceReduceMotion) private var appReduceMotion
-    private var editingAnimation: Animation? {
-        appReduceMotion ? nil : T3LoginTheme.transition
-    }
     private enum Field: Hashable { case firstName, lastName }
-    /// With accessibility type the stacked Cancel and Save leave no room for the field above the keyboard,
-    /// so while typing they follow the fields inside the scroll and float again once the keyboard closes.
-    private var actionsFloat: Bool { !(typeSize.isAccessibilitySize && focusedField != nil) }
 
-    init(store: AccountStore, recordedLanguages: [ConversationLanguage] = [], people: PeopleStore? = nil,
-         onSave: @escaping () -> Void = {}) {
-        self.recordedLanguages = recordedLanguages
-        self.people = people
-        self.onSave = onSave
+    init(store: AccountStore, entry: ProfileEditEntry, height: Binding<CGFloat>, onSave: @escaping () -> Void) {
         self.store = store
+        self.entry = entry
+        _height = height
+        self.onSave = onSave
         _draft = State(initialValue: store.profile)
     }
 
     var body: some View {
         ScrollViewReader { scroll in
             ScrollView {
-                VStack(spacing: 0) {
-                    VStack(alignment: .leading, spacing: 24) {
-                        identity
-                        if isEditing {
-                            VStack(spacing: 12) {
-                                let nameLayout = typeSize.isAccessibilitySize
-                                    ? AnyLayout(VStackLayout(spacing: 10))
-                                    : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-                                nameLayout {
-                                    field("First name", text: $draft.firstName, kind: .firstName)
-                                    field("Last name", text: $draft.lastName, kind: .lastName)
-                                }
-                                if !actionsFloat { saveBar.padding(.top, 12) }
-                            }
-                            .transition(.opacity)
-                        }
-                        if let message = photoError ?? store.errorMessage {
-                            Text(message).meminaText(.secondary).foregroundStyle(T3LoginTheme.error)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .accessibilityIdentifier("account-error")
-                        }
-                        if !isEditing, let people {
-                            MeminaProfileSections(people: people)
-                        }
+                VStack(alignment: .leading, spacing: 20) {
+                    photoInput
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                        : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+                    layout {
+                        field("First name", text: $draft.firstName, kind: .firstName)
+                        field("Last name", text: $draft.lastName, kind: .lastName)
                     }
-                    .padding(.horizontal, 24).padding(.top, 24)
-                    // Leave room to lift the final field above the keyboard accessory panel
-                    .padding(.bottom, focusedField == nil ? 32 : 120)
+                    if let message = photoError ?? store.errorMessage { profileError(message) }
+                    saveBar
                 }
+                .padding(.horizontal, 24).padding(.top, 24).padding(.bottom, 16)
             }
-            .accessibilityIdentifier("profile-scroll")
-            .scrollIndicators(.hidden)
-            .contentMargins(.bottom, focusedField == nil || !actionsFloat ? 0 : 72, for: .scrollContent)
+            .accessibilityIdentifier("profile-editor-scroll")
+            .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, measured in
+                height = measured
+            }
             .onChange(of: focusedField) { _, field in
                 if let field { scroll.scrollTo(field, anchor: .center) }
             }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ in
-                // Keep the complete field group clear of the header and keyboard
-                if let focusedField { scroll.scrollTo(focusedField, anchor: .center) }
-            }
-            .onScrollGeometryChange(for: EdgeInsets.self) { $0.contentInsets } action: { _, _ in
-                if let focusedField { scroll.scrollTo(focusedField, anchor: .center) }
-            }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isEditing && actionsFloat {
-                saveBar
-                    .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 12)
-                    .background(T3LoginTheme.background)
-            }
-        }
-        .background(T3LoginTheme.background)
         .foregroundStyle(T3LoginTheme.text)
-        .tint(T3LoginTheme.primary)
-        .preference(key: BandDockHiddenPreference.self, value: true)
-        .task(id: selectedPhoto) { await loadPhoto() }
-        .onChange(of: draft) { _, _ in if draft != store.profile { saved = false } }
-        .onChange(of: store.profile) { _, profile in
-            if !isEditing { draft = profile }
-            else { draft.languages = profile.languages }
-        }
-        .sensoryFeedback(.success, trigger: saved) { _, newValue in newValue }
-    }
-
-    private var identity: some View {
-        let profile = isEditing ? draft : store.profile
-        return VStack(alignment: .leading, spacing: 0) {
-            identityHeader(for: profile)
-            if isEditing { photoControls }
-        }
+        .bandInteractiveDismissDisabled(draft != store.profile || isLoadingPhoto)
         .photosPicker(isPresented: $showsPhotoPicker, selection: $selectedPhoto, matching: .images)
+        .task {
+            // Returning from Photos must not reopen the picker or steal keyboard focus.
+            guard !started else { return }
+            started = true
+            await Task.yield()
+            switch entry {
+            case .name: focusedField = .firstName
+            case .photo: openPhotoPicker()
+            }
+        }
+        .task(id: selectedPhoto) { await loadPhoto() }
+        .onChange(of: store.profile.languages) { _, languages in draft.languages = languages }
     }
 
-    private func identityHeader(for profile: AccountProfile) -> some View {
-        HStack(alignment: .top, spacing: 16) {
-            avatarButton(for: profile)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(profile.fullName.isEmpty ? String(memina: "Your name") : profile.fullName)
-                    .meminaText(.screenTitle)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("profile-name")
-                if !recordedLanguages.isEmpty {
-                    MeminaInlineFlow(horizontalSpacing: 12, verticalSpacing: 8) {
-                        ForEach(recordedLanguages) { language in
-                            HStack(spacing: 6) {
-                                LanguageIcon(language: language, size: 16)
-                                    .accessibilityIdentifier("profile-flag-\(language.rawValue)")
-                                Text(language.title).meminaText(.caption)
-                                    .foregroundStyle(T3LoginTheme.muted)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+    private var photoInput: some View {
+        let shape = MeminaSquircle(cornerRadius: MeminaMobileCorners.container)
+        return ZStack(alignment: .topTrailing) {
+            Button(action: openPhotoPicker) {
+                VStack(spacing: 8) {
+                    if isLoadingPhoto {
+                        MeminaProgressMessage(title: String(memina: "Adding photo"))
+                    } else if let photo = draft.photoData {
+                        T3HomeAvatar(recipe: draft.avatar, photoData: photo, size: 76,
+                                     radius: MeminaMobileCorners.container)
+                        HStack(spacing: 6) {
+                            T3LoginIcon(name: "camera", size: 16)
+                            Text("Change photo")
                         }
+                    } else {
+                        Text(memina: LocalizedStringResource("Tap here to add a photo", table: "MiProfile"))
                     }
                 }
-            }.frame(maxWidth: .infinity, alignment: .topLeading)
-            if !isEditing {
-                editButton.accessibilityIdentifier("profile-edit")
+                .meminaText(.button)
+                .foregroundStyle(T3LoginTheme.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(16)
+                .frame(maxWidth: .infinity, minHeight: 136)
+                .contentShape(.rect)
+                .overlay {
+                    shape.strokeBorder(T3LoginTheme.muted.opacity(0.55),
+                                       style: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [5, 5]))
+                        .allowsHitTesting(false)
+                }
+            }
+            .buttonStyle(T3HomeControlStyle(opensPopup: true, panelShape: shape))
+            .accessibilityIdentifier("account-photo")
+            if draft.photoData != nil && !isLoadingPhoto {
+                Button {
+                    selectedPhoto = nil
+                    draft.photoData = nil
+                    photoError = nil
+                } label: {
+                    T3LoginIcon(name: "x", size: 18)
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(T3HomeControlStyle.disclosure)
+                .accessibilityLabel("Remove photo")
+                .accessibilityIdentifier("account-use-gradient")
             }
         }
-    }
-
-    private func avatarButton(for profile: AccountProfile) -> some View {
-        Button(action: openPhotoPicker) {
-            T3HomeAvatar(recipe: profile.avatar, photoData: profile.photoData, size: 64,
-                         radius: MeminaMobileCorners.container)
-                .accessibilityHidden(true)
-        }
-        .buttonStyle(T3HomeControlStyle(opensPopup: true, radius: MeminaMobileCorners.container))
         .disabled(isLoadingPhoto)
-        .accessibilityLabel(profile.photoData == nil ? "Add profile photo" : "Change profile photo")
-        .accessibilityIdentifier("profile-avatar")
-    }
-
-    @ViewBuilder private var editButton: some View {
-        Button(action: beginEditing) {
-            Text("Edit").meminaText(.button)
-                .padding(.horizontal, 8).frame(minWidth: 44, minHeight: 44).contentShape(.rect)
-        }
-        .buttonStyle(T3HomeControlStyle())
-        .accessibilityLabel("Edit profile")
-    }
-
-    private var photoControls: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-            : AnyLayout(HStackLayout(spacing: 20))
-        return layout {
-            let title: LocalizedStringResource = isLoadingPhoto ? "Adding photo" : draft.photoData == nil ? "Add photo" : "Change photo"
-            photoAction(title, icon: "paperclip", action: openPhotoPicker)
-                .disabled(isLoadingPhoto)
-                .accessibilityIdentifier("account-photo")
-            if draft.photoData != nil {
-                photoAction("Use gradient") {
-                    selectedPhoto = nil; draft.photoData = nil; photoError = nil
-                }.accessibilityIdentifier("account-use-gradient")
-            }
-        }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private func photoAction(_ title: LocalizedStringResource, icon: String? = nil, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                if let icon { T3LoginIcon(name: icon, size: 16) }
-                Text(memina: title)
-                    .meminaText(.button)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.top, 6)
-            .frame(minHeight: 44, alignment: .topLeading)
-        }.buttonStyle(T3LoginButtonStyle(variant: .link, expands: false))
     }
 
     private func openPhotoPicker() {
-        beginEditing()
         focusedField = nil
         showsPhotoPicker = true
     }
 
-    private func beginEditing() {
-        guard !isEditing else { return }
-        draft = store.profile
-        saved = false
-        withAnimation(editingAnimation) { isEditing = true }
-    }
-
     private func cancelEditing() {
         focusedField = nil
-        selectedPhoto = nil
-        photoError = nil
-        draft = store.profile
-        store.dismissIdentityValidationError()
-        withAnimation(editingAnimation) { isEditing = false }
+        dismiss()
     }
 
     private func field(_ title: LocalizedStringResource, text: Binding<String>, kind: Field) -> some View {
         T3LoginField(label: title, focused: focusedField == kind, error: nil, messages: [],
-                     messageIdentifier: "account-field-error", focus: { focusedField = kind }) {
+                     messageIdentifier: "account-field-error", reservesMessageSpace: false, focus: { focusedField = kind }) {
             nameInput(title, text: text, kind: kind)
         }.frame(maxWidth: .infinity, alignment: .leading).id(kind)
     }
 
     private func nameInput(_ title: LocalizedStringResource, text: Binding<String>, kind: Field) -> some View {
-        TextField(String(memina: title), text: nameBinding(text, kind: kind), prompt: Text(memina: title).foregroundStyle(T3LoginTheme.muted), axis: .vertical)
-            .lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+        TextField("", text: nameBinding(text), axis: .horizontal)
+            .lineLimit(1).padding(.vertical, 8)
             .meminaText(.body).textFieldStyle(.plain).foregroundStyle(T3LoginTheme.text)
             .textContentType(kind == .firstName ? .givenName : .familyName)
             .textInputAutocapitalization(.words).autocorrectionDisabled()
@@ -232,22 +234,15 @@ struct MeminaProfileEditor: View {
             .accessibilityIdentifier(kind == .firstName ? "account-first-name" : "account-last-name")
     }
 
-    // Vertical fields keep long names visible; Return still means Next / Done.
-    private func nameBinding(_ value: Binding<String>, kind: Field) -> Binding<String> {
-        Binding(get: { value.wrappedValue }, set: { updated in
-            if updated.contains(where: \.isNewline) {
-                value.wrappedValue = updated.filter { !$0.isNewline }
-                focusedField = kind == .firstName ? .lastName : nil
-            } else {
-                value.wrappedValue = updated
-            }
-        })
+    // Pasted line breaks must not become part of the stored name.
+    private func nameBinding(_ value: Binding<String>) -> Binding<String> {
+        Binding(get: { value.wrappedValue }, set: { value.wrappedValue = $0.filter { !$0.isNewline } })
     }
 
     private var saveBar: some View {
         let canSave = draft != store.profile && !isLoadingPhoto
         let cancel = Button("Cancel", action: cancelEditing)
-            .buttonStyle(T3LoginButtonStyle(variant: .outline))
+            .buttonStyle(T3LoginButtonStyle(variant: .ghost))
             .accessibilityIdentifier("account-cancel")
         let save = Button("Save changes", action: saveChanges)
             .buttonStyle(T3LoginButtonStyle())
@@ -266,10 +261,8 @@ struct MeminaProfileEditor: View {
     private func saveChanges() {
         focusedField = nil
         if store.save(draft) {
-            draft = store.profile
-            selectedPhoto = nil
-            withAnimation(editingAnimation) { saved = true; isEditing = false }
             onSave()
+            dismiss()
         }
     }
 

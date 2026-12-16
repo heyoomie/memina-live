@@ -4,15 +4,23 @@ private enum MeminaMoreRoute: String, Hashable {
     case account, security, changelog, preferences, device, privacy, help, about, connection, connections
     case voice
     case calendarApple, calendarGoogle
-    /// Keep the Memina band name in every language.
+    #if DEBUG
+    case privacyGuide, helpGuide, exportSettings, testSettings
+    #endif
     var title: String {
         switch self {
+        #if DEBUG
+        case .privacyGuide: String(memina: "Privacy guide")
+        case .helpGuide: String(memina: "Help guide")
+        case .exportSettings: String(memina: "App settings")
+        case .testSettings: String(memina: "Test")
+        #endif
         case .voice: String(memina: "Voice profile")
         case .account: String(memina: "Your profile")
         case .security: String(memina: "Account & security")
         case .changelog: String(memina: "Changelog")
         case .preferences: String(memina: "App settings")
-        // One title for the band screen, whether it opens from More or from Talks.
+        // One title for the band screen, whether it opens from Settings or from Talks.
         case .device: "Memina band"
         case .privacy: String(memina: "Privacy & data")
         case .help: String(memina: "Help")
@@ -41,61 +49,73 @@ private enum MeminaMoreRoute: String, Hashable {
 struct MoreView: View {
     @Environment(AppSession.self) private var session
     @Environment(\.bandDockHeight) private var dockHeight
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.bandIsVisible) private var isVisible
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.locale) private var locale
     @State private var path: [MeminaMoreRoute]
-    @State private var securityModel = MeminaAccountSecurityModel.forCurrentLaunch()
-    @ScaledMetric(relativeTo: .largeTitle) private var avatarBaselineOffset: CGFloat = 10
     private let storeOverride: PeopleStore?
     private let selectTab: (AppTab) -> Void
 
     private func website(for route: MeminaMoreRoute) -> URL? {
+        #if DEBUG
+        // Keep the archived native layouts reachable in their explicit design and test fixture.
+        if MeminaLaunchOptions.current.contains(.nativeMorePreview) { return nil }
+        #endif
         return route.website(in: locale)
     }
 
     init(showAppSettings: Bool = false, store: PeopleStore? = nil, selectTab: @escaping (AppTab) -> Void = { _ in }) {
         storeOverride = store
         self.selectTab = selectTab
-        let routes: [MeminaMoreRoute] = showAppSettings ? [.preferences] : []
+        var routes: [MeminaMoreRoute] = showAppSettings ? [.preferences] : []
+        #if DEBUG
+        let options = MeminaLaunchOptions.current
+        if options.contains(.accountSettings) { routes = [.security] }
+        if options.contains(.openMilestone) { routes = [.account] }
+        #endif
         _path = State(initialValue: routes)
     }
     private var store: PeopleStore { storeOverride ?? session.people }
 
     private func preferencesPage(focusExport: Bool = false) -> some View {
+        #if DEBUG
+        MeminaAppSettingsView(focusExport: focusExport, openTest: { path.append(.testSettings) })
+        #else
         MeminaAppSettingsView(focusExport: focusExport)
+        #endif
     }
 
     var body: some View {
         NavigationStack(path: $path) {
-            GeometryReader { geometry in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        header
-                        featuredCards(width: geometry.size.width - 40)
-                        VStack(spacing: 0) {
-                            row(.security, icon: "user-round")
-                            divider
-                            row(.preferences, icon: "sliders-horizontal")
-                            divider
-                            row(.connections, icon: "cable")
-                        }
-                        .clipShape(MeminaSquircle(cornerRadius: MeminaMobileCorners.container))
-                        .meminaPanel()
-
-                        MeminaMoreGroup(title: "Information") {
-                            row(.privacy, icon: "shield-lock")
-                            divider
-                            row(.help, icon: "life-buoy")
-                            divider
-                            row(.about, icon: "info")
-                        }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    header.padding(.bottom, 8)
+                    VStack(spacing: 0) {
+                        bandRow
+                        divider
+                        row(.security, icon: "user-round")
+                        divider
+                        row(.preferences, icon: "sliders-horizontal")
+                        divider
+                        row(.connections, icon: "cable")
                     }
-                    .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, dockHeight + 12)
+                    Rectangle().fill(MeminaT3.text.opacity(0.16))
+                        .frame(height: 1).accessibilityHidden(true)
+                    VStack(spacing: 0) {
+                        row(.privacy, icon: "shield-lock")
+                        divider
+                        row(.changelog, icon: "history")
+                        divider
+                        row(.help, icon: "life-buoy")
+                        divider
+                        row(.about, icon: "info")
+                    }
                 }
-                .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
-                .accessibilityIdentifier("more-scroll")
-                .clipped()
+                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, dockHeight + 12)
             }
+            .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
+            .accessibilityIdentifier("more-scroll")
+            .clipped()
             .background(MeminaPieceTheme.background.ignoresSafeArea())
             .background(BandNavigationGestures().frame(width: 0, height: 0))
             .toolbar(.hidden, for: .navigationBar)
@@ -120,14 +140,26 @@ struct MoreView: View {
                     switch route {
                     case .voice, .device, .account: EmptyView()
                     case .preferences: preferencesPage()
-                    case .security: MeminaAccountSettingsView(model: securityModel)
+                    case .security: MeminaAccountSettingsView(model: session.accountSecurity)
                     case .connections:
                         MeminaAgentConnectionsView(openPairing: { path.append(.connection) },
                                                    openCalendar: openCalendar)
                     case .calendarApple: MeminaCalendarProviderSettings(provider: .apple)
                     case .calendarGoogle: MeminaCalendarProviderSettings(provider: .google)
                     case .connection: LocalServerConnectionView(pairing: session.serverPairing, showsHeader: false)
+                    #if DEBUG
+                    case .changelog:
+                        MeminaChangelogView(presentation: MeminaLaunchOptions.current.contains(.changelogCompact) ? .compact : .cover)
+                    case .privacy: MeminaPrivacyOverviewView(open: openPreviewAction)
+                    case .help: MeminaHelpView(open: openPreviewAction)
+                    case .privacyGuide: MeminaInformationView(kind: .privacy)
+                    case .helpGuide: MeminaInformationView(kind: .help)
+                    case .about: MeminaInformationView(kind: .about)
+                    case .exportSettings: preferencesPage(focusExport: true)
+                    case .testSettings: MeminaTestSettingsView(openVoice: { path.append(.voice) })
+                    #else
                     case .changelog, .privacy, .help, .about: EmptyView()
+                    #endif
                     }
                 }
                 }
@@ -147,56 +179,50 @@ struct MoreView: View {
     }
 
     private func backLabel(for route: MeminaMoreRoute) -> String {
-        guard let index = path.lastIndex(of: route), index > 0 else { return String(memina: "Back to More") }
+        guard let index = path.lastIndex(of: route), index > 0 else { return String(memina: "Back to Settings") }
         return String(memina: "Back to \(path[index - 1].title)")
     }
 
-    private var header: some View {
-        let baselineOffset = avatarBaselineOffset
-        return HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text("More").meminaText(.screenTitle)
-                .fixedSize(horizontal: true, vertical: false).layoutPriority(1)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8).layoutPriority(-1)
-            NavigationLink(value: MeminaMoreRoute.account) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    MeminaMoreProfileName(profile: session.account.profile)
-                    PersonAvatar(recipe: session.account.profile.avatar, photoData: session.account.profile.photoData, size: 36)
-                        .frame(width: 44, height: 44).contentShape(.rect)
-                        .alignmentGuide(.firstTextBaseline) { dimensions in
-                            dimensions[VerticalAlignment.center] + baselineOffset
-                        }
-                }.frame(minHeight: 44).contentShape(.rect)
-            }
-            .buttonStyle(MeminaMorePressStyle())
-            .accessibilityLabel("Your profile")
-            .accessibilityValue(session.account.profile.fullName)
-            .accessibilityHint("Opens your profile")
-            .accessibilityIdentifier("more-account")
-        }.padding(.horizontal, 4)
-    }
-
-    private func featuredCards(width: CGFloat) -> some View {
-        let stacked = typeSize >= .xxLarge || width < 312
-        let layout = stacked ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        return layout {
-            NavigationLink(value: MeminaMoreRoute.device) {
-                MeminaMoreBandCard()
-            }
-            .buttonStyle(MeminaMorePressStyle())
-            .accessibilityIdentifier("more-device")
-
-            destination(.changelog) {
-                MeminaCompactChangelogInvitation()
-            }
-            .buttonStyle(MeminaMorePressStyle())
-            .accessibilityIdentifier("more-changelog")
+    #if DEBUG
+    private func openPreviewAction(_ action: MeminaSupportAction) {
+        switch action {
+        case .talks, .people:
+            path.removeAll()
+            selectTab(action == .talks ? .conversations : .people)
+        case .connection: path.append(.connection)
+        case .library, .settings: path.append(.testSettings)
+        case .export: path.append(.exportSettings)
+        case .helpGuide: path.append(.helpGuide)
+        case .privacyGuide: path.append(.privacyGuide)
         }
+    }
+    #endif
+
+    private var header: some View {
+        let profile = session.account.profile
+        return NavigationLink(value: MeminaMoreRoute.account) {
+            HStack(spacing: 14) {
+                PersonAvatar(recipe: profile.avatar, photoData: profile.photoData, size: 50)
+                MeminaMoreProfileName(profile: profile)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                T3LoginIcon(name: "chevron-right", size: 16)
+                    .foregroundStyle(MeminaPieceTheme.muted).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 4)
+            .contentShape(.rect)
+        }
+        .buttonStyle(MeminaMorePressStyle())
+        .accessibilityLabel("Your profile")
+        .accessibilityValue(profile.fullName)
+        .accessibilityHint("Opens your profile")
+        .accessibilityIdentifier("more-account")
     }
 
     private var divider: some View {
-        Rectangle().fill(T3LoginTheme.border).frame(height: 1)
-            .padding(.leading, 54).padding(.trailing, 16).accessibilityHidden(true)
+        Rectangle().fill(MeminaT3.raised)
+            .frame(height: 1)
+            .padding(.leading, 40).padding(.trailing, 4)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder private func destination<Label: View>(_ route: MeminaMoreRoute, @ViewBuilder label: () -> Label) -> some View {
@@ -207,24 +233,40 @@ struct MoreView: View {
         }
     }
 
-    private func row(_ route: MeminaMoreRoute, subtitle: LocalizedStringResource? = nil, icon: String) -> some View {
+    @ViewBuilder private var bandRow: some View {
+        let telemetry = session.deviceTelemetry(at: .now)
+        if telemetry.demoBattery && isVisible && path.isEmpty && scenePhase == .active {
+            TimelineView(.periodic(from: .now, by: 4)) { tick in
+                bandRow(session.deviceTelemetry(at: tick.date))
+            }
+        } else {
+            bandRow(telemetry)
+        }
+    }
+
+    private func bandRow(_ telemetry: MeminaDeviceTelemetry) -> some View {
+        row(.device, icon: "watch", telemetry: telemetry)
+            .accessibilityLabel("Memina band")
+            .accessibilityValue(MeminaMoreStatus.device(telemetry.status))
+    }
+
+    private func row(_ route: MeminaMoreRoute, icon: String,
+                     telemetry: MeminaDeviceTelemetry? = nil) -> some View {
         destination(route) {
-            HStack(spacing: 12) {
+            HStack(spacing: 16) {
                 T3LoginIcon(name: icon, size: 20)
-                    .foregroundStyle(MeminaT3.muted).frame(width: 24)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(route.title).meminaText(.label)
-                    if let subtitle {
-                        Text(memina: subtitle).meminaText(.caption)
-                            .foregroundStyle(MeminaT3.muted)
-                    }
-                }.fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(MeminaT3.muted)
+                Text(route.title).meminaText(.label)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                if let telemetry {
+                    MeminaBandReading(telemetry: telemetry)
+                }
                 T3LoginIcon(name: website(for: route) == nil ? "chevron-right" : "arrow-up-right", size: 16)
                     .foregroundStyle(MeminaPieceTheme.muted).accessibilityHidden(true)
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .frame(minHeight: subtitle == nil ? 48 : 56)
+            .padding(.horizontal, 4).padding(.vertical, 12)
+            .frame(minHeight: 48)
             .contentShape(.rect).accessibilityElement(children: .combine)
         }
         .buttonStyle(T3HomeControlStyle(opensPopup: true, radius: 0))
@@ -253,103 +295,23 @@ private struct MeminaMoreProfileName: View {
             // The user's alternate full-name truncation covers exceptionally long first names.
             Text(full).lineLimit(1).truncationMode(.tail)
         }
-        .meminaText(.rowTitle)
+        .meminaText(.title)
         .foregroundStyle(MeminaPieceTheme.text)
     }
 }
 
-private struct MeminaMoreGroup<Content: View>: View {
-    let title: LocalizedStringResource
-    @ViewBuilder let content: Content
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(memina: title).meminaText(.counter)
-                .foregroundStyle(MeminaPieceTheme.muted)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) { content }
-                .clipShape(MeminaSquircle(cornerRadius: MeminaMobileCorners.container))
-                .meminaPanel()
-        }
-    }
-}
-
-private struct MeminaMoreBandCard: View {
-    @Environment(AppSession.self) private var session
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.bandIsVisible) private var visible
-    @Environment(\.meminaPieceReduceMotion) private var appReduced
+private struct MeminaBandReading: View {
+    let telemetry: MeminaDeviceTelemetry
 
     var body: some View {
-        reading(session.deviceTelemetry(at: .now))
-    }
-
-    private func reading(_ telemetry: MeminaDeviceTelemetry) -> some View {
-        let connected = telemetry.status.connected
-        let percent = connected ? telemetry.status.validBatteryPercent : 0
-        let fillTone = percent.map(T3DeviceTone.battery) ?? MeminaT3.muted
-        let numberTone = connected ? (percent.map { $0 <= 30 ? fillTone : MeminaT3.text } ?? MeminaT3.muted)
-            : MeminaT3.muted
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                Image(decorative: "MeminaHomeBandMark").resizable().scaledToFit().frame(width: 20, height: 20)
-                Text(verbatim: "Memina band").meminaText(.rowTitle)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 10)
-            VStack(alignment: .leading, spacing: 6) {
-                T3HomeBatteryPercentage(percent: percent, charging: connected && telemetry.charging, role: .screenTitle,
-                                        chargingIconSize: 14, chargingSpacing: 5)
-                    .foregroundStyle(numberTone)
-                GeometryReader { geometry in
-                    Capsule().fill(MeminaT3.input)
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(fillTone)
-                                .frame(width: geometry.size.width * CGFloat(percent ?? 0) / 100)
-                                .animation(appReduced ? nil : T3LoginTheme.transition, value: percent)
-                        }
-                }
-                .frame(height: 4)
-                .accessibilityHidden(true)
-            }
+        if telemetry.status.connected, let percent = telemetry.status.validBatteryPercent {
+            T3HomeBatteryPercentage(percent: percent, charging: telemetry.charging, role: .label,
+                                    chargingIconSize: 12, chargingSpacing: 4, chargingIconColor: T3LoginTheme.success)
+                .foregroundStyle(T3DeviceTone.battery(percent))
+        } else {
+            Text(memina: telemetry.status.connected ? "Connected" : "Not connected")
+                .meminaText(.caption).foregroundStyle(MeminaT3.muted)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
-        .meminaPanel()
-        .contentShape(MeminaSquircle(cornerRadius: MeminaMobileCorners.container))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Memina band")
-        .accessibilityValue(MeminaMoreStatus.device(telemetry.status))
-    }
-}
-
-private struct MeminaCompactChangelogInvitation: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            T3LoginIcon(name: "arrow-up-right", size: 18)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-            Spacer(minLength: 12)
-            Text("Changelog").meminaText(.section)
-            Text("The way we build our device").meminaText(.caption)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .leading)
-        .background {
-            GeometryReader { geometry in
-                let size = geometry.size
-                Image(decorative: "MeminaChangelogBlueprint")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: min(size.width, size.height * 1038 / 900), height: size.height, alignment: .topTrailing)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
-            .background(Color(red: 18 / 255, green: 44 / 255, blue: 70 / 255))
-        }
-        .clipShape(MeminaSquircle(cornerRadius: MeminaMobileCorners.container))
-        .overlay { MeminaSquircle(cornerRadius: MeminaMobileCorners.container).strokeBorder(MeminaT3.border) }
-        .contentShape(MeminaSquircle(cornerRadius: MeminaMobileCorners.container))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Changelog, The way we build our device")
     }
 }
 
@@ -369,6 +331,7 @@ struct MeminaMorePage<Content: View>: View {
     let title: String
     let identifier: String
     let backLabel: String
+    var titleRole: MeminaTextRole = .title
     @ViewBuilder let content: Content
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -376,16 +339,17 @@ struct MeminaMorePage<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 0))
             layout {
-                MDSIconButton(icon: "arrow-left", label: .verbatim(backLabel)) { dismiss() }
+                BandBackButton(label: .verbatim(backLabel)) { dismiss() }
                     .accessibilityIdentifier("more-back")
-                Text(title).meminaText(.title)
+                Text(title).meminaText(titleRole)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader).accessibilityIdentifier("more-page-title")
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             }
-            .buttonStyle(MeminaMorePressStyle()).padding(.horizontal, 16).padding(.vertical, 8)
+            .buttonStyle(MeminaMorePressStyle())
+            .meminaPageHeaderInsets()
             .accessibilityElement(children: .contain)
             content.frame(maxWidth: .infinity, maxHeight: .infinity)
         }

@@ -1,0 +1,223 @@
+{
+ "introduction": "How your information moves through Memina, what is kept on your iPhone and what is sent to your connected server",
+ "topics": [
+  {
+   "id": 1,
+   "title": "Your information",
+   "shortTitle": "Your data",
+   "introduction": "A conversation, a voice profile and a calendar event are different kinds of information. Each has its own purpose and its own controls.",
+   "paragraphs": [
+    {
+     "number": "1.1",
+     "title": "Conversations",
+     "text": "When you record a talk, Memina keeps an audio file and information needed to display the recording, such as its start time and duration. Processing can add a transcript, speaker labels, a summary and suggestions extracted from the conversation."
+    },
+    {
+     "number": "1.1.1",
+     "title": "Audio and transcript",
+     "text": "Audio is the original source. The transcript is a generated interpretation of that source, with timing information where available. A spelling error or an uncertain speaker label does not change the original recording. Review the source when a detail matters."
+    },
+    {
+     "number": "1.1.2",
+     "title": "Summaries and suggestions",
+     "text": "A summary makes a conversation easier to review. Tasks, meetings and decisions appear as separate results. They can be incomplete or mistaken, so a suggestion should be checked before you use it as a plan or commitment."
+    },
+    {
+     "number": "1.2",
+     "title": "Names, photos and voice profiles",
+     "text": "Your profile contains the name and photo you choose. People can have their own names and saved voice profiles. A voice profile is used to compare a speaker with an enrolled voice; it does not make every later speaker identification certain."
+    },
+    {
+     "number": "1.2.1",
+     "title": "Your profile photo",
+     "text": "The profile photo picker gives Memina the image you select. The app prepares a smaller copy for your profile and strips the photo metadata during that preparation. Choosing a photo does not import your entire photo library."
+    },
+    {
+     "number": "1.3",
+     "title": "Development journal",
+     "text": "Changelog is a record of the work on Memina. Its entries describe development progress and may include an illustration. Opening an entry does not start a recording, upload a talk or change a saved voice profile."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Recording and processing",
+   "shortTitle": "Processing",
+   "introduction": "The phone provides the interface and captures audio. The configured server performs the conversation processing used by the current local setup.",
+   "paragraphs": [
+    {
+     "number": "2.1",
+     "title": "Starting a recording",
+     "text": "Recording starts through an explicit recording action and requires microphone permission. The recording controls show the actual recording or paused state. An audio interruption can pause capture; return to the recorder and check its state before continuing."
+    },
+    {
+     "number": "2.1.1",
+     "title": "Finishing a talk",
+     "text": "Finishing saves the captured audio and hands it to the existing processing pipeline. The local recording journal tracks pending work so that leaving the screen does not turn the saved take into a new, unrelated recording."
+    },
+    {
+     "number": "2.2",
+     "title": "Your connected server",
+     "text": "For real recordings, Memina sends the audio and the request metadata to the server address saved in Server connection. That server can produce a transcript, compare speakers with saved voice profiles, and generate a summary and structured suggestions."
+    },
+    {
+     "number": "2.2.1",
+     "title": "Separate processing stages",
+     "text": "Transcription, summary and analysis can complete or fail independently. A completed transcript can remain available when a later stage fails. Reopening a result should show its existing state; an explicit retry is a separate action."
+    },
+    {
+     "number": "2.2.2",
+     "title": "Original server",
+     "text": "A saved recording or voice profile can belong to the server where it was processed. Connecting a different server does not make the old server's records available there. Reconnect to the original server when a screen asks for it."
+    },
+    {
+     "number": "2.3",
+     "title": "The sample library",
+     "text": "The sample library is separate from your real recording library. Switching between them changes which collection the interface shows. It does not delete the other collection, and the sample library does not stand in for a completed analysis of your own recording."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "System permissions",
+   "shortTitle": "Permissions",
+   "introduction": "iPhone permissions control access to the microphone, calendars, selected photos and devices on your local network. You can review those permissions in iPhone Settings.",
+   "paragraphs": [
+    {
+     "number": "3.1",
+     "title": "Microphone",
+     "text": "Microphone access is needed to record a conversation or a voice sample on the phone. If access is denied, enable it for Memina in iPhone Settings before trying to record again. Granting microphone access does not itself start a recording."
+    },
+    {
+     "number": "3.2",
+     "title": "Selected photos",
+     "text": "The system photo picker provides the items you choose. You can cancel the picker without changing your profile image. This selected-item flow does not require Memina to read every image in your library."
+    },
+    {
+     "number": "3.3",
+     "title": "Calendars",
+     "text": "Connections currently shows a preview of planned services. Opening a provider marked Coming soon does not request calendar access or connect an account. Any calendar permission granted in an earlier version remains controlled by iPhone Settings."
+    },
+    {
+     "number": "3.3.1",
+     "title": "Calendar selection",
+     "text": "Calendar selection is not available in the current Connections preview. Previously stored choices and events are preserved; opening a provider card does not change them."
+    },
+    {
+     "number": "3.4",
+     "title": "Local network",
+     "text": "Local Network permission lets the iPhone reach a server at a local network address. Check that permission and the address if a server on your network is unreachable."
+    },
+    {
+     "number": "3.5",
+     "title": "Changing permission later",
+     "text": "Removing a permission can stop the associated feature from working. It does not, by itself, erase audio already saved on the phone, a voice profile already stored on a server, or a meeting already written to Calendar."
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Calendar control",
+   "shortTitle": "Calendars",
+   "introduction": "The current Connections catalogue is a preview. Calendar setup controls are not available here yet. A suggested meeting still needs review before it becomes a confirmed plan in Memina.",
+   "paragraphs": [
+    {
+     "number": "4.1",
+     "title": "Reading calendars",
+     "text": "Provider names in Connections describe planned integrations. A Coming soon card does not establish a connection or start reading that provider's data."
+    },
+    {
+     "number": "4.2",
+     "title": "Choosing a destination",
+     "text": "Choosing a writable calendar and an event duration is not available in this preview. Saving a meeting inside Memina is separate from exporting it to an external calendar."
+    },
+    {
+     "number": "4.2.1",
+     "title": "Confirmed meetings",
+     "text": "A draft suggestion remains a draft until you confirm it. The Connections preview does not enable new calendar synchronization or provide an automatic-saving control."
+    },
+    {
+     "number": "4.2.2",
+     "title": "Existing events",
+     "text": "Existing calendar events and previously saved links are preserved. Displaying a planned integration does not create, update or delete an event."
+    },
+    {
+     "number": "4.3",
+     "title": "Disconnecting",
+     "text": "Connection-management controls are not available in this preview. You can review calendar access in iPhone Settings. Removing permission does not delete events already saved in Calendar."
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Storage and removal",
+   "shortTitle": "Storage",
+   "introduction": "The app and the processing server keep different records. Removing information in one place should not be assumed to remove every related copy in the other.",
+   "paragraphs": [
+    {
+     "number": "5.1",
+     "title": "On the iPhone",
+     "text": "The real library, account profile and pending recording information use app-owned local storage. Audio files are kept in the app's recording directory. The pairing credential uses the iPhone Keychain; the server address is stored as a setting."
+    },
+    {
+     "number": "5.2",
+     "title": "On the server",
+     "text": "The server receives recordings and stores processing jobs and registered voice profiles. Those records are separate from the phone's local display data. The current interface does not provide a single control that erases every local and server record at once."
+    },
+    {
+     "number": "5.2.1",
+     "title": "Deleting a local talk",
+     "text": "Deleting a talk through the phone's local library controls removes its local record and associated local audio where applicable. It should not be interpreted as confirmation that the original processing job has also been erased from the server."
+    },
+    {
+     "number": "5.3",
+     "title": "Removing a saved voice",
+     "text": "A saved voice has a server identity as well as local state. Removal uses the appropriate server connection and can require the server where that voice was saved. A failed request remains a failed removal, rather than a silently successful deletion."
+    },
+    {
+     "number": "5.3.1",
+     "title": "Pending voice work",
+     "text": "A voice sample still being recorded or processed is different from an enrolled profile. Finish or resolve the pending operation before using controls that change the saved identity. This avoids mixing a new sample with an older registered profile."
+    },
+    {
+     "number": "5.4",
+     "title": "Keeping access secure",
+     "text": "Use an iPhone passcode and protect access to the server that stores your recordings. The account file uses iOS file protection, but that does not establish a separate end-to-end encryption system for every part of the current app and server setup."
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "title": "Connection and scope",
+   "shortTitle": "Connection",
+   "introduction": "This page describes the current implementation and its controls. It does not invent a public cloud service, a data-retention schedule or promises that have not been established for Memina.",
+   "paragraphs": [
+    {
+     "number": "6.1",
+     "title": "Pairing credential",
+     "text": "The pairing token is a credential for the configured server. The app saves it in a device-only Keychain item that is available when the phone is unlocked. Keep it out of screenshots, messages and shared troubleshooting notes."
+    },
+    {
+     "number": "6.1.1",
+     "title": "Server address",
+     "text": "Memina uses the address saved for the selected connection. Changing the address does not transfer the old server's stored recordings."
+    },
+    {
+     "number": "6.1.2",
+     "title": "Transport protection",
+     "text": "An address beginning with http:// sends requests without HTTPS transport encryption. Connection protection therefore depends on the server address and the network used. Use a server and network you trust for the local development setup."
+    },
+    {
+     "number": "6.2",
+     "title": "Current product stage",
+     "text": "Memina is still being developed. Some device-related pages remain under construction, and processing quality must be checked against the recording itself. A completed technical request does not guarantee that every generated detail is correct."
+    },
+    {
+     "number": "6.3",
+     "title": "Your review",
+     "text": "Review permissions in iPhone Settings, inspect the libraries you use, and check the server that processes your recordings. If a future version changes where data is processed or adds new sharing controls, this explanation needs to change with that implementation."
+    }
+   ]
+  }
+ ]
+}

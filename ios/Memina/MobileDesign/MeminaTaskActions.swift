@@ -240,7 +240,7 @@ private struct MeminaTaskCalendar: View {
     @AccessibilityFocusState private var headingFocused: Bool
     @Environment(\.calendar) private var calendar
     @Environment(\.dynamicTypeSize) private var typeSize
-    private let now = Date.now
+    private let now = MeminaTestClock.fixtureNow()
     private var canSave: Bool {
         guard let day = selection.range?.lowerBound else { return false }
         return task.date.map { !calendar.isDate($0, inSameDayAs: day) } ?? true

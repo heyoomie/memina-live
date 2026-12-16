@@ -234,6 +234,7 @@ nonisolated enum PersonalAgentDates {
         tokens.dropFirst(after).prefix(3).lazy.compactMap { Int($0) }.first { (2000...2100).contains($0) }
     }
 
+    /// 05.10, 5.10.2026 and 2026-10-05. The month has two digits so that 3.5 stays a number.
     private static func numericDates(in question: String, now: Date, calendar: Calendar) -> [DateInterval] {
         let thisYear = calendar.component(.year, from: now)
         return question.split(whereSeparator: \.isWhitespace).compactMap { chunk -> DateInterval? in

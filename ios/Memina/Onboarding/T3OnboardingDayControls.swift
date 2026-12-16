@@ -84,85 +84,10 @@ struct T3OnboardingTimeRow: View {
     }
 }
 
-struct T3OnboardingDropdownField: View {
-    let title: LocalizedStringResource
-    let options: [LocalizedStringResource]
-    @Binding var selection: Int?
-    let expanded: Bool
-    let toggle: () -> Void
-    var identifier: String
-    @Environment(\.meminaPieceReduceMotion) private var reduced
-    private var value: String? { selection.flatMap { options.indices.contains($0) ? String(memina: options[$0]) : nil } }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Button(action: toggle) {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(memina: title)
-                            .meminaText(value == nil ? .navigation : .caption)
-                            .foregroundStyle(value == nil ? T3LoginTheme.muted : T3LoginTheme.muted.opacity(0.72))
-                        if let value {
-                            Text(value).meminaText(.rowTitle)
-                                .transition(.opacity)
-                        }
-                    }
-                    .lineLimit(1).minimumScaleFactor(0.85)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    T3LoginIcon(name: "chevron-down", size: 16).foregroundStyle(T3LoginTheme.muted)
-                        .rotationEffect(.degrees(expanded ? 180 : 0))
-                }
-                .padding(.horizontal, 14).frame(minHeight: 56).contentShape(.rect)
-            }
-            .buttonStyle(T3OnboardingRowStyle(radius: MeminaMobileCorners.container))
-            .accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(Text(memina: title))
-            .accessibilityValue(value ?? String(memina: "Not chosen"))
-            .accessibilityHint(expanded ? Text(memina: "Closes the choices") : Text(memina: "Opens the choices"))
-            .accessibilityIdentifier(identifier)
-            // The list is always laid out and unfolds by height, so opening and closing glide instead of jumping.
-            VStack(spacing: 2) {
-                ForEach(options.indices, id: \.self) { index in
-                    let chosen = selection == index
-                    Button {
-                        selection = index
-                        toggle()
-                    } label: {
-                        HStack(spacing: 8) {
-                            Text(memina: options[index]).lineLimit(1).minimumScaleFactor(0.85)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            T3LoginIcon(name: "check", size: 16).foregroundStyle(T3LoginTheme.primary).opacity(chosen ? 1 : 0)
-                        }
-                        .meminaText(.label)
-                        .padding(.horizontal, 8).frame(minHeight: 44)
-                        .background {
-                            if chosen { RoundedRectangle(cornerRadius: T3OnboardingGeometry.insetRadius).fill(T3LoginTheme.control) }
-                        }
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(T3OnboardingRowStyle(radius: T3OnboardingGeometry.insetRadius))
-                    .accessibilityAddTraits(chosen ? [.isButton, .isSelected] : .isButton)
-                    .accessibilityIdentifier("\(identifier)-\(index)")
-                }
-            }
-            .padding(.horizontal, T3OnboardingGeometry.cardInset).padding(.bottom, T3OnboardingGeometry.cardInset)
-            .frame(height: expanded ? nil : 0, alignment: .top)
-            .clipped()
-            .opacity(expanded ? 1 : 0)
-            .allowsHitTesting(expanded)
-            .accessibilityHidden(!expanded)
-        }
-        .t3OnboardingCard(open: expanded)
-        .animation(reduced ? nil : T3LoginTheme.transition, value: expanded)
-        .animation(reduced ? nil : T3LoginTheme.transition, value: selection)
-        .sensoryFeedback(.selection, trigger: selection)
-    }
-}
-
 struct T3OnboardingTimePicker: View {
     @Binding var hour: Int
     @Binding var minute: Int
+    /// Which way each column last moved, so its digits roll up or down with the arrow.
     @State private var hourRises = true
     @State private var minuteRises = true
     @Environment(\.meminaPieceReduceMotion) private var reduceMotion
@@ -227,3 +152,4 @@ private struct T3OnboardingTimeInput: View {
         value = parsed; sync()
     }
 }
+

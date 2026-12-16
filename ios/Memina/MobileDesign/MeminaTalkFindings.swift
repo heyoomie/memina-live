@@ -54,6 +54,7 @@ extension MeminaTalkContent {
     var findings: [MeminaTalkFinding] {
         guard let analysis else { return [] }
         let offsets = Dictionary(talk.transcript.map { ($0.id, $0.offset) }, uniquingKeysWith: { first, _ in first })
+        // The clock where the talk was recorded, so the moment reads as the person lived it.
         let zoneID = [talk.recordingTimeZoneID, analysis.timeZone].compactMap { $0 }
             .first { TimeZone(identifier: $0) != nil } ?? TimeZone.current.identifier
         let clock = DateFormatter()

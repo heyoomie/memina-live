@@ -1,5 +1,9 @@
 import SwiftUI
 
+// Glyph moments chosen from the third round of placements: 30, 32, 33, 35,
+// 36, 38, 41, 42, 43 and 46. Each keeps the grammar of the earlier ones: changing glyphs are
+// sound or work, settling with an accent flash is a result arriving, falling apart is leaving.
+
 /// Hold to delete takes the words with it (placement 42): while the finger holds, the letters of
 /// what is about to go fall out in their own random order, letting go before the end makes them
 /// fall back up into place, and a finished hold leaves them gone. The hold control feeds it.

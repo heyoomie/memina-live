@@ -63,6 +63,8 @@ struct MeminaTalkActionMenu: View {
         let natural = CGFloat(actions.count) * minimumRowHeight + 2 * panelInset
         return min(measuredHeight > 0 ? measuredHeight : natural, max(44, stage.height - 32))
     }
+    /// A card low on the screen opens its actions upward, so the close button at the card's
+    /// menu control never lands on the first action.
     private var opensUp: Bool {
         anchor.maxY + 6 + panelHeight > stage.height - 12 && anchor.minY - 6 - panelHeight >= 12
     }

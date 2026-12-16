@@ -14,6 +14,7 @@ extension View {
     }
 }
 
+/// Keeps the demo refresh beneath Home's fixed header, inside the scroll content mask.
 struct MeminaHomeScroll<Content: View>: View {
     let headerHeight: CGFloat
     let refreshEnabled: Bool

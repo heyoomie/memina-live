@@ -75,6 +75,7 @@ struct MeminaRecentTalkCard: View {
                     headerDate(preview)
                 }
             } else {
+                // One line while both fit; a longer translation drops the date below.
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: 8) {
                         headerLabel.lineLimit(1).fixedSize(horizontal: true, vertical: false)

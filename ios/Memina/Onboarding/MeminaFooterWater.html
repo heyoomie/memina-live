@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>html,body,canvas { width:100%; height:100%; margin:0; display:block; overflow:hidden; background:#070707 }</style>
+</head><body><canvas aria-hidden="true"></canvas>
+<script>
+// Offline mobile adaptation of site/components/footer/FooterWater.tsx.
+const FONT_PX = 9;
+const CELL_W = 7;
+const CELL_H = 10;
+const FPS = 30;
+const RAMP = ".:;+*x%#@";
+// T3 neutrals and blues, in the order used by the three shark patterns.
+const COLORS = ["#f5f5f5", "#d4d4d4", "#a1a1a1", "#525252", "#346bf1", "oklch(80.9% 0.105 251.813)", "#737373"];
+const JOINTS = 24;
+const REACH = 1.1; // nose to tail tip, in body lengths
+const STRIDE = 0.6; // body lengths travelled per tail beat
+const WAVE = (Math.PI * 2) / 1.05; // one wave along the body
+const EDGE = 30; // px past the section where a shark counts as out of the water
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => {
+    const x = clamp((v - a) / (b - a));
+    return x * x * (3 - 2 * x);
+};
+const hash = (a, b, c = 0) => {
+    let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+const angleTo = (from, to) => {
+    let d = to - from;
+    while (d > Math.PI)
+        d -= Math.PI * 2;
+    while (d < -Math.PI)
+        d += Math.PI * 2;
+    return d;
+};
+/** How far the wave pushes the body sideways at s, in body lengths */
+const sway = (s) => 0.02 - 0.04 * s + 0.13 * s * s;
+/** Half the body's width at s (0 nose, 1 tail), as a share of the widest point: a torpedo, widest a third of the way back */
+function body(s, kind) {
+    if (s < 0 || s > 0.95)
+        return 0;
+    const top = 0.32;
+    if (s < top)
+        return Math.pow(Math.sin(((s / top) * Math.PI) / 2), kind === "hammer" ? 0.8 : 0.62);
+    return 0.13 + 0.87 * Math.pow(Math.cos((((s - top) / (0.95 - top)) * Math.PI) / 2), 1.5);
+}
+/** The span [lo, hi] across a triangle at s, the triangle given as (s, d) points */
+function across(s, t) {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let i = 0; i < 3; i++) {
+        const [s0, d0] = t[i];
+        const [s1, d1] = t[(i + 1) % 3];
+        if ((s < s0 && s < s1) || (s > s0 && s > s1) || s0 === s1)
+            continue;
+        const d = d0 + ((s - s0) / (s1 - s0)) * (d1 - d0);
+        lo = Math.min(lo, d);
+        hi = Math.max(hi, d);
+    }
+    return hi > lo ? [lo, hi] : null;
+}
+function put(g, x, y, b, color, alpha) {
+    const col = Math.floor(x / CELL_W);
+    const row = Math.floor(y / CELL_H);
+    if (col < 0 || row < 0 || col >= g.cols || row >= g.rows)
+        return;
+    const i = row * g.cols + col;
+    g.b[i] = b;
+    g.c[i] = color;
+    g.a[i] = alpha;
+}
+/** Lays the body out straight behind the nose */
+function lay(k) {
+    const gap = (k.length * REACH) / (JOINTS - 1);
+    for (let j = 0; j < JOINTS; j++) {
+        k.spine[j * 2] = k.x - Math.cos(k.heading) * j * gap;
+        k.spine[j * 2 + 1] = k.y - Math.sin(k.heading) * j * gap;
+    }
+}
+/** Tows the body behind the nose: each joint is pulled along by the one ahead of it */
+function tow(k) {
+    const { spine } = k;
+    const gap = (k.length * REACH) / (JOINTS - 1);
+    spine[0] = k.x;
+    spine[1] = k.y;
+    for (let i = 2; i < JOINTS * 2; i += 2) {
+        const dx = spine[i] - spine[i - 2];
+        const dy = spine[i + 1] - spine[i - 1];
+        const d = Math.hypot(dx, dy) || 1;
+        spine[i] = spine[i - 2] + (dx / d) * gap;
+        spine[i + 1] = spine[i - 1] + (dy / d) * gap;
+    }
+}
+const line = new Float32Array(512);
+/** Stamps one shark into the grid */
+function stamp(g, k) {
+    const L = k.length;
+    const W = L * 0.072;
+    const steps = Math.ceil((L * REACH) / (CELL_H * 0.42));
+    const dstep = Math.min(CELL_W, CELL_H) * 0.42;
+    const alpha = 0.42 + k.depth * 0.53;
+    // The centre line: along the towed spine, pushed sideways by the wave
+    for (let i = 0; i <= steps; i++) {
+        const at = (i / steps) * (JOINTS - 1);
+        const j = Math.min(Math.floor(at), JOINTS - 2);
+        const x0 = k.spine[j * 2];
+        const y0 = k.spine[j * 2 + 1];
+        const dx = k.spine[j * 2 + 2] - x0;
+        const dy = k.spine[j * 2 + 3] - y0;
+        const d = Math.hypot(dx, dy) || 1;
+        const s = (i / steps) * REACH;
+        const off = L * sway(s) * Math.sin(WAVE * s - k.phase);
+        line[i * 2] = x0 + dx * (at - j) - (dy / d) * off;
+        line[i * 2 + 1] = y0 + dy * (at - j) + (dx / d) * off;
+    }
+    // The pectoral fins flare on the inside of a turn
+    const inner = 1 + k.lean * 0.3;
+    const outer = 1 - k.lean * 0.3;
+    const fins = [
+        [
+            [0.25, W * 0.7],
+            [0.35, W * 0.8],
+            [0.42, L * 0.15],
+        ],
+        [
+            [0.62, W * 0.4],
+            [0.68, W * 0.35],
+            [0.73, L * 0.06],
+        ],
+    ];
+    const tail = [
+        [0.9, 0],
+        [1, 0],
+        [REACH, L * 0.085],
+    ];
+    const hammer = k.kind === "hammer" ? L * 0.145 : 0;
+    for (let i = 0; i <= steps; i++) {
+        const s = (i / steps) * REACH;
+        const a = Math.max(0, i - 3);
+        const b = Math.min(steps, i + 3);
+        const tx = line[b * 2] - line[a * 2];
+        const ty = line[b * 2 + 1] - line[a * 2 + 1];
+        const len = Math.hypot(tx, ty) || 1;
+        const nx = -ty / len;
+        const ny = tx / len;
+        const px = line[i * 2];
+        const py = line[i * 2 + 1];
+        // The spans across the body at s: the body itself, the fins on both sides, the tail, a hammerhead's head
+        const spans = [];
+        const w = body(s, k.kind) * W;
+        if (w > 0)
+            spans.push([-w, w, 0]);
+        for (const f of fins) {
+            const r = across(s, f);
+            if (r) {
+                spans.push([r[0] * outer, r[1] * outer, 1]);
+                spans.push([-r[1] * inner, -r[0] * inner, 1]);
+            }
+        }
+        const fork = across(s, tail);
+        if (fork) {
+            spans.push([fork[0], fork[1], 2]);
+            spans.push([-fork[1], -fork[0], 2]);
+        }
+        // The hammer sweeps back a little towards its ends
+        if (hammer && s > 0.006 && s < 0.09) {
+            const hi = hammer * Math.sqrt(clamp((s - 0.006) / 0.035));
+            const lo = hammer * Math.sqrt(clamp((s - 0.054) / 0.035));
+            spans.push([lo, hi, 3]);
+            spans.push([-hi, -lo, 3]);
+        }
+        for (const [lo, hi, part] of spans) {
+            for (let d = lo; d <= hi + 0.01; d += dstep) {
+                const wx = px + nx * d;
+                const wy = py + ny * d;
+                const grain = hash(Math.floor(wx / CELL_W), Math.floor(wy / CELL_H), k.seed) * 0.12;
+                let b;
+                if (part === 0) {
+                    const r = Math.abs(d) / Math.max(w, 1);
+                    // the muscle wave shows along the flank
+                    b = 0.4 + 0.56 * (1 - r * r) - (s < 0.08 ? 0.05 : 0) + Math.sin(WAVE * s - k.phase) * 0.08 * Math.min(1, s * 1.5);
+                    // the dorsal fin, a darker ridge along the back
+                    if (s > 0.36 && s < 0.52 && Math.abs(d) < W * 0.16)
+                        b -= 0.26;
+                }
+                else if (part === 3) {
+                    b = 0.55 - (Math.abs(d) / hammer) * 0.2;
+                    // eyes at the ends of the hammer
+                    if (Math.abs(d) > hammer * 0.84)
+                        b = 0.05;
+                }
+                else
+                    b = 0.48 + (1 - Math.abs(d) / (L * 0.16)) * 0.12;
+                b = clamp(b + grain - 0.06);
+                let color;
+                if (k.kind === "hammer")
+                    color = b > 0.62 ? 5 : b > 0.38 ? 2 : 3;
+                else if (k.kind === "leopard") {
+                    const spot = part === 0 && Math.abs(d) > w * 0.28 && hash(Math.floor(s * 26), Math.floor((d / W) * 3 + 9), k.seed) > 0.62;
+                    color = spot ? 4 : b > 0.66 ? 1 : b > 0.4 ? 6 : 3;
+                    if (spot)
+                        b = Math.max(b, 0.55);
+                }
+                else
+                    color = b > 0.7 ? 0 : b > 0.45 ? 1 : b > 0.25 ? 2 : 3;
+                // eyes just behind the nose
+                if (!hammer && part === 0 && s > 0.06 && s < 0.09 && Math.abs(Math.abs(d) - w * 0.7) < dstep)
+                    b = 0;
+                put(g, wx, wy, b, color, alpha);
+            }
+        }
+    }
+}
+/** Fresh sharks for a section of this size */
+function school(width, height, small) {
+    const unit = small ? 0.5 : 1;
+    const base = [
+        // kind, x and y as a share of the section, depth, length
+        ["plain", small ? 0.69 : 0.4, small ? 0.55 : 0.66, 0.95, 350],
+        ["hammer", small ? 0.28 : 0.68, 0.8, 0.75, 310],
+        ["leopard", 0.62, 0.24, 0.9, 290],
+        ["plain", 0.35, 0.78, 0.45, 210],
+        ["hammer", 0.9, 0.25, 0.35, 190],
+    ];
+    const list = small ? base.slice(0, 3) : base;
+    return list.map(([kind, fx, fy, depth, size], i) => {
+        const length = size * unit;
+        const k = {
+            kind,
+            x: fx * width,
+            y: fy * height,
+            heading: [small ? 0.08 : 0.3, 3.4, 2.6, -0.4, 2.1][i],
+            turn: 0,
+            lean: 0,
+            speed: (0.2 + depth * 0.1) * length,
+            length,
+            depth,
+            phase: i * 1.7,
+            seed: 17 + i * 31,
+            spine: new Float32Array(JOINTS * 2),
+            tx: 0,
+            ty: 0,
+        };
+        lay(k);
+        return k;
+    });
+}
+function mountWater(canvas) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx)
+        return;
+    let dpr = 1;
+    let width = 0;
+    let height = 0;
+    let grid = { cols: 0, rows: 0, b: new Float32Array(0), c: new Uint8Array(0), a: new Float32Array(0) };
+    let sharks = [];
+    let visibility = new Float32Array(0);
+    const atlas = document.createElement("canvas");
+    const motes = Array.from({ length: 70 }, (_, i) => ({ x: hash(i, 3), y: hash(i, 7), v: 0.3 + hash(i, 11) * 0.7 }));
+    const buildAtlas = () => {
+        atlas.width = Math.ceil(RAMP.length * CELL_W * dpr);
+        atlas.height = Math.ceil(COLORS.length * CELL_H * dpr);
+        const a = atlas.getContext("2d");
+        a.clearRect(0, 0, atlas.width, atlas.height);
+        a.font = `500 ${FONT_PX * dpr}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+        a.textAlign = "center";
+        a.textBaseline = "middle";
+        COLORS.forEach((color, row) => {
+            a.fillStyle = color;
+            for (let k = 0; k < RAMP.length; k++)
+                a.fillText(RAMP[k], (k + 0.5) * CELL_W * dpr, (row + 0.5) * CELL_H * dpr);
+        });
+    };
+    const measure = () => {
+        const box = canvas.getBoundingClientRect();
+        if (!box.width || !box.height)
+            return;
+        const previousWidth = width;
+        const previousHeight = height;
+        width = box.width;
+        height = box.height;
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        const cols = Math.ceil(width / CELL_W);
+        const rows = Math.ceil(height / CELL_H);
+        grid = { cols, rows, b: new Float32Array(cols * rows), c: new Uint8Array(cols * rows), a: new Float32Array(cols * rows) };
+        visibility = new Float32Array(rows);
+        for (let row = 0; row < rows; row++) {
+            const y = (row + 0.5) * CELL_H;
+            visibility[row] = smooth(0, 45, y) * smooth(0, 36, height - y);
+        }
+        buildAtlas();
+        if (!previousWidth || (width < 700) !== (previousWidth < 700)) {
+            sharks = school(width, height, width < 700).sort((p, q) => p.depth - q.depth);
+            sharks.forEach(aim);
+        }
+        else if (width !== previousWidth || height !== previousHeight) {
+            for (const k of sharks) {
+                k.x *= width / previousWidth;
+                k.y *= height / previousHeight;
+                lay(k);
+                aim(k);
+            }
+        }
+    };
+    const lane = () => height * (0.12 + Math.random() * 0.76);
+    // The next point to swim to, across the water
+    const aim = (k) => {
+        const across = Math.max(width * 0.6, k.length * 3.2) + Math.random() * width * 0.4;
+        k.tx = clamp(k.x + (k.x < width / 2 ? across : -across), -k.length * 2, width + k.length * 2);
+        k.ty = lane();
+    };
+    // A shark that has left the water comes back in from just past a side, so it is never empty for long
+    const enter = (k) => {
+        const right = Math.random() < 0.5;
+        k.x = right ? width + EDGE - 6 : 6 - EDGE;
+        k.y = lane();
+        k.heading = (right ? Math.PI : 0) + (Math.random() - 0.5) * 0.5;
+        k.turn = 0;
+        k.lean = 0;
+        lay(k);
+        aim(k);
+    };
+    const gone = (k) => {
+        for (let j = 0; j < JOINTS; j++) {
+            const x = k.spine[j * 2];
+            const y = k.spine[j * 2 + 1];
+            if (x > -EDGE && x < width + EDGE && y > -EDGE && y < height + EDGE)
+                return false;
+        }
+        return true;
+    };
+    const step = (dt, t) => {
+        for (const k of sharks) {
+            // Slower through a turn, a touch of push with each sweep of the tail
+            const v = k.speed *
+                (1 + 0.16 * Math.sin(t * 0.17 + k.seed)) *
+                (1 - Math.abs(k.lean) * 0.18) *
+                (1 + 0.06 * Math.sin(k.phase * 2));
+            // A wide arc at cruise: a body can only bend so far
+            const limit = v / (k.length * 1.25);
+            // Close enough to pick a new point that it can never end up circling this one
+            if (Math.hypot(k.tx - k.x, k.ty - k.y) < k.length * 2.5)
+                aim(k);
+            // Long crossings with a slow weave
+            let want = angleTo(k.heading, Math.atan2(k.ty - k.y, k.tx - k.x)) * 0.9 + limit * 0.35 * Math.sin(t * 0.37 + k.seed * 1.7);
+            // Keep apart from sharks swimming at a similar depth
+            for (const o of sharks) {
+                if (o === k || Math.abs(o.depth - k.depth) > 0.3)
+                    continue;
+                const dx = k.x - o.x;
+                const dy = k.y - o.y;
+                const dist = Math.hypot(dx, dy);
+                const near = (k.length + o.length) * 0.45;
+                if (dist < near)
+                    want += angleTo(k.heading, Math.atan2(dy, dx)) * (1 - dist / near) * 1.4;
+            }
+            want = clamp(want, -limit, limit);
+            k.turn += (want - k.turn) * Math.min(1, dt * 1.6);
+            k.lean = clamp(k.turn / limit, -1, 1);
+            k.heading += k.turn * dt;
+            k.x += Math.cos(k.heading) * v * dt;
+            k.y += Math.sin(k.heading) * v * dt;
+            k.phase += (dt * Math.PI * 2 * v) / (STRIDE * k.length);
+            tow(k);
+            if (gone(k))
+                enter(k);
+        }
+    };
+    const paint = (t) => {
+        grid.b.fill(-1);
+        // Motes drift up through the water
+        motes.forEach((m, i) => {
+            const x = m.x * width + Math.sin(t * 0.3 + i) * 12;
+            const y = ((((m.y - t * 0.012 * m.v) % 1) + 1) % 1) * height;
+            put(grid, x, y, 0.02, 3, 0.55);
+        });
+        // Far sharks first, so the near ones swim over them
+        for (const k of sharks)
+            stamp(grid, k);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const cw = CELL_W * dpr;
+        const ch = CELL_H * dpr;
+        const tick = Math.floor(t * 5);
+        for (let row = 0; row < grid.rows; row++) {
+            for (let col = 0; col < grid.cols; col++) {
+                const i = row * grid.cols + col;
+                const b = grid.b[i];
+                if (b < 0)
+                    continue;
+                // a little shimmer: now and then a glyph steps up or down the ramp
+                const h = hash(col, row, tick);
+                const g = clamp(Math.round(b * (RAMP.length - 1)) + (h < 0.06 ? -1 : h > 0.94 ? 1 : 0), 0, RAMP.length - 1);
+                ctx.globalAlpha = grid.a[i] * visibility[row];
+                ctx.drawImage(atlas, g * cw, grid.c[i] * ch, cw, ch, col * cw, row * ch, cw, ch);
+            }
+        }
+        ctx.globalAlpha = 1;
+    };
+    let raf = 0;
+    let last = 0;
+    let clock = 0;
+    const frame = (now) => {
+        raf = requestAnimationFrame(frame);
+        if (now - last < 1000 / FPS - 2)
+            return;
+        const dt = Math.min(0.05, (now - (last || now)) / 1000);
+        last = now;
+        clock += dt;
+        step(dt, clock);
+        paint(clock);
+    };
+    const start = () => {
+        if (!raf) {
+            last = 0;
+            raf = requestAnimationFrame(frame);
+        }
+    };
+    const stop = () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+    };
+    let playing = false;
+    const sync = () => {
+        if (playing && !document.hidden)
+            start();
+        else
+            stop();
+    };
+    window.setWaterPlaying = (value) => {
+        playing = value;
+        sync();
+    };
+    const resize = () => {
+        measure();
+        if (width && height)
+            paint(clock);
+    };
+    new ResizeObserver(resize).observe(canvas);
+    document.addEventListener("visibilitychange", sync);
+    resize();
+}
+mountWater(document.querySelector("canvas"));
+</script>
+</body></html>

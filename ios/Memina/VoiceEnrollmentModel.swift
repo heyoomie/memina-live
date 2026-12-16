@@ -74,6 +74,17 @@ final class VoiceEnrollmentModel {
     var capturePosition: VoiceCapturePosition { pending?.capturePosition ?? capturePlan?.position ?? .nearPhone }
     var needsSecondSample: Bool { capturePlan?.firstSampleAccepted == true && capturePlan?.completed != true }
 
+    #if DEBUG
+    func prepareReadingUITestFixture() {
+        script = EnrollmentScript(language: "ru", recommendedSeconds: 35, minimumSpeechSeconds: 12,
+            instructions: "Read naturally", paragraphs: [
+                "Сегодня мы проверяем, как мой голос звучит в обычном разговоре. Я говорю спокойно, делаю короткие паузы и не стараюсь менять привычную интонацию.",
+                "Утром за окном шумели машины, а на кухне закипал чайник. Я открыл тетрадь, записал несколько мыслей и решил обсудить новый проект с друзьями.",
+                "В четверг мы встретимся после занятий, посмотрим чертежи и выберем удобное решение. Если что-нибудь окажется непонятным, я задам вопрос и объясню свою идею другими словами."
+            ], note: "UI fixture only")
+    }
+    #endif
+
     init(inMemory: Bool = false, directory: URL? = nil, recordingsDirectory: URL? = nil,
          restoresOnDemand: Bool = false) {
         self.recordingsDirectory = recordingsDirectory
@@ -174,6 +185,10 @@ final class VoiceEnrollmentModel {
     /// Retrying transport errors keeps the same request ID and finalized bytes
     func save(using client: LocalAudioClient, serverURL: String, store: PeopleStore) async {
         guard var sample = pending, !isBusy else { return }
+        guard !store.isDemo else {
+            errorMessage = String(memina: "Switch to Your recordings before saving a voice profile")
+            return
+        }
         guard store.person(sample.personID) != nil else {
             errorMessage = String(memina: "This person was removed\nChoose another person and record a new sample")
             return
@@ -282,6 +297,13 @@ final class VoiceEnrollmentModel {
         guard !isBusy, pending == nil else { return false }
         if capturePlan?.personID == personID, capturePlan?.completed != true { return true }
         var plan = VoiceCapturePlan(personID: personID)
+        #if DEBUG
+        if MeminaLaunchOptions.current.contains(.voiceRecorderFixture)
+            && MeminaLaunchOptions.current.contains(.voiceSecondDistance) {
+            plan.position = .armsLength
+            plan.firstSampleAccepted = true
+        }
+        #endif
         return setCapturePlan(plan)
     }
 

@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Dictation and thinking loop only while the assistant is visible.
 struct MeminaMiLiveMark: View {
     let clip: MiMarkMotion
     var playing = true
@@ -26,7 +27,7 @@ struct MeminaMiLiveMark: View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !running)) { _ in
             let now = ProcessInfo.processInfo.systemUptime
             let edit = followingEdits && canPlay ? typing?.sample(at: now) : nil
-            MiMarkArt(clip: clip, progress: progress(at: now), wings: true,
+            MiMarkArt(clip: clip, progress: progress(at: now),
                       voiceLevel: running ? level : 0, typing: edit ?? MiTypingMotion.Sample())
         }
         .allowsHitTesting(false)
@@ -82,7 +83,6 @@ struct MeminaMiLiveMark: View {
 struct MiMarkArt: View {
     let clip: MiMarkMotion
     let progress: Double
-    let wings: Bool
     var voiceLevel: Double?
     var typing: MiTypingMotion.Sample?
 
@@ -90,7 +90,7 @@ struct MiMarkArt: View {
         Canvas { canvas, size in
             canvas.withCGContext { context in
                 MiMarkFrame(motion: clip, t: progress, context: context,
-                            pairedWings: wings, voiceLevel: voiceLevel, typing: typing).draw(size: size)
+                            voiceLevel: voiceLevel, typing: typing).draw(size: size)
             }
         }
         .accessibilityHidden(true)

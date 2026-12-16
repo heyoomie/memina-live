@@ -1,6 +1,6 @@
 import Foundation
 
-/// Bench protocol v1 (hardware/esp32-ble-audio-bench/ble-protocol-v1.json): 16 kHz mono IMA-ADPCM over BLE notify.
+/// Bench protocol v1 uses 16 kHz mono IMA-ADPCM over BLE notify.
 nonisolated enum BandAudioFormat {
     static let sampleRate = 16_000
     static let samplesPerPacket = 472

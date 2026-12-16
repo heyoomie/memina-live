@@ -4,6 +4,7 @@ import SwiftUI
 struct MeminaNavigationCanvas: View {
     @Environment(\.meminaPieceReduceMotion) private var systemReduceMotion
     @Environment(\.meminaUserReduceMotion) private var userReduceMotion
+    @Environment(\.dynamicTypeSize) private var systemDynamicTypeSize
     @Environment(\.scenePhase) private var scenePhase
     @Binding private var incomingAgentTalk: TalkRoute?
     @State private var agentTalk: TalkRoute?
@@ -21,16 +22,28 @@ struct MeminaNavigationCanvas: View {
     @State private var showsLaunchHandoff: Bool
     /// Made once per launch by MeminaApp (or by a preview) and never replaced by this view.
     let session: AppSession
-    init(session: AppSession, agentTalk: Binding<TalkRoute?> = .constant(nil)) {
+    let stage: MeminaCanvasStage
+    private var largeText: Bool { stage.largeText }
+    private var reducedMotion: Bool { stage.reducedMotion }
+    private var effectiveTypeSize: DynamicTypeSize {
+        if stage.largeText { return .accessibility3 }
+        if stage.largerText { return .xxxLarge }
+        return systemDynamicTypeSize
+    }
+    private var stageWidth: CGFloat { stage.compact ? 320 : stage.width ?? .infinity }
+
+    init(session: AppSession, stage: MeminaCanvasStage = .init(), agentTalk: Binding<TalkRoute?> = .constant(nil)) {
         self.session = session
+        self.stage = stage
         _incomingAgentTalk = agentTalk
-        _selection = State(initialValue: .home)
-        _showsLaunchHandoff = State(initialValue: true)
+        _selection = State(initialValue: stage.initialTab)
+        // The real launch continues the static launch screen; previews and UI test stages start ready.
+        _showsLaunchHandoff = State(initialValue: stage.showsLaunchHandoff)
     }
 
-    private var assistantIsThinking: Bool { session.assistantChat.isLoading }
+    private var assistantIsThinking: Bool { stage.miThinking || session.assistantChat.isLoading }
 
-    private var stillMotion: Bool { systemReduceMotion || userReduceMotion }
+    private var stillMotion: Bool { reducedMotion || systemReduceMotion || userReduceMotion }
     /// Only the visible root can hide the dock; hidden roots keep their own detail pages open.
     private var hidesDock: Bool { dockHiddenTabs.contains(selection) }
 
@@ -47,10 +60,17 @@ struct MeminaNavigationCanvas: View {
                     .tag(tab)
             }
         }
+        .overlay {
+            #if DEBUG
+            if stage.miKeyboardFixture { MeminaMiDockKeyboardFixture() }
+            #endif
+        }
+        .modifier(MeminaAudioExpiry(session: session))
         .background(BandNavigationGestures().frame(width: 0, height: 0))
     }
 
     @ViewBuilder private func tabRoot(_ tab: AppTab) -> some View {
+        // A root is rebuilt only when its data source changes (sample, own or developer library).
         let source = ObjectIdentifier(session.people)
         switch tab {
         case .home:
@@ -61,7 +81,13 @@ struct MeminaNavigationCanvas: View {
                 selection = destination
             }.id(source)
         case .conversations:
-            TalksView(store: session.people, homeRequest: talksRequest).id(source)
+            if stage.savedTalksOnly {
+                NavigationStack {
+                    TalksView(store: session.people, bookmarksOnly: true)
+                }.id(source)
+            } else {
+                TalksView(store: session.people, homeRequest: talksRequest).id(source)
+            }
         case .people:
             PeopleView(store: session.people, homeRequest: $peopleRequest, requestDelete: { person in
                 // A new request never shows the previous person's failure.
@@ -100,6 +126,7 @@ struct MeminaNavigationCanvas: View {
                 MeminaPeopleFeedback(store: session.people, bottomInset: hidesDock ? 0 : dockHeight)
             }
             .overlay { MeminaGlyphStreamOverlay(streams: streams).ignoresSafeArea() }
+            .frame(maxWidth: stageWidth)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea(.keyboard, edges: .bottom)
             .background(MeminaPieceTheme.background.ignoresSafeArea())
@@ -107,17 +134,18 @@ struct MeminaNavigationCanvas: View {
             .accessibilityHidden(showsAssistant)
             .bandSheet(isPresented: $showsAssistant) {
                 MeminaChatView()
+                    .dynamicTypeSize(effectiveTypeSize)
                     .environment(\.meminaPieceReduceMotion, stillMotion)
             }
             .bandSheet(item: $agentTalk) { route in
-                TalkDetailView(talkID: route.id, store: session.ownLibrary.store, opensTranscript: route.opensTranscript,
-                               fullText: route.fullText, lineID: route.lineID, workspace: session.ownLibrary)
+                TalkDetailView(talkID: route.id, store: session.developer.store, opensTranscript: route.opensTranscript,
+                               fullText: route.fullText, lineID: route.lineID, workspace: session.developer)
             }
             .bandNotice(String(memina: "Talk unavailable"), message: $agentTalkError)
             .onChange(of: incomingAgentTalk, initial: true) { _, route in
                 guard var route else { return }
                 incomingAgentTalk = nil
-                guard let talk = session.ownLibrary.store.profileTalks.first(where: { $0.id == route.id }) else {
+                guard let talk = session.developer.store.profileTalks.first(where: { $0.id == route.id }) else {
                     agentTalkError = String(memina: "This Talk is unavailable on this iPhone")
                     return
                 }
@@ -129,25 +157,28 @@ struct MeminaNavigationCanvas: View {
             .task(id: scenePhase) {
                 guard scenePhase == .active else { return }
                 await session.agentAccessSync?.flush()
-                session.agentAccessSync?.scheduleLibrarySync(session.ownLibrary.store)
+                session.agentAccessSync?.scheduleLibrarySync(session.developer.store)
             }
-            .onChange(of: session.ownLibrary.store.revision) { _, _ in
-                session.agentAccessSync?.scheduleLibrarySync(session.ownLibrary.store)
+            .onChange(of: session.developer.store.revision) { _, _ in
+                session.agentAccessSync?.scheduleLibrarySync(session.developer.store)
             }
             .onChange(of: session.serverPairing.client?.serverIdentity) { _, _ in
                 Task {
                     await session.agentAccessSync?.flush()
-                    session.agentAccessSync?.scheduleLibrarySync(session.ownLibrary.store)
+                    session.agentAccessSync?.scheduleLibrarySync(session.developer.store)
                 }
             }
             .meminaInfoHost()
+            .dynamicTypeSize(effectiveTypeSize)
             .environment(\.meminaPieceReduceMotion, stillMotion)
+            .modifier(MeminaOnboardingPresentation(enabled: stage.onboardingEnabled))
             .environment(session)
             .environment(crumbles)
             .environment(streams)
             .environment(\.openMeminaAssistant, { showsAssistant = true })
             .modifier(MeminaCalendarLifecycle(session: session))
             .modifier(MeminaRecordingRecovery(session: session))
+            .environment(\.bandPresentationWidth, stageWidth)
             .overlay {
                 if showsLaunchHandoff {
                     MeminaLaunchHandoff(reduceMotion: stillMotion) { showsLaunchHandoff = false }
@@ -194,3 +225,43 @@ private struct MeminaLaunchHandoff: View {
             }
     }
 }
+
+/// How the shell starts for one launch: the installed app, a UI-test stage or a preview.
+/// Only DEBUG launches and previews change the defaults.
+struct MeminaCanvasStage {
+    var initialTab: AppTab = .home
+    /// Accessibility 3 text, for checking the largest layouts.
+    var largeText = false
+    /// Extra extra extra large text, the largest size before accessibility sizes.
+    var largerText = false
+    /// The narrowest iPhone width, 320 pt.
+    var compact = false
+    /// A stage width between 320 and 430 pt; nil fills the screen.
+    var width: CGFloat?
+    var reducedMotion = false
+    /// Continues the static launch screen once per cold launch.
+    var showsLaunchHandoff = false
+    var onboardingEnabled = false
+    /// Talks shows only the saved (bookmarked) talks, as the merge recovery check expects.
+    var savedTalksOnly = false
+    var miThinking = false
+    var miKeyboardFixture = false
+
+    static let product = MeminaCanvasStage(showsLaunchHandoff: true)
+}
+
+#if DEBUG
+extension MeminaNavigationCanvas {
+    /// A preview of the shell with its own in-memory canvas session.
+    init(initialTab: AppTab = .home, largeText: Bool = false, compact: Bool = false,
+         reducedMotion: Bool = false, emptyTalks: Bool = false) {
+        self.init(session: .canvas(emptyTalks: emptyTalks),
+                  stage: .init(initialTab: initialTab, largeText: largeText, compact: compact, reducedMotion: reducedMotion))
+    }
+}
+
+#Preview("Floating navigation") { MeminaNavigationCanvas().id("floating-default") }
+#Preview("Compact navigation") { MeminaNavigationCanvas(compact: true).id("floating-compact") }
+#Preview("Large navigation") { MeminaNavigationCanvas(largeText: true).id("floating-large") }
+#Preview("Still navigation") { MeminaNavigationCanvas(reducedMotion: true).id("floating-still") }
+#endif

@@ -1,16 +1,11 @@
 import CoreGraphics
 import Foundation
 
-/// All studies are reversible functions of time, including the trails and droplets.
-/// No frame history is needed to seek, replay, or draw the same pose in the dock.
+/// Live assistant poses are functions of time and the current input.
 nonisolated enum MiMarkMotion: String, CaseIterable {
     case idle = "Idle", welcome = "Welcome", focus = "Focus", voice = "Voice"
     case thinking = "Thinking", ready = "Ready"
     case people = "People", talks = "Talks", search = "Search"
-
-    var inApp: Bool {
-        true
-    }
 
     var duration: Double {
         switch self {
@@ -45,12 +40,8 @@ nonisolated struct MiMarkFrame {
     let motion: MiMarkMotion
     let t: Double
     let context: CGContext
-    var pairedWings = true
     var voiceLevel: Double?
     var typing: MiTypingMotion.Sample?
-    private var hasFins: Bool {
-        true
-    }
     var turn: Double { Double.pi * 2 }
     func smooth(_ a: Double, _ b: Double, _ t: Double) -> Double { miSmoothStep(a, b, t) }
 
@@ -167,17 +158,17 @@ nonisolated struct MiMarkFrame {
                      hearts: Double = 0, width: Double = 1) {
         layer {
             context.translateBy(x: x, y: y)
-            context.rotate(by: -side * (hasFins ? 0.157 : 0.07))
-            let rx = (hasFins ? 5.55 : 6) * width
+            context.rotate(by: -side * 0.157)
+            let rx = 5.55 * width
             let expression = max(joy, sleep)
             let bend = smooth(0.52,1,expression) * (sleep > joy ? -0.75 : 1)
-            let ry = (hasFins ? 10.45 : 11.7) * max(0.1,open-0.62*expression)
+            let ry = 10.45 * max(0.1,open-0.62*expression)
             let k = (1-smooth(0.5,0.65,expression))*(1-hearts)
             if k > 0.005 {
                 context.setAlpha(k)
                 fill(oval(0,1.4,rx+0.18,ry+0.4),ink(0x061957,0.28))
                 gradient(oval(0,0,rx,ry),[ink(0xFFFDF6),ink(0xFFF7EA),ink(0xFFE5C9)],-3,-ry,3,ry)
-                if !hasFins || motion.inApp { fill(oval(-0.7,-ry*0.52,rx*0.57,ry*0.31),ink(0xFFFFFF,0.64)) }
+                fill(oval(-0.7,-ry*0.52,rx*0.57,ry*0.31),ink(0xFFFFFF,0.64))
             }
             if expression > 0.5 {
                 context.setAlpha(smooth(0.5,0.65,expression))
@@ -271,7 +262,7 @@ nonisolated extension MiMarkFrame {
             context.clip()
             glow(l.leading.x+2,l.leading.y,26,0x68ECFF,0.34*abs(l.lift))
             glow(98-r.leading.x,r.leading.y,26,0x68ECFF,0.34*abs(r.lift))
-            if motion.inApp { glaze(body, pose: s) }
+            glaze(body, pose: s)
             fill(body,ink(0x191D8C,shade*0.43))
             glow(50,27,42,0xCCFDFF,s.charge)
             glow(50+32*angle,38,32,0x87EEFF,0.6*abs(angle))

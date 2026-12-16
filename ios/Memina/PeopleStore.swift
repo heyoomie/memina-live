@@ -32,6 +32,7 @@ final class PeopleStore {
     var errorMessage: String?
     /// Increases whenever saved content changes, so screens can rebuild derived data once per change.
     private(set) var revision = 0
+    let isDemo: Bool
     @ObservationIgnored var onTalkDeleted: ((UUID) -> Void)?
     @ObservationIgnored private let fileURL: URL?
     @ObservationIgnored private let writer: PeopleStoreWriter
@@ -59,12 +60,25 @@ final class PeopleStore {
         var date: Date
         var languages: Set<ConversationLanguage>
     }
-    init(directory: URL? = nil, inMemory: Bool = false, now: Date = .now,
+    // Explicit synthetic identities only in fileless libraries, never inferred from names or UUIDs.
+    @ObservationIgnored private var examplePersonIDs: Set<UUID> = []
+    @ObservationIgnored private var exampleVoiceIDs: Set<UUID> = []
+
+    init(directory: URL? = nil, inMemory: Bool = false, isDemo: Bool = false, now: Date = .now,
          writer: PeopleStoreWriter = .shared, opened: PeopleStoreSnapshot.Opened? = nil) {
+        self.isDemo = isDemo
         self.writer = writer
-        fileURL = inMemory ? nil : PeopleStoreSnapshot.fileURL(
+        fileURL = inMemory || isDemo ? nil : PeopleStoreSnapshot.fileURL(
             in: directory ?? URL.applicationSupportDirectory.appendingPathComponent("Flow", isDirectory: true))
-        if let fileURL {
+        if isDemo {
+            let content = ProfileDemo.make(now: now)
+            people = content.people
+            newVoices = content.voices
+            conversationMetrics = content.metrics
+            profileTalks = content.talks
+            profilePlans = content.plans
+            nextVoiceNumber = (newVoices.map(\.number).max() ?? 0) + 1
+        } else if let fileURL {
             do {
                 let source = opened.flatMap { $0.url == fileURL ? $0 : nil }
                     ?? PeopleStoreSnapshot.Opened(url: fileURL, writer: writer)
@@ -133,6 +147,28 @@ final class PeopleStore {
         if achievementHistory != known { scheduleWrite() }
     }
 
+    /// Only fileless canvas/demo stores can be replaced. Disk-backed user records are never touched.
+    func replaceExamples(with content: ProfileDemo.Content) {
+        guard fileURL == nil else { return }
+        people = content.people
+        newVoices = content.voices
+        profileTalks = content.talks
+        viewedTalkIDs = []
+        profilePlans = content.plans
+        achievementHistory = MeminaMilestoneHistory()
+        achievementHistory.include(talks: content.talks, plans: content.plans)
+        // Example talks stand for days with the band, a real library counts them as the band connects.
+        for talk in content.talks.sorted(by: { $0.startedAt < $1.startedAt }) { achievementHistory.addBandDay(talk.startedAt) }
+        achievementHistory.markSeen(achievementHistory.unseen)
+        conversationMetrics = content.metrics
+        examplePersonIDs = []
+        exampleVoiceIDs = []
+        markExamplePeople(content.people.map(\.id))
+        nextVoiceNumber = (newVoices.map(\.number).max() ?? 0) + 1
+        errorMessage = nil
+        contentChanged()
+    }
+
     func person(_ id: UUID) -> PersonProfile? { people.first { $0.id == id } }
 
     func isTalkUnviewed(_ talk: ProfileTalk) -> Bool {
@@ -166,6 +202,14 @@ final class PeopleStore {
         if metricsChanged { metricMembership = nil }
         if talksChanged || metricsChanged { averageByPerson = [:] }
         revision &+= 1
+    }
+
+    func markExamplePeople(_ ids: [UUID]) {
+        guard fileURL == nil else { return }
+        for person in people where ids.contains(person.id) && person.voiceServerKeys.isEmpty {
+            examplePersonIDs.insert(person.id)
+            exampleVoiceIDs.formUnion(person.voiceProfileIDs)
+        }
     }
 
     var pendingDeletionIDs: Set<UUID> {
@@ -302,6 +346,7 @@ final class PeopleStore {
 
     /// A named person may exist before their first voice recording
     func createEnrollmentPerson(firstName: String, lastName: String) -> PersonProfile? {
+        guard !isDemo else { return nil }
         let first = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
         let last = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !first.isEmpty, first.count + last.count + (last.isEmpty ? 0 : 1) <= 80 else {
@@ -317,7 +362,7 @@ final class PeopleStore {
     /// Move the owner's contact into account storage without deleting a voice or Talk.
     @discardableResult
     func setAccountVoicePeople(_ owners: [PersonProfile], serverIdentity: String) -> Bool {
-        guard !owners.isEmpty else { return true }
+        guard !isDemo, !owners.isEmpty else { return true }
         var archived = accountVoicePeople
         for owner in owners {
             let existing = identityPeople.first { $0.id == owner.id } ?? owner
@@ -363,7 +408,7 @@ final class PeopleStore {
     /// Enrollment is an explicit identity assignment, unlike a candidate match in a talk
     @discardableResult
     func importRegisteredVoices(_ profiles: [ServerVoiceProfile], serverIdentity: String) -> Bool {
-        guard Set(profiles.map(\.id)).count == profiles.count,
+        guard !isDemo, Set(profiles.map(\.id)).count == profiles.count,
               profiles.allSatisfy({ !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.name.count <= 80
                   && $0.sampleCount > 0 && $0.speechSeconds.isFinite && $0.speechSeconds > 0 }) else { return false }
         var updated = identityPeople
@@ -386,7 +431,7 @@ final class PeopleStore {
     /// Enrollment is an explicit identity assignment, unlike a candidate match in a talk
     @discardableResult
     func attachEnrolledVoice(_ voiceID: UUID, to personID: UUID, serverIdentity: String? = nil) -> Bool {
-        guard !deletingPersonIDs.contains(personID), let index = people.firstIndex(where: { $0.id == personID }) else {
+        guard !isDemo, !deletingPersonIDs.contains(personID), let index = people.firstIndex(where: { $0.id == personID }) else {
             errorMessage = String(memina: "This person is no longer available")
             return false
         }
@@ -399,9 +444,14 @@ final class PeopleStore {
         if let serverIdentity { updated[index].voiceServerKeys[voiceID] = serverIdentity }
         // The server already holds this voice, so the link is on disk before enrollment reports success
         guard commit(people: updated, voices: newVoices.filter { $0.id != voiceID }, durable: true) else { return false }
+        if serverIdentity != nil {
+            examplePersonIDs.remove(personID)
+            exampleVoiceIDs.remove(voiceID)
+        }
         return true
     }
 
+    /// Entry point for future confirmed speaker results, never called by demo mode on the real store
     @discardableResult
     func receiveVoice(id: UUID, languages: [ConversationLanguage], conversationAt: Date) -> Bool {
         if accountVoicePeople.contains(where: { $0.voiceProfileIDs.contains(id) }) { return true }
@@ -737,7 +787,7 @@ final class PeopleStore {
     /// The server cannot mutate this local store and is not authoritative for versions.
     @discardableResult
     func confirmAgentDraft(_ response: PersonalAgentResponse) -> Bool {
-        guard response.mode == "draft", response.confirmationRequired,
+        guard !isDemo, response.mode == "draft", response.confirmationRequired,
               let draft = response.draft else {
             errorMessage = String(memina: "This agent draft cannot be saved")
             return false
@@ -1019,10 +1069,29 @@ final class PeopleStore {
         guard commit(people: updatedPeople, voices: newVoices, metrics: conversationMetrics.filter { $0.id != id }, talks: remaining, plans: plans) else { return false }
         if viewedTalkIDs.remove(id) != nil { scheduleWrite() }
         onTalkDeleted?(id)
-        if !keepsAudio, let filename = talk.audioFilename, !remaining.contains(where: { $0.audioFilename == filename }) {
+        if !isDemo, !keepsAudio, let filename = talk.audioFilename, !remaining.contains(where: { $0.audioFilename == filename }) {
             try? FileManager.default.removeItem(at: AudioService.recordingURL(filename: filename))
         }
         return true
+    }
+
+    /// Persist the transcript and results before removing any local audio. Only files
+    /// already owned by completed Talks are considered, never the directory contents.
+    func expireAudio(_ policy: MeminaAudioRetention, in directory: URL, protecting pending: Set<String>, now: Date) {
+        guard !isDemo, !readFailed, policy != .forever else { return }
+        let expired = policy.expiredFiles(in: profileTalks, protecting: pending, now: now)
+        guard !expired.isEmpty else { return }
+        if let fileURL, !writer.writeNow(currentSnapshot(), to: fileURL) { return }
+        let removed = Set(expired.filter { MeminaAudioRetention.remove($0, from: directory) })
+        guard !removed.isEmpty else { return }
+        var talks = profileTalks
+        for index in talks.indices {
+            if let file = talks[index].audioFilename, removed.contains(file) {
+                talks[index].audioFilename = nil
+            }
+        }
+        // A failed commit leaves the missing references eligible for repair at the next check.
+        _ = commit(talks: talks, durable: true)
     }
 
     @discardableResult
@@ -1086,6 +1155,7 @@ final class PeopleStore {
         // A confirmed deletion, often already done on the server, must not return after a relaunch
         guard commit(people: people.filter { $0.id != id }, voices: newVoices, durable: true) else { return false }
         if editUndo?.before.id == id { editUndo = nil }
+        examplePersonIDs.remove(id)
         return true
     }
 
@@ -1103,7 +1173,9 @@ final class PeopleStore {
             }
             return true
         }
-        if !requiresServer && person.voiceProfileIDs.isEmpty { return removeLocally() }
+        let synthetic = examplePersonIDs.contains(id) && person.voiceServerKeys.isEmpty
+            && person.voiceProfileIDs.allSatisfy { exampleVoiceIDs.contains($0) }
+        if !requiresServer && (isDemo || synthetic || person.voiceProfileIDs.isEmpty) { return removeLocally() }
         guard let client else {
             deletionErrorMessage = String(memina: "Connect to the server to delete this person and their saved voice\nThe person has not been removed")
             return false
@@ -1115,7 +1187,7 @@ final class PeopleStore {
         deletingPersonIDs.insert(id)
         defer { deletingPersonIDs.remove(id) }
         do {
-            try await client.deleteVoiceProfiles(personID: id, profileIDs: person.voiceProfileIDs)
+            try await client.deleteVoiceProfiles(personID: id, profileIDs: person.voiceProfileIDs.filter { !exampleVoiceIDs.contains($0) })
             try Task.checkCancellation()
             return removeLocally()
         } catch is CancellationError {

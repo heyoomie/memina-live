@@ -1,0 +1,206 @@
+{
+  "introduction": "A ideia, as peças e as decisões por trás da Memina",
+  "topics": [
+    {
+      "id": 1,
+      "title": "Uma memória para o dia a dia",
+      "shortTitle": "A ideia",
+      "introduction": "A Memina está a ser criada com um objetivo simples: tornar mais fácil encontrar o que é útil nas conversas do dia a dia e transformá-lo em algo que possa rever e pôr em prática.",
+      "illustration": "InformationAboutMemory",
+      "paragraphs": [
+        {
+          "number": "1.1",
+          "title": "Comece pela conversa",
+          "text": "Os detalhes úteis surgem muitas vezes na fala do dia a dia: uma data, um pensamento, a promessa de voltar a um assunto ou uma reunião por marcar. A conversa é a fonte. A Memina procura ajudar a organizar esses detalhes sem os separar do contexto em que foram ditos."
+        },
+        {
+          "number": "1.2",
+          "title": "Facilite a revisão da informação",
+          "text": "Uma transcrição ajuda a percorrer o que foi dito. Um resumo ajuda a voltar aos pontos principais. As sugestões estruturadas podem dar a um detalhe útil um lugar mais claro, como uma nota, uma tarefa, uma reunião ou um rascunho."
+        },
+        {
+          "number": "1.2.1",
+          "title": "Mantenha a fonte à mão",
+          "text": "Um resultado útil deve levar de volta à conversa que lhe deu origem. As marcas de tempo da fonte e a navegação pela transcrição facilitam verificar as palavras usadas, ouvir o contexto e decidir se um detalhe gerado é suficientemente exato para ser utilizado."
+        },
+        {
+          "number": "1.2.2",
+          "title": "As decisões ficam consigo",
+          "text": "Encontrar uma possível tarefa não a torna um compromisso confirmado. A Memina pretende apresentar as sugestões para revisão e manter o passo de confirmação explícito. A pessoa que usa a app continua a ser responsável pela decisão final."
+        },
+        {
+          "number": "1.3",
+          "title": "Pensado para um dia normal",
+          "text": "O projeto concentra-se em gravar, ler, recordar e rever ações úteis. A interface deve tornar esses passos compreensíveis sem lhe pedir que aprenda o sistema de processamento que está por trás."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Três peças ligadas",
+      "shortTitle": "As peças",
+      "introduction": "A Memina band, a app do telemóvel e o servidor de processamento têm funções diferentes. Manter essas funções claras ajuda a explicar tanto a direção do produto como a configuração atual.",
+      "paragraphs": [
+        {
+          "number": "2.1",
+          "title": "Memina band",
+          "text": "A pulseira é o dispositivo que está a ser desenvolvido para captar áudio e estados locais do dispositivo. A sua construção física, fiabilidade e desempenho precisam de testes próprios. Um conceito visual ou um modelo digital não é prova de um dispositivo concluído e testado."
+        },
+        {
+          "number": "2.2",
+          "title": "A app do iPhone",
+          "text": "O telemóvel é a ponte e a interface. Apresenta conversas, pessoas, planos e resultados e grava ele próprio o áudio quando não se usa uma pulseira. Os seus ecrãs mostram o estado de uma gravação ou de um pedido de processamento e oferecem os controlos para a rever."
+        },
+        {
+          "number": "2.3",
+          "title": "O servidor de processamento",
+          "text": "O servidor configurado faz o processamento da fala e das conversas. A app envia o trabalho para o endereço guardado e lê, através dessa ligação, os trabalhos e perfis resultantes."
+        },
+        {
+          "number": "2.3.1",
+          "title": "Fala e falantes",
+          "text": "O processamento da fala converte o áudio numa transcrição. O processamento de falantes separa a fala e compara-a com os perfis de voz registados, quando existem. Uma voz separada e uma pessoa confirmada não são conclusões intercambiáveis."
+        },
+        {
+          "number": "2.3.2",
+          "title": "Resumo e estrutura",
+          "text": "As fases seguintes produzem um resumo e sugestões extraídas da conversa. Estas fases podem falhar separadamente e exigir revisão ou nova tentativa. A sua conclusão técnica não prova que cada afirmação gerada esteja correta."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "De uma conversa a detalhes úteis",
+      "shortTitle": "As suas conversas",
+      "introduction": "O caminho previsto é simples: captar uma conversa, manter a sua fonte, rever o que contém e confirmar os detalhes que merecem seguir para o resto do dia.",
+      "illustration": "InformationAboutAttention",
+      "paragraphs": [
+        {
+          "number": "3.1",
+          "title": "Uma fonte guardada",
+          "text": "Uma gravação dá à conversa um ponto de partida estável. A transcrição e as suas marcas de tempo facilitam a navegação nessa fonte. Resultados devem continuar ligados a essa fonte, em vez de se tornarem afirmações sem suporte num ecrã à parte."
+        },
+        {
+          "number": "3.2",
+          "title": "Resultados",
+          "text": "Uma tarefa é um pedido dirigido a si ou uma promessa que fez. Uma reunião proposta pode tornar-se um plano após confirmação. Uma decisão regista um acordo explícito."
+        },
+        {
+          "number": "3.2.1",
+          "title": "Decisões e rascunhos",
+          "text": "Os detalhes importantes e os pontos em aberto ficam no resumo. Um rascunho pode ajudar a preparar o texto para uma ação posterior."
+        },
+        {
+          "number": "3.2.2",
+          "title": "Tarefas e reuniões",
+          "text": "Uma ação sugerida precisa de que se reveja a sua redação, a pessoa e o momento antes de passar a ser um plano na Memina. A configuração de um calendário externo está atualmente como Brevemente. Mencionar uma data ao falar não estabelece um compromisso confirmado."
+        },
+        {
+          "number": "3.3",
+          "title": "Pessoas e incerteza",
+          "text": "As pessoas guardadas e os perfis de voz adicionados podem facilitar a organização de uma biblioteca. Quando um falante continua incerto, essa incerteza deve continuar visível. O produto deve ajudar a perceber as provas, em vez de esconder uma possível correspondência errada atrás de um nome com ar de certeza."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Espaço para o seu controlo",
+      "shortTitle": "O seu controlo",
+      "introduction": "Controlos claros fazem parte do produto, não são uma camada extra. Deve ser possível perceber o que está a ser gravado, o que foi gerado e o que ainda precisa da sua decisão.",
+      "paragraphs": [
+        {
+          "number": "4.1",
+          "title": "Gravação explícita",
+          "text": "A gravação tem início, pausa e fim. A app deve mostrar esses estados com clareza e respeitar uma interrupção. Uma gravação guardada e uma sessão de microfone ativa são coisas diferentes, e a interface tem de tornar essa diferença compreensível."
+        },
+        {
+          "number": "4.2",
+          "title": "Confirmação explícita",
+          "text": "As sugestões geradas são revistas antes de passarem a planos confirmados da app. Isto importa porque as conversas contêm possibilidades, perguntas e ideias abandonadas, além de compromissos claros. O passo de confirmação dá-lhe a oportunidade de verificar esse significado."
+        },
+        {
+          "number": "4.2.1",
+          "title": "Opções de calendário",
+          "text": "As Ligações tornam visível a disponibilidade de cada serviço previsto. A pré-visualização atual não oferece controlos de configuração de conta nem de sincronização de calendário, e preserva os dados guardados por versões anteriores."
+        },
+        {
+          "number": "4.3",
+          "title": "Limites visíveis",
+          "text": "Um pedido pendente, uma fase falhada e uma correspondência de falante incerta precisam de etiquetas claras. O mesmo vale para as funcionalidades que ainda estão em desenvolvimento. Uma interface limpa deve tornar o estado atual mais fácil de entender, em vez de o fazer parecer mais completo do que é."
+        },
+        {
+          "number": "4.4",
+          "title": "Perceba as suas informações",
+          "text": "Privacidade e dados explica o fluxo atual de dados entre a app e o servidor. Ajuda explica os controlos práticos. Em conjunto, dão o contexto necessário para usar a implementação atual sem adivinhar o que faz uma permissão, uma definição ou uma ação de recuperação."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Uma app com lugares claros",
+      "shortTitle": "A app",
+      "introduction": "A interface dá a cada tipo de informação o seu próprio lugar. O objetivo é tornar fácil encontrar o próximo passo útil, mantendo calmas as superfícies de leitura.",
+      "paragraphs": [
+        {
+          "number": "5.1",
+          "title": "Conversas",
+          "text": "Conversas é o lugar para encontrar as conversas gravadas e abrir a sua informação atual e a transcrição. Na sua biblioteca de gravações, oferece também o caminho para gravar uma nova conversa. O leitor de resultados é uma página mais profunda, com o seu próprio caminho de regresso."
+        },
+        {
+          "number": "5.2",
+          "title": "Pessoas",
+          "text": "Pessoas organiza as identidades usadas na sua biblioteca. Um perfil guardado e uma correspondência de voz trazem tipos diferentes de prova. Os nomes, as fotografias e a configuração da voz pertencem aos respetivos controlos e não se deduzem do aspeto visual de um cartão."
+        },
+        {
+          "number": "5.3",
+          "title": "Planos e revisão",
+          "text": "Os planos e os ecrãs de revisão de sugestões dão às ações possíveis um lugar onde ser verificadas. Um item gerado deve trazer contexto suficiente para se perceber por que apareceu. Guardar ou confirmar um item é um passo separado de o ver numa análise."
+        },
+        {
+          "number": "5.4",
+          "title": "Definições",
+          "text": "Toque no seu avatar ou nome no topo das Definições para abrir o perfil. Abaixo pode consultar o estado da Memina band, ajustar a app e gerir as ligações."
+        },
+        {
+          "number": "5.5",
+          "title": "Ler sem atrito",
+          "text": "A tipografia, o espaçamento e a navegação devem apoiar a leitura. Estes guias usam secções numeradas e um controlo flutuante de tópicos, para que uma explicação longa possa ser percorrida tópico a tópico ou através do Índice."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Construção passo a passo",
+      "shortTitle": "O nosso progresso",
+      "introduction": "A Memina é um projeto em curso. O Registo de alterações é o lugar onde o trabalho, as decisões e as alterações se mantêm visíveis à medida que a app e o dispositivo ganham forma.",
+      "illustration": "InformationAboutProgress",
+      "paragraphs": [
+        {
+          "number": "6.1",
+          "title": "O diário de desenvolvimento",
+          "text": "Uma entrada pode registar uma alteração num ecrã, uma decisão de navegação, uma investigação ou um refinamento da experiência. O diário atual trata do progresso. Mais tarde, quando o projeto chegar a essa fase, pode tornar-se um registo de alterações público do produto."
+        },
+        {
+          "number": "6.1.1",
+          "title": "Descreva a alteração real",
+          "text": "Uma boa entrada diz o que mudou e por que importa. Um conceito de design, uma implementação local e um resultado testado são marcos diferentes. Manter essa distinção torna o registo útil quando se revê uma decisão."
+        },
+        {
+          "number": "6.1.2",
+          "title": "Mantenha as provas junto do trabalho",
+          "text": "Uma captura de ecrã mostra um ecrã concreto. Uma compilação confirma que aquele código-fonte concreto compilou. Um teste abrange o comportamento que realmente exercitou. Nada disto deve servir para afirmar uma fiabilidade do hardware ou uma exatidão geral do processamento que não lhe diga respeito."
+        },
+        {
+          "number": "6.2",
+          "title": "Verifique a experiência real",
+          "text": "O projeto precisa de verificações técnicas e de revisão humana. Uma página tem de ser legível e utilizável, uma ação sugerida tem de corresponder à sua conversa e a pulseira tem de ser testada como dispositivo físico. São tipos de trabalho diferentes."
+        },
+        {
+          "number": "6.3",
+          "title": "Continuar a melhorar",
+          "text": "A próxima alteração útil vem da forma como o produto é usado e do que as suas provas mostram. O diário reúne essas alterações, incluindo os pequenos ajustes que, com o tempo, tornam a Memina mais clara e mais confortável."
+        }
+      ]
+    }
+  ]
+}

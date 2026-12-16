@@ -46,6 +46,7 @@ struct T3HomeBatteryPercentage: View {
     let role: MeminaTextRole
     var chargingIconSize: CGFloat = 10
     var chargingSpacing: CGFloat = 2
+    var chargingIconColor: Color = T3LoginTheme.text
     @Environment(\.meminaPieceReduceMotion) private var appReduced
     private var reduced: Bool { appReduced }
     private var motion: Animation? { reduced ? nil : T3LoginTheme.transition }
@@ -57,7 +58,7 @@ struct T3HomeBatteryPercentage: View {
                 .contentTransition(motion == nil || percent == nil ? .identity : .numericText(value: Double(percent ?? 0)))
                 .animation(motion, value: percent)
             T3LoginIcon(name: "zap", size: chargingIconSize)
-                .foregroundStyle(T3LoginTheme.text)
+                .foregroundStyle(chargingIconColor)
                 .opacity(charging ? 1 : 0)
                 .animation(motion, value: charging)
                 .accessibilityHidden(true)
@@ -128,3 +129,31 @@ private struct T3HomeBandGlass: Shape {
         return path.applying(CGAffineTransform(scaleX: rect.width / 32, y: rect.height / 32))
     }
 }
+
+#if DEBUG
+/// Review-only chrome. Delete after the user chooses 1 or 3; not a product setting or global design mode.
+struct T3HomeBandStudyPicker: View {
+    @Binding var selection: T3HomeBandVariant
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(T3HomeBandVariant.allCases) { variant in
+                Button { selection = variant } label: {
+                    Text(verbatim: variant.rawValue).meminaText(.segment(selected: selection == variant))
+                        .frame(width: 64, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(T3HomeControlStyle(selected: selection == variant, opensPopup: true,
+                                               radius: 6, visualHeight: 32))
+                .accessibilityLabel(variant == .original ? "Original band status" : "Band status variant \(variant.rawValue)")
+                .accessibilityAddTraits(selection == variant ? .isSelected : [])
+                .accessibilityIdentifier("band-study-\(variant.rawValue)")
+            }
+        }
+        .padding(.horizontal, 2)
+        .background {
+            RoundedRectangle(cornerRadius: 8).fill(T3LoginTheme.input.opacity(0.4)).frame(height: 36)
+        }
+        .foregroundStyle(T3LoginTheme.text)
+    }
+}
+#endif

@@ -1,0 +1,41 @@
+{
+  "configurations": [
+    {
+      "id": "20DE1C31-7019-5B39-911C-316DA9773DAD",
+      "name": "Configuration 1",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "codeCoverage": {
+      "targets": [
+        {
+          "containerPath": "container:Memina.xcodeproj",
+          "identifier": "3F98771276E36F939D3507E3",
+          "name": "Memina"
+        }
+      ]
+    },
+    "defaultTestExecutionTimeAllowance": 120,
+    "language": "en",
+    "preferredScreenCaptureFormat": "screenshots",
+    "region": "US",
+    "targetForVariableExpansion": {
+      "containerPath": "container:Memina.xcodeproj",
+      "identifier": "3F98771276E36F939D3507E3",
+      "name": "Memina"
+    },
+    "testTimeoutsEnabled": true
+  },
+  "testTargets": [
+    {
+      "parallelizable": false,
+      "target": {
+        "containerPath": "container:Memina.xcodeproj",
+        "identifier": "C33AE1193F72C52A009CF3A8",
+        "name": "MeminaTests"
+      }
+    }
+  ],
+  "version": 1
+}

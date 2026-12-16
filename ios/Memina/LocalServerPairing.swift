@@ -35,9 +35,10 @@ final class LocalServerPairing {
     }
 
     @ObservationIgnored private var resolvedPairing: ResolvedPairing?
-    private let addressKey = "band.local-audio.base-url"
-    private let checkKey = "band.local-audio.last-check"
+    private static let addressKey = "band.local-audio.base-url"
+    private static let checkKey = "band.local-audio.last-check"
 
+    /// inMemory avoids both UserDefaults writes and all Keychain access for previews and tests
     init(defaults: UserDefaults = .standard, inMemory: Bool = false, baseURLText: String = "",
          token: String = "", session: URLSession? = nil, keychainAccount: String? = nil) {
         self.defaults = defaults
@@ -48,8 +49,8 @@ final class LocalServerPairing {
             self.baseURLText = baseURLText
             storedToken = token
         } else {
-            self.baseURLText = defaults.string(forKey: addressKey) ?? ""
-            lastSuccessfulCheck = defaults.object(forKey: checkKey) as? Date
+            self.baseURLText = defaults.string(forKey: Self.addressKey) ?? ""
+            lastSuccessfulCheck = defaults.object(forKey: Self.checkKey) as? Date
             storedToken = ""
             if self.baseURLText.isEmpty {
                 // Without an address the token can only be used when setting up the connection.
@@ -122,7 +123,7 @@ final class LocalServerPairing {
             if !inMemory {
                 // A failed secure write must not pair a new address with an old credential
                 try keychain.save(credential)
-                defaults.set(url.absoluteString, forKey: addressKey)
+                defaults.set(url.absoluteString, forKey: Self.addressKey)
             }
             resolvedPairing = nil
             self.baseURLText = url.absoluteString
@@ -137,7 +138,7 @@ final class LocalServerPairing {
 
     func recordSuccessfulCheck(at date: Date = .now) {
         lastSuccessfulCheck = date
-        if !inMemory { defaults.set(date, forKey: checkKey) }
+        if !inMemory { defaults.set(date, forKey: Self.checkKey) }
     }
 }
 

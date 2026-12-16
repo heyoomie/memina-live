@@ -94,8 +94,7 @@ nonisolated extension MiMarkFrame {
 
 nonisolated private extension MiMarkFrame {
     var energy: Double {
-        if let voiceLevel { return min(1,max(0,voiceLevel)) }
-        return 0.47 + 0.29*sin(3*turn*t) + 0.21*sin(5*turn*t)
+        min(1, max(0, voiceLevel ?? 0))
     }
 
     func appPose() -> Swim {

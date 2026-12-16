@@ -174,3 +174,10 @@ struct MeminaMiEmptyState: View {
         }
     }
 }
+
+#Preview("People") {
+    MeminaMiEmptyState(title: "People you talk to",
+                      message: "People you save from a talk will appear here.",
+                      artwork: .people)
+        .frame(maxHeight: .infinity).background(MeminaPieceTheme.background)
+}

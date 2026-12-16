@@ -15,7 +15,7 @@ struct MeminaAgentConnectionsView: View {
     let openCalendar: (MeminaCalendarProvider) -> Void
 
     private var pairing: LocalServerPairing { session.serverPairing }
-    private var library: PeopleStore { session.ownLibrary.store }
+    private var library: PeopleStore { session.developer.store }
 
     var body: some View {
         ScrollView {
@@ -52,18 +52,19 @@ struct MeminaAgentConnectionsView: View {
             }
             connectButton
 
-            if !pairing.isConfigured {
-                pairingPrompt("agent-access-pair-mac", action: openPairing)
-            } else if loading {
-                T3OnboardingLoader(size: 20).accessibilityLabel("Checking agent access")
-            } else if let error {
-                Text(error).meminaText(.secondary).foregroundStyle(MeminaT3.error)
-                    .accessibilityIdentifier("agent-access-error")
-                Button("Retry") { Task { await load() } }.buttonStyle(T3LoginButtonStyle(variant: .outline))
-            } else if !inventory.connections.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Connected agents").meminaText(.section).accessibilityAddTraits(.isHeader)
-                    connectionRows
+            pairingPrompt("agent-access-pair-mac", action: openPairing)
+            if pairing.isConfigured {
+                if loading {
+                    T3OnboardingLoader(size: 20).accessibilityLabel("Checking agent access")
+                } else if let error {
+                    Text(error).meminaText(.secondary).foregroundStyle(MeminaT3.error)
+                        .accessibilityIdentifier("agent-access-error")
+                    Button("Retry") { Task { await load() } }.buttonStyle(T3LoginButtonStyle(variant: .outline))
+                } else if !inventory.connections.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Connected agents").meminaText(.section).accessibilityAddTraits(.isHeader)
+                        connectionRows
+                    }
                 }
             }
         }
@@ -110,8 +111,10 @@ struct MeminaAgentConnectionsView: View {
     }
 
     @ViewBuilder private func pairingPrompt(_ buttonID: String, action: @escaping () -> Void) -> some View {
-        Text("Connect a server to manage agent access.")
-            .meminaText(.secondary).foregroundStyle(MeminaT3.muted)
+        if !pairing.isConfigured {
+            Text("Connect a server to manage agent access.")
+                .meminaText(.secondary).foregroundStyle(MeminaT3.muted)
+        }
         Button("Server connection", action: action)
             .buttonStyle(T3LoginButtonStyle(variant: .outline))
             .accessibilityIdentifier(buttonID)
@@ -298,13 +301,13 @@ private struct MeminaAgentConnectionEditor: View {
     private var filteredTalks: [ProfileTalk] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
         return library.profileTalks.filter { talk in
-            (term.isEmpty || talk.title.localizedStandardContains(term) || talk.summary.localizedStandardContains(term))
+            !library.isDemo && (term.isEmpty || talk.title.localizedStandardContains(term) || talk.summary.localizedStandardContains(term))
         }
         .sorted { $0.startedAt > $1.startedAt }
     }
 
     private var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (wholeLibrary || !selected.isEmpty)
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (wholeLibrary || !selected.isEmpty) && !library.isDemo
             && (mode == .local || (remoteURL != nil && !oauthClient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
     }
 
@@ -558,7 +561,7 @@ private struct MeminaAgentConnectionEditor: View {
     }
 
     private func save() async throws {
-        let chosen = wholeLibrary ? [] : library.profileTalks.filter { selected.contains($0.id) }
+        let chosen = wholeLibrary ? [] : library.profileTalks.filter { selected.contains($0.id) && !library.isDemo }
         guard wholeLibrary || (chosen.count == selected.count && !chosen.isEmpty) else {
             error = String(memina: "A selected Talk is no longer available")
             selected = Set(chosen.map(\.id))

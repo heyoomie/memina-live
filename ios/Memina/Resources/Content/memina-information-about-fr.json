@@ -1,0 +1,206 @@
+{
+  "introduction": "L’idée, les éléments et les décisions derrière Memina",
+  "topics": [
+    {
+      "id": 1,
+      "title": "Une mémoire pour le quotidien",
+      "shortTitle": "L’idée",
+      "introduction": "Memina se construit autour d’un objectif simple : rendre les parties utiles des conversations de tous les jours plus faciles à retrouver et à transformer en quelque chose que vous pouvez vérifier et mettre en pratique.",
+      "illustration": "InformationAboutMemory",
+      "paragraphs": [
+        {
+          "number": "1.1",
+          "title": "Partez de la conversation",
+          "text": "Les détails utiles arrivent souvent dans le langage de tous les jours : une date, une pensée, une promesse de recontacter quelqu’un ou une réunion à organiser. La conversation est la source. Memina cherche à aider à organiser ces détails sans les séparer du contexte dans lequel ils ont été dits."
+        },
+        {
+          "number": "1.2",
+          "title": "Rendez l’information plus facile à vérifier",
+          "text": "Une transcription vous aide à parcourir ce qui a été dit. Un résumé vous aide à revenir sur ses points principaux. Des suggestions structurées peuvent donner à un détail utile une place plus claire, comme une note, une tâche, une réunion ou un brouillon."
+        },
+        {
+          "number": "1.2.1",
+          "title": "Gardez la source à portée de main",
+          "text": "Un résultat utile doit ramener à la conversation dont il vient. Les repères de temps de la source et la navigation dans la transcription permettent de vérifier la formulation, d’entendre le contexte et de décider si un détail généré est assez exact pour être utilisé."
+        },
+        {
+          "number": "1.2.2",
+          "title": "Les décisions restent avec vous",
+          "text": "Repérer une tâche possible n’en fait pas un engagement confirmé. Memina veut présenter les suggestions pour vérification et garder l’étape de confirmation explicite. La personne qui utilise l’app reste responsable du choix final."
+        },
+        {
+          "number": "1.3",
+          "title": "Conçu pour une journée ordinaire",
+          "text": "Le projet se concentre sur l’enregistrement, la lecture, la mémorisation et la vérification d’actions utiles. L’interface doit rendre ces étapes compréhensibles sans vous demander d’apprendre le système de traitement qui se trouve derrière."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Trois éléments reliés",
+      "shortTitle": "Les éléments",
+      "introduction": "Memina band, l’app du téléphone et le serveur de traitement ont des rôles différents. Les garder clairs aide à expliquer la direction du produit comme la configuration actuelle.",
+      "paragraphs": [
+        {
+          "number": "2.1",
+          "title": "Memina band",
+          "text": "Le bracelet est l’appareil en cours de développement pour capter l’audio et les états locaux de l’appareil. Sa construction physique, sa fiabilité et ses performances demandent leurs propres tests. Un concept visuel ou un modèle numérique ne prouve pas qu’un appareil est terminé et testé."
+        },
+        {
+          "number": "2.2",
+          "title": "L’app iPhone",
+          "text": "Le téléphone est le pont et l’interface. Il présente les conversations, les personnes, les plans et les résultats, et il enregistre lui-même l’audio quand aucun bracelet n’est utilisé. Ses écrans montrent l’état d’un enregistrement ou d’une demande de traitement et offrent les commandes pour le vérifier."
+        },
+        {
+          "number": "2.3",
+          "title": "Le serveur de traitement",
+          "text": "Le serveur configuré assure le traitement de la parole et des conversations. L’app envoie le travail à l’adresse enregistrée et lit par cette connexion les travaux et les profils obtenus."
+        },
+        {
+          "number": "2.3.1",
+          "title": "Parole et interlocuteurs",
+          "text": "Le traitement de la parole transforme l’audio en transcription. Le traitement des interlocuteurs sépare la parole et la compare aux profils vocaux enregistrés, quand il y en a. Une voix séparée et une personne confirmée ne sont pas des conclusions interchangeables."
+        },
+        {
+          "number": "2.3.2",
+          "title": "Résumé et structure",
+          "text": "Les étapes suivantes produisent un résumé et des suggestions tirées de la conversation. Ces étapes peuvent échouer séparément et demander une vérification ou une nouvelle tentative. Leur achèvement technique ne prouve pas que chaque énoncé généré est correct."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "De la conversation aux détails utiles",
+      "shortTitle": "Vos conversations",
+      "introduction": "Le parcours prévu est simple : enregistrer une conversation, en garder la source, vérifier ce qu’elle contient et confirmer les détails qui méritent d’entrer dans le reste de votre journée.",
+      "illustration": "InformationAboutAttention",
+      "paragraphs": [
+        {
+          "number": "3.1",
+          "title": "Une source conservée",
+          "text": "Un enregistrement donne à la conversation un point de départ stable. La transcription et ses repères de temps facilitent la navigation dans cette source. Résultats doivent rester liés à cette source plutôt que de devenir des affirmations sans appui sur un écran séparé."
+        },
+        {
+          "number": "3.2",
+          "title": "Résultats",
+          "text": "Une tâche correspond à une demande qui vous est adressée ou à une promesse que vous avez faite. Une réunion proposée peut devenir un plan après confirmation. Une décision consigne un accord explicite."
+        },
+        {
+          "number": "3.2.1",
+          "title": "Décisions et brouillons",
+          "text": "Les détails importants et les points en suspens restent dans le résumé. Un brouillon peut aider à préparer le texte d’une action ultérieure."
+        },
+        {
+          "number": "3.2.2",
+          "title": "Tâches et réunions",
+          "text": "Une action suggérée demande de vérifier sa formulation, la personne et le moment avant de devenir un plan dans Memina. La configuration d’un calendrier externe est actuellement marquée Bientôt disponible. Mentionner une date à l’oral ne constitue pas un engagement confirmé."
+        },
+        {
+          "number": "3.3",
+          "title": "Personnes et incertitude",
+          "text": "Les personnes enregistrées et les profils vocaux ajoutés peuvent faciliter l’organisation d’une bibliothèque. Quand un interlocuteur reste incertain, cette incertitude doit rester visible. Le produit doit vous aider à comprendre les éléments de preuve plutôt que de cacher une possible erreur derrière un nom d’apparence sûre."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "De la place pour votre contrôle",
+      "shortTitle": "Votre contrôle",
+      "introduction": "Des commandes claires font partie du produit, elles ne sont pas une couche en plus. Vous devez pouvoir voir ce qui est enregistré, ce qui a été généré et ce qui attend encore votre décision.",
+      "paragraphs": [
+        {
+          "number": "4.1",
+          "title": "Enregistrement explicite",
+          "text": "Un enregistrement a un début, une pause et une fin. L’app doit afficher ces états clairement et respecter une interruption. Une prise enregistrée et une session de micro active sont deux choses différentes, et l’interface doit rendre cette différence compréhensible."
+        },
+        {
+          "number": "4.2",
+          "title": "Confirmation explicite",
+          "text": "Les suggestions générées sont vérifiées avant de devenir des plans confirmés dans l’app. C’est important, car les conversations contiennent des possibilités, des questions et des idées abandonnées en plus d’engagements clairs. L’étape de confirmation vous donne l’occasion de vérifier ce sens."
+        },
+        {
+          "number": "4.2.1",
+          "title": "Choix de calendrier",
+          "text": "Connexions rend visible la disponibilité de chaque service prévu. L’aperçu actuel ne propose ni configuration de compte ni commandes de synchronisation du calendrier, et il conserve les données enregistrées par les versions précédentes."
+        },
+        {
+          "number": "4.3",
+          "title": "Limites visibles",
+          "text": "Une demande en attente, une étape échouée et une correspondance d’interlocuteur incertaine ont besoin d’étiquettes claires. Il en va de même pour les fonctions encore en développement. Une interface épurée doit faciliter la compréhension de l’état actuel, et non le faire paraître plus complet qu’il ne l’est."
+        },
+        {
+          "number": "4.4",
+          "title": "Comprendre vos informations",
+          "text": "Confidentialité et données explique le flux actuel des données entre l’app et le serveur. Aide explique les commandes pratiques. Ensemble, ces pages donnent le contexte nécessaire pour utiliser la version actuelle sans deviner ce que fait une autorisation, un réglage ou une action de récupération."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Une app aux repères clairs",
+      "shortTitle": "L’app",
+      "introduction": "L’interface donne à chaque type d’information sa propre place. L’objectif est de rendre la prochaine étape utile facile à trouver tout en gardant des surfaces de lecture calmes.",
+      "paragraphs": [
+        {
+          "number": "5.1",
+          "title": "Conversations",
+          "text": "Conversations est l’endroit où retrouver les conversations enregistrées et ouvrir leurs informations actuelles et leur transcription. Dans votre bibliothèque d’enregistrements, cette page offre aussi l’accès pour enregistrer une nouvelle conversation. Le lecteur de résultat est une page plus profonde, avec son propre retour."
+        },
+        {
+          "number": "5.2",
+          "title": "Personnes",
+          "text": "Personnes organise les identités utilisées dans votre bibliothèque. Un profil enregistré et une correspondance de voix apportent des types de preuves différents. Les noms, les photos et la configuration de la voix relèvent de leurs commandes propres et ne se déduisent pas de l’apparence d’une carte."
+        },
+        {
+          "number": "5.3",
+          "title": "Plans et vérification",
+          "text": "Les plans et les écrans de vérification des suggestions donnent aux actions possibles un endroit où être vérifiées. Un élément généré doit apporter assez de contexte pour comprendre pourquoi il est apparu. Enregistrer ou confirmer un élément est une étape distincte de celle de le voir dans une analyse."
+        },
+        {
+          "number": "5.4",
+          "title": "Réglages",
+          "text": "Touchez votre avatar ou votre nom en haut des Réglages pour ouvrir votre profil. En dessous, vous pouvez consulter l’état de Memina band, régler l’app et gérer les connexions."
+        },
+        {
+          "number": "5.5",
+          "title": "Lire sans effort",
+          "text": "La typographie, l’espacement et la navigation doivent soutenir la lecture. Ces guides utilisent des sections numérotées et une commande flottante de sujet afin qu’une longue explication reste navigable sujet par sujet, ou par le Sommaire."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Construit pas à pas",
+      "shortTitle": "Notre avancement",
+      "introduction": "Memina est un projet en cours. Le Journal des modifications est l’endroit où le travail, les décisions et les changements restent visibles à mesure que l’app et l’appareil prennent forme.",
+      "illustration": "InformationAboutProgress",
+      "paragraphs": [
+        {
+          "number": "6.1",
+          "title": "Le journal de développement",
+          "text": "Une entrée peut consigner un changement d’écran, une décision de navigation, un travail de recherche ou une amélioration de l’expérience. Le journal actuel porte sur l’avancement. Il pourra devenir plus tard un journal des modifications public du produit, quand le projet en sera là."
+        },
+        {
+          "number": "6.1.1",
+          "title": "Décrivez le changement réel",
+          "text": "Une entrée utile dit ce qui a changé et pourquoi c’est important. Un concept de design, une implémentation locale et un résultat testé sont des jalons différents. Garder cette distinction rend le registre utile quand on revient sur une décision."
+        },
+        {
+          "number": "6.1.2",
+          "title": "Gardez les preuves avec le travail",
+          "text": "Une capture d’écran montre un écran précis. Un build confirme que ce code source précis a compilé. Un test couvre le comportement qu’il a réellement exercé. Rien de cela ne doit servir à affirmer une fiabilité du matériel ou une exactitude générale du traitement qui n’y est pas liée."
+        },
+        {
+          "number": "6.2",
+          "title": "Vérifiez l’expérience réelle",
+          "text": "Le projet a besoin de vérifications techniques et d’une relecture humaine. Une page doit être lisible et utilisable, une action suggérée doit correspondre à sa conversation, et le bracelet doit être testé comme appareil physique. Ce sont des types de travail différents."
+        },
+        {
+          "number": "6.3",
+          "title": "Continuer à améliorer",
+          "text": "Le prochain changement utile vient de la façon dont le produit est utilisé et de ce que montrent ses preuves. Le journal rassemble ces changements, y compris les petits ajustements qui, avec le temps, améliorent la clarté et le confort de Memina."
+        }
+      ]
+    }
+  ]
+}

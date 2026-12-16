@@ -5,6 +5,7 @@ struct MeminaMilestoneDetail: View {
     let people: PeopleStore
     let milestone: MeminaMilestone
     @Binding var pageHeight: CGFloat
+    let filtered: Bool
     var seeAll: () -> Void
     @State private var light: Double?
     @BandDismiss private var dismiss
@@ -25,13 +26,16 @@ struct MeminaMilestoneDetail: View {
                             .accessibilityIdentifier("milestone-status")
                     }
                     .foregroundStyle(T3LoginTheme.muted)
-                    Text(milestone.headline).meminaText(.title)
+                    Text(milestone.name).meminaText(.title)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("milestone-name")
+                    Text(standing.isEarned ? milestone.headline : milestone.requirement).meminaText(.secondary)
+                        .foregroundStyle(T3LoginTheme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("milestone-headline")
-                        .meminaGlyphDecode(trigger: standing.isEarned, duration: 0.7)
-                    if let memory {
-                        Text(memory).meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
-                            .fixedSize(horizontal: false, vertical: true)
+                    if case .cumulative = milestone, !standing.isEarned {
+                        Text("\(standing.count) of \(milestone.target)").meminaText(.counter).monospacedDigit()
+                        MeminaMilestoneBar(fraction: standing.fraction)
                     }
                 }
                 actions
@@ -71,7 +75,7 @@ struct MeminaMilestoneDetail: View {
         return layout {
             if standing.isEarned {
                 ShareLink(item: MeminaMilestoneSharePicture(milestone: milestone, date: standing.date),
-                          preview: SharePreview(milestone.headline, image: Image(milestone.thumbnailArtwork))) {
+                          preview: SharePreview(milestone.name, image: Image(milestone.thumbnailArtwork))) {
                     HStack(spacing: 8) {
                         T3LoginIcon(name: "share-2", size: 18)
                         Text("Share")
@@ -80,9 +84,11 @@ struct MeminaMilestoneDetail: View {
                 .buttonStyle(T3LoginButtonStyle(variant: .outline))
                 .accessibilityIdentifier("milestone-share")
             }
-            Button(String(memina: "See all \(MeminaMilestone.all.count)"), action: seeAll)
-                .buttonStyle(T3LoginButtonStyle())
-                .accessibilityIdentifier("milestone-see-all")
+            if filtered {
+                Button(String(memina: "See all \(MeminaMilestone.all.count)"), action: seeAll)
+                    .buttonStyle(T3LoginButtonStyle())
+                    .accessibilityIdentifier("milestone-see-all")
+            }
         }
     }
 
@@ -98,14 +104,6 @@ struct MeminaMilestoneDetail: View {
     private var statusLine: String {
         guard case .earned(let date) = standing.state, let date else { return statusTitle }
         return String(memina: "Earned \(ProfileCopy.date(date))")
-    }
-
-    private var memory: String? {
-        guard milestone.family == .talks, standing.isEarned,
-              let first = history.standings().first(where: { $0.milestone.family == .talks })?.date else { return nil }
-        let names = Set(people.profileTalks.flatMap(\.voiceIDs)).count
-        guard names > 0 else { return String(memina: "The first one was on \(ProfileCopy.date(first, format: "MMM d"))") }
-        return String(memina: "\(names) voices since the first one on \(ProfileCopy.date(first, format: "MMM d"))")
     }
 
     private func ignite() {
@@ -186,7 +184,9 @@ private struct MeminaMilestoneShareCard: View {
     var body: some View {
         VStack(spacing: 6) {
             MeminaMilestoneMedal(milestone: milestone, size: 300)
-            Text(milestone.headline).meminaText(.screenTitle).foregroundStyle(T3LoginTheme.text)
+            Text(milestone.name).meminaText(.screenTitle).foregroundStyle(T3LoginTheme.text)
+            Text(milestone.headline).meminaText(.secondary).foregroundStyle(T3LoginTheme.text)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             if let date {
                 Text(ProfileCopy.date(date)).meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
             }

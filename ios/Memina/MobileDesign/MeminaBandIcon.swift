@@ -5,6 +5,14 @@ enum MeminaLibraryRecordingState {
     case idle, recording, paused
 
     @MainActor static func current(in session: AppSession) -> Self {
+        #if DEBUG
+        let options = MeminaLaunchOptions.current
+        if options.contains(.bandTakeFixture) { return MeminaBandTakeFixture.shared.state }
+        if options.contains(.talkCards) {
+            if options.contains(.bandRecordingFixture) { return .recording }
+            if options.contains(.bandPausedFixture) { return .paused }
+        }
+        #endif
         let states = [session.activeCapture.audio.state, session.activeEnrollment.audio.state]
         if states.contains(.recording) { return .recording }
         if states.contains(.paused) { return .paused }

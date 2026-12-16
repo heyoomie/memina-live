@@ -3,15 +3,22 @@ import Observation
 import SwiftUI
 import Synchronization
 
+/// The interface language, chosen in onboarding or App settings. A change applies at once.
+/// It is also written to the iOS per-app language, so Settings > memina > Language shows the same choice
+/// and system prompts follow it after a relaunch; a choice made there is read back at launch.
+/// Readable from any thread; a view that reads it is redrawn when it changes.
 nonisolated final class MeminaLanguage: Observable, Sendable {
     static let shared: MeminaLanguage = {
-        MeminaLanguage(defaults: .standard)
+        // Canvases, previews and tests switch the language for this launch only.
+        MeminaLanguage(defaults: MeminaLaunchOptions.current.isIsolated ? nil : .standard)
     }()
 
     private let registrar = ObservationRegistrar()
     private let state: Mutex<MeminaAppLanguage>
     private nonisolated(unsafe) let defaults: UserDefaults?
 
+    /// English to start with, whatever the iPhone language; a language chosen in memina
+    /// or in Settings > memina > Language is read back at launch.
     init(defaults: UserDefaults?, launch: MeminaAppLanguage? = nil) {
         self.defaults = defaults
         state = Mutex(launch ?? Self.chosen() ?? .english)

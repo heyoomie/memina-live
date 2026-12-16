@@ -45,42 +45,12 @@
     "No talks on this day": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No talks on this day"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В этот день разговоров нет"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay conversaciones ese día"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune conversation ce jour-là"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keine Gespräche an diesem Tag"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sem conversas neste dia"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "No talks on this day" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "В этот день разговоров нет" } },
+        "es": { "stringUnit": { "state": "translated", "value": "No hay conversaciones ese día" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucune conversation ce jour-là" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Keine Gespräche an diesem Tag" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Sem conversas neste dia" } }
       }
     },
     "View all": {
@@ -407,6 +377,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Partilhar conversa"
+          }
+        }
+      }
+    },
+    "Deletion is available in your library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deletion is available in your library"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удаление доступно в своей библиотеке"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes eliminar en tu biblioteca"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen ist in deiner Bibliothek verfügbar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La suppression est disponible dans votre bibliothèque"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A eliminação está disponível na tua biblioteca"
           }
         }
       }

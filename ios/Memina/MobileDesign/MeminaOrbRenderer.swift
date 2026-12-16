@@ -1,12 +1,13 @@
 import MetalKit
 import MetalPerformanceShaders
 import SwiftUI
+import ThinkingOrbsKit
 import os
 
 struct MeminaAssistantOrb: View {
     let size: CGFloat
     var palette: MeminaOrbPalette = .ice
-    var style: MeminaOrbStyle = .particles
+    var style: MeminaOrbStyle = .thinking
     var reduceMotionOverride = false
     @Environment(\.meminaPieceReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
@@ -14,7 +15,13 @@ struct MeminaAssistantOrb: View {
 
     var body: some View {
         Group {
-            if style == .thought {
+            if style == .thinking {
+                // Libraries.dev's hero labelled Thinking is the original composing/64
+                // preset. Keep its geometry, neutral ink and speed without a tint.
+                ThinkingOrb(state: .composing, size: .px64, theme: .dark,
+                            paused: !visible || scenePhase != .active || reduceMotion || reduceMotionOverride,
+                            displaySize: Double(size))
+            } else if style == .thought {
                 MeminaThoughtOrb(size: size, reduceMotionOverride: reduceMotionOverride, palette: palette)
             } else if style == .glass {
                 AmberOrbCanvas(moving: visible && scenePhase == .active && !reduceMotion && !reduceMotionOverride,

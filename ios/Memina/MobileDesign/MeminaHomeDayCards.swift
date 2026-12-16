@@ -2,6 +2,8 @@ import SwiftUI
 
 struct MeminaDayReviewMessage: View {
     let review: MeminaDayReview
+    /// A review that has just been prepared settles out of the glyph field block by block, as the
+    /// finale of the day. One opened again later shows as is.
     var reveals = false
     @State private var revealed = 0
     private static let step = 0.38
@@ -9,31 +11,37 @@ struct MeminaDayReviewMessage: View {
         VStack(alignment: .leading, spacing: 22) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(ProfileCopy.date(review.date, format: "MMMM d")).meminaText(.title)
-                Text("\(review.talks.count) conversations with \(review.people) identified people\n\(MeminaPersonalStats.duration(review.seconds)) recorded")
-                    .meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }.meminaGlyphDecode(trigger: revealed, duration: 0.8)
-            VStack(alignment: .leading, spacing: 12) {
-                Text(review.analysisNotice == nil ? "New to review" : "Available findings").meminaText(.label)
-                findingsChart
-                if let notice = review.analysisNotice {
-                    Text(notice).meminaText(.caption).foregroundStyle(T3LoginTheme.muted)
+                if review.sections.contains(.totals) {
+                    Text("\(review.talks.count) conversations with \(review.people) identified people\n\(MeminaPersonalStats.duration(review.seconds)) recorded")
+                        .meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("These are findings from your talks\nMeetings and tasks still need your confirmation")
-                    .meminaText(.caption).foregroundStyle(T3LoginTheme.muted)
-            }.meminaGlyphDecode(trigger: revealed, duration: 0.8, delay: Self.step)
-            VStack(alignment: .leading, spacing: 14) {
-                Text("What you talked about").meminaText(.section)
-                MeminaPagedRows(review.talks, identifier: "day-review-load-more") { talk in
-                    VStack(alignment: .leading, spacing: 7) {
-                        Text(talk.title).meminaText(.label)
-                        Text(talk.summary).meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
-                        if talk.excerpt { Text("From the available excerpt").meminaText(.caption).foregroundStyle(T3LoginTheme.muted) }
-                    }.fixedSize(horizontal: false, vertical: true).meminaSelectableWhenSettled()
-                }
-            }.meminaGlyphDecode(trigger: revealed, duration: 1.1, delay: Self.step * 2)
-            if !review.plans.isEmpty {
+            }.meminaGlyphDecode(trigger: revealed, duration: 0.8)
+            if review.sections.contains(.findings) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(review.analysisNotice == nil ? "New to review" : "Available findings").meminaText(.label)
+                    findingsChart
+                    if let notice = review.analysisNotice {
+                        Text(notice).meminaText(.caption).foregroundStyle(T3LoginTheme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("These are findings from your talks\nMeetings and tasks still need your confirmation")
+                        .meminaText(.caption).foregroundStyle(T3LoginTheme.muted)
+                }.meminaGlyphDecode(trigger: revealed, duration: 0.8, delay: Self.step)
+            }
+            if review.sections.contains(.conversations) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("What you talked about").meminaText(.section)
+                    MeminaPagedRows(review.talks, identifier: "day-review-load-more") { talk in
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text(talk.title).meminaText(.label)
+                            Text(talk.summary).meminaText(.secondary).foregroundStyle(T3LoginTheme.muted)
+                            if talk.excerpt { Text("From the available excerpt").meminaText(.caption).foregroundStyle(T3LoginTheme.muted) }
+                        }.fixedSize(horizontal: false, vertical: true).meminaSelectableWhenSettled()
+                    }
+                }.meminaGlyphDecode(trigger: revealed, duration: 1.1, delay: Self.step * 2)
+            }
+            if review.sections.contains(.agenda), !review.plans.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Still on your agenda").meminaText(.section)
                     MeminaPagedRows(review.plans, identifier: "day-review-plans-more") { plan in

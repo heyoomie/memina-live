@@ -6,7 +6,8 @@ import UIKit
 @MainActor @Observable
 final class MeminaAppPreferences {
     static let shared: MeminaAppPreferences = {
-        MeminaAppPreferences(defaults: .standard)
+        // Canvases, previews and tests never read or change the person's own preferences.
+        MeminaAppPreferences(defaults: MeminaLaunchOptions.current.isIsolated ? nil : .standard)
     }()
 
     var reduceAnimations: Bool {
@@ -19,14 +20,23 @@ final class MeminaAppPreferences {
     var recordsWithBand: Bool {
         didSet { defaults?.set(recordsWithBand, forKey: "memina.preferences.recordsWithBand") }
     }
+    /// When the day summary arrives, in minutes after midnight.
     var summaryMinutes: Int {
         didSet { defaults?.set(summaryMinutes, forKey: "memina.preferences.summaryMinutes") }
     }
-    var summaryStyle: MeminaSummaryStyle {
-        didSet { defaults?.set(summaryStyle.rawValue, forKey: "memina.preferences.summaryStyle") }
+    var audioRetention: MeminaAudioRetention {
+        didSet { defaults?.set(audioRetention.rawValue, forKey: "memina.preferences.audioRetentionDays") }
     }
-    var summaryTone: MeminaSummaryTone {
-        didSet { defaults?.set(summaryTone.rawValue, forKey: "memina.preferences.summaryTone") }
+    var reviewSections: MeminaReviewSections {
+        didSet { defaults?.set(reviewSections.rawValue, forKey: "memina.preferences.reviewSections") }
+    }
+
+    static var bandIsDefaultSource: Bool {
+        #if targetEnvironment(simulator)
+        false
+        #else
+        true
+        #endif
     }
     @ObservationIgnored private let defaults: UserDefaults?
 
@@ -34,10 +44,11 @@ final class MeminaAppPreferences {
         self.defaults = defaults
         reduceAnimations = defaults?.bool(forKey: "memina.preferences.reduceAnimations") ?? false
         keepScreenAwake = defaults?.bool(forKey: "memina.preferences.keepScreenAwake") ?? false
-        recordsWithBand = defaults?.object(forKey: "memina.preferences.recordsWithBand") as? Bool ?? false
+        recordsWithBand = defaults?.object(forKey: "memina.preferences.recordsWithBand") as? Bool ?? Self.bandIsDefaultSource
+        audioRetention = MeminaAudioRetention(rawValue: defaults?.integer(forKey: "memina.preferences.audioRetentionDays") ?? 0) ?? .forever
+        let saved = MeminaReviewSections(rawValue: defaults?.integer(forKey: "memina.preferences.reviewSections") ?? 0)
+        reviewSections = saved.hasContent ? saved.intersection(.all) : .all
         summaryMinutes = defaults?.object(forKey: "memina.preferences.summaryMinutes") as? Int ?? MeminaClock.summary
-        summaryStyle = defaults?.string(forKey: "memina.preferences.summaryStyle").flatMap(MeminaSummaryStyle.init(rawValue:)) ?? .short
-        summaryTone = defaults?.string(forKey: "memina.preferences.summaryTone").flatMap(MeminaSummaryTone.init(rawValue:)) ?? .friendly
     }
 }
 

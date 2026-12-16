@@ -21,6 +21,7 @@ import UIKit
     private(set) var energy = 0.0
     /// Where voice waves start, in global coordinates (memina band's icon or picture).
     var voiceOrigin: CGPoint?
+    /// The band link dropped: the field stands still and grey and sends no waves until it returns
     var frozen = false
     private var voiceFloor = 0.0
     private var lastVoice = Date.distantPast
@@ -95,6 +96,12 @@ struct MeminaGlyphSurface: View {
     }
 }
 
+/// Glyphs sit on a 6.5 x 13 pt grid in an 8 pt monospaced
+/// face and mutate about once a second. Flat patches of them show where a slow noise rises and
+/// drift right at about 26 pt/s. A tap sends out a loose circle with a randomly wavy edge. Its radius grows as
+/// 323·t^0.71 pt, the ring is 0.18 of the radius deep with a hard outer edge, a faint grey wake
+/// fills the inside of a tap's wave and the middle stays dark. Bright ring glyphs are in the accent colour and dim ones
+/// grey; it holds for 1.5 s, then fades by 2.6 s. Voice energy thickens the patches.
 struct MeminaGlyphField: View {
     let date: Date
     let ripples: [MeminaGlyphRipples.Ripple]
@@ -135,6 +142,8 @@ struct MeminaGlyphField: View {
     private static let faceOfGlyph = glyphs.map { glyph in faces.firstIndex(of: glyph) ?? 0 }
     private static let cell = CGSize(width: 6.5, height: 13)
     private static let epoch = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    /// The ring in the theme accent: orange on dark, dimmed to the brightness
+    /// of the measured steel blue so the field stays quiet.
     private static let ringColor = MeminaAppearance.accent.mix(with: .black, by: 0.35)
     // The dimmest glyph colour measured in the reference video.
     static let grey = Color(red: 150 / 255, green: 154 / 255, blue: 157 / 255)
@@ -316,6 +325,11 @@ nonisolated final class MeminaGlyphFaces: @unchecked Sendable {
     }
 }
 
+/// Feeds the voice of the take in progress into a glyph field: the microphone level of a real
+/// recording, or the example signal the Device screen already shows in the example library.
+/// It samples only while a take records and the screen is visible. A take starting sends one
+/// strong wave, a take ending sends its glyphs to the Talks tab where the new talk appears, and a
+/// dropped band link freezes the field until one wave marks its return.
 struct MeminaVoiceRipplesModifier: ViewModifier {
     let ripples: MeminaGlyphRipples
     var streamsToTalks = false
@@ -332,9 +346,15 @@ struct MeminaVoiceRipplesModifier: ViewModifier {
         content.task(id: listening) {
             guard listening else { ripples.quiet(); return }
             while !Task.isCancelled {
-                let capture = session.activeCapture.audio
-                let audio = capture.state == .recording ? capture : session.activeEnrollment.audio
-                let level = audio.state == .recording ? audio.level : 0
+                let current = session.deviceTelemetry(at: .now)
+                let level: Double
+                if current.demoAudio || MeminaBandTakeFixture.active {
+                    level = MeminaDeviceSignal.demoLevel(at: Date.now.timeIntervalSince1970)
+                } else {
+                    let capture = session.activeCapture.audio
+                    let audio = capture.state == .recording ? capture : session.activeEnrollment.audio
+                    level = audio.state == .recording ? audio.level : 0
+                }
                 ripples.listen(level)
                 try? await Task.sleep(for: .milliseconds(70))
             }
@@ -356,6 +376,8 @@ struct MeminaVoiceRipplesModifier: ViewModifier {
     }
 }
 
+/// Glyphs that travel across the screen from one place to another: a finished take flowing from
+/// memina band's icon into the Talks tab. Targets are the dock's tabs.
 @Observable final class MeminaGlyphStreams {
     struct Stream: Identifiable {
         let id = UUID()
@@ -440,9 +462,37 @@ struct MeminaGlyphStreamOverlay: View {
     }
 }
 
+/// A take that starts and ends on a schedule with the band link dropping and returning, so start,
+/// stop, the stream to Talks and the frozen field can be watched in the Simulator. DEBUG only.
+@MainActor @Observable final class MeminaBandTakeFixture {
+    static let shared = MeminaBandTakeFixture()
+    var state: MeminaLibraryRecordingState = .idle
+    static var active: Bool {
+        #if DEBUG
+        MeminaLaunchOptions.current.contains(.bandTakeFixture)
+        #else
+        false
+        #endif
+    }
+
+    /// `long` keeps the take recording, for checks that need a take in progress.
+    func run(_ session: AppSession) {
+        session.bandStatus = MeminaBandStatus(batteryPercent: 84, connected: true)
+        let long = MeminaLaunchOptions.current.value(after: .bandTakeFixture) == "long"
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(3)); state = .recording
+            guard !long else { return }
+            try? await Task.sleep(for: .seconds(7)); state = .idle
+            try? await Task.sleep(for: .seconds(3)); session.bandStatus = MeminaBandStatus(batteryPercent: 84, connected: false)
+            try? await Task.sleep(for: .seconds(4)); session.bandStatus = MeminaBandStatus(batteryPercent: 84, connected: true)
+        }
+    }
+}
+
 extension View {
     /// `streamsToTalks` where the dock shows, so a finished take can be seen arriving in Talks.
     func meminaVoiceRipples(_ ripples: MeminaGlyphRipples, streamsToTalks: Bool = false) -> some View {
         modifier(MeminaVoiceRipplesModifier(ripples: ripples, streamsToTalks: streamsToTalks))
     }
 }
+

@@ -294,7 +294,7 @@ struct PeopleVoiceIdentificationView: View {
 
     private var canListen: Bool {
         guard sourceLine != nil, let filename = sourceTalk?.audioFilename else { return false }
-        return FileManager.default.fileExists(atPath: AudioService.recordingURL(filename: filename).path)
+        return FileManager.default.fileExists(atPath: AudioService.playbackURL(filename: filename).path)
     }
 
     private func listenButton(_ excerpt: String) -> some View {
@@ -443,3 +443,40 @@ struct PeopleVoiceIdentificationView: View {
         else { failure = store.errorMessage ?? String(memina: "Could not save this name"); store.errorMessage = nil }
     }
 }
+
+#if DEBUG
+/// Explicit fileless UI fixture. replaceExamples refuses disk-backed user stores.
+enum PeopleVoiceIdentificationFixture {
+    static func apply(to store: PeopleStore) {
+        let options = MeminaLaunchOptions.current
+        guard options.contains(.peopleIdentificationFixture) else { return }
+        let requested = options.integer(after: .peopleIdentificationCount) ?? 8
+        let count = max(0, min(60, requested))
+        let known = UUID(uuidString: "D7100000-0000-4000-8000-000000000099")!
+        let person = PersonProfile(id: UUID(uuidString: "D7200000-0000-4000-8000-000000000099")!, voiceProfileIDs: [known],
+                                   firstName: "Emma", lastName: "Wilson", avatar: AvatarRecipe(voiceID: known))
+        var voices: [UnassignedVoice] = []
+        var talks = [ProfileTalk(title: "Design review", startedAt: .now.addingTimeInterval(-7200), duration: 90, voiceIDs: [known])]
+        for number in 1...max(1, count) where number <= count {
+            let id = UUID(uuidString: String(format: "D7100000-0000-4000-8000-%012d", number))!
+            let date = Date.now.addingTimeInterval(-Double(number) * 2700)
+            voices.append(.init(id: id, number: number, languages: [.english], lastConversationAt: date, avatar: AvatarRecipe(voiceID: id)))
+            if !options.contains(.peopleIdentificationNoSource) {
+                var talk = ProfileTalk(title: number == 1 ? "Coffee after the design review" : "Conversation \(number)", startedAt: date,
+                                       duration: 90, voiceIDs: [id], languages: [.english],
+                                       transcript: [.init(offset: 2, voiceID: id, text: "The coffee shop next to the studio opens early", endOffset: 6)])
+                // The latest talk has a recording, so Listen can be tried on it.
+                if number == 1, let source = Bundle.main.url(forResource: "voices-narrator", withExtension: "m4a") {
+                    let name = "memina-voice-identification-audio.m4a"
+                    let url = AudioService.recordingURL(filename: name)
+                    try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    if !FileManager.default.fileExists(atPath: url.path) { try? FileManager.default.copyItem(at: source, to: url) }
+                    talk.audioFilename = name
+                }
+                talks.append(talk)
+            }
+        }
+        store.replaceExamples(with: .init(people: [person], voices: voices, talks: talks, plans: []))
+    }
+}
+#endif

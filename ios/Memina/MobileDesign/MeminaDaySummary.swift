@@ -1,28 +1,11 @@
 import SwiftUI
 
-nonisolated enum MeminaSummaryStyle: String, CaseIterable, Codable, Sendable {
-    case short, detailed
-    var title: LocalizedStringResource {
-        self == .short ? LocalizedStringResource("Short", comment: "Day summary length") : LocalizedStringResource("Detailed", comment: "Day summary length")
-    }
-}
-
-nonisolated enum MeminaSummaryTone: String, CaseIterable, Codable, Sendable {
-    case friendly, professional, casual, direct, playful
-    var title: LocalizedStringResource {
-        switch self {
-        case .friendly: LocalizedStringResource("Friendly", comment: "Day summary tone")
-        case .professional: LocalizedStringResource("Professional", comment: "Day summary tone")
-        case .casual: LocalizedStringResource("Casual", comment: "Day summary tone")
-        case .direct: LocalizedStringResource("Direct", comment: "Day summary tone")
-        case .playful: LocalizedStringResource("Playful", comment: "Day summary tone")
-        }
-    }
-}
-
+/// The interface language: English, Russian, Spanish, German, French, Portuguese,
+/// each listed by its English name. Onboarding starts on English, never on the iPhone language.
 nonisolated enum MeminaAppLanguage: String, CaseIterable, Codable, Sendable {
     case english, russian, spanish, german, french, portuguese
 
+    /// Always the English name, whatever the interface language.
     var title: String {
         switch self {
         case .english: "English"
@@ -59,6 +42,7 @@ nonisolated enum MeminaAppLanguage: String, CaseIterable, Codable, Sendable {
 /// A time of day in minutes after midnight, written on a 24-hour clock.
 nonisolated enum MeminaClock {
     static let summary = 21 * 60
+    /// A usual night, offered at once as the quiet hours.
     static let bedtime = 23 * 60
     static let wake = 7 * 60
 
@@ -83,6 +67,8 @@ nonisolated enum MeminaClock {
     }
 }
 
+/// A city in the time zone search: every zone's own city, and well-known cities that share a zone
+///, so Saint Petersburg or Barcelona can be found by name.
 nonisolated struct MeminaCity: Hashable, Sendable {
     let name: String
     let zone: String
@@ -225,11 +211,14 @@ nonisolated struct MeminaCity: Hashable, Sendable {
     }
 }
 
+/// One line of a settings card: icon, title and the value on the right. The value keeps the text color even while its control is open.
 struct MeminaSettingLine<Value: View>: View {
     let icon: String
     let title: LocalizedStringResource
     @ViewBuilder var value: Value
 
+    // The value is never wrapped (23:00 to 07:00 stays one line): when the line
+    // cannot hold title and value side by side, the value moves under the title.
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
@@ -331,6 +320,8 @@ struct MeminaTimeRow: View {
     }
 }
 
+/// Quiet hours as one range: a line with the night, and a track from noon to noon
+/// where both ends are dragged, so the night is never split across midnight.
 struct MeminaTimeRangeRow: View {
     let icon: String
     let title: LocalizedStringResource
@@ -366,6 +357,9 @@ struct MeminaTimeRangeRow: View {
     }
 }
 
+/// Noon to noon, in 15 minute steps. The end stays at least an hour after the start.
+/// While dragged, a knob follows the finger exactly and the times change in steps; on release it
+/// settles onto its step with a spring.
 struct MeminaNightRange: View {
     @Binding var start: Int
     @Binding var end: Int
@@ -587,6 +581,7 @@ private struct MeminaPreferenceLabel<Value: View>: View {
     }
 }
 
+/// A button with no press effect: the dropdown never sinks under the finger.
 struct MeminaStillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View { configuration.label }
 }

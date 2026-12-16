@@ -1,0 +1,223 @@
+{
+  "introduction": "Como as suas informações circulam na Memina, o que fica guardado no seu iPhone e o que é enviado para o seu servidor ligado",
+  "topics": [
+    {
+      "id": 1,
+      "title": "As suas informações",
+      "shortTitle": "Os seus dados",
+      "introduction": "Uma conversa, um perfil de voz e um evento do calendário são tipos diferentes de informação. Cada um tem a sua própria finalidade e os seus próprios controlos.",
+      "paragraphs": [
+        {
+          "number": "1.1",
+          "title": "Conversas",
+          "text": "Quando grava uma conversa, a Memina guarda um ficheiro de áudio e a informação necessária para mostrar a gravação, como a hora de início e a duração. O processamento pode acrescentar uma transcrição, etiquetas de falante, um resumo e sugestões extraídas da conversa."
+        },
+        {
+          "number": "1.1.1",
+          "title": "Áudio e transcrição",
+          "text": "O áudio é a fonte original. A transcrição é uma interpretação gerada dessa fonte, com informação de tempo quando disponível. Um erro de ortografia ou uma etiqueta de falante incerta não altera a gravação original. Verifique a fonte quando um detalhe for importante."
+        },
+        {
+          "number": "1.1.2",
+          "title": "Resumos e sugestões",
+          "text": "Um resumo facilita a revisão de uma conversa. As tarefas, reuniões e decisões são apresentadas como resultados separados. Podem estar incompletos ou errados, por isso deve verificar uma sugestão antes de a usar como plano ou compromisso."
+        },
+        {
+          "number": "1.2",
+          "title": "Nomes, fotografias e perfis de voz",
+          "text": "O seu perfil contém o nome e a fotografia que escolher. As pessoas podem ter os seus próprios nomes e perfis de voz guardados. Um perfil de voz serve para comparar um falante com uma voz registada; não torna certa cada identificação de falante posterior."
+        },
+        {
+          "number": "1.2.1",
+          "title": "A sua fotografia de perfil",
+          "text": "O seletor de fotografias do perfil entrega à Memina a imagem que selecionar. A app prepara uma cópia mais pequena para o seu perfil e remove os metadados da fotografia durante essa preparação. Escolher uma fotografia não importa toda a sua biblioteca de fotografias."
+        },
+        {
+          "number": "1.3",
+          "title": "Diário de desenvolvimento",
+          "text": "O Registo de alterações é um registo do trabalho feito na Memina. As suas entradas descrevem o progresso do desenvolvimento e podem incluir uma ilustração. Abrir uma entrada não inicia uma gravação, não envia uma conversa nem altera um perfil de voz guardado."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Gravação e processamento",
+      "shortTitle": "Processamento",
+      "introduction": "O telefone fornece a interface e capta o áudio. O servidor configurado faz o processamento das conversas usado na configuração local atual.",
+      "paragraphs": [
+        {
+          "number": "2.1",
+          "title": "Iniciar uma gravação",
+          "text": "A gravação começa com uma ação de gravar explícita e requer permissão do microfone. Os controlos de gravação mostram o estado real, a gravar ou em pausa. Uma interrupção de áudio pode pausar a captação; volte ao gravador e verifique o seu estado antes de continuar."
+        },
+        {
+          "number": "2.1.1",
+          "title": "Terminar uma conversa",
+          "text": "Terminar guarda o áudio captado e entrega-o ao fluxo de processamento existente. O diário local de gravações acompanha o trabalho pendente, para que sair do ecrã não transforme a gravação guardada numa gravação nova e sem relação."
+        },
+        {
+          "number": "2.2",
+          "title": "O seu servidor ligado",
+          "text": "Nas gravações reais, a Memina envia o áudio e os metadados do pedido para o endereço do servidor guardado em Ligação ao servidor. Esse servidor pode produzir uma transcrição, comparar falantes com perfis de voz guardados e gerar um resumo e sugestões estruturadas."
+        },
+        {
+          "number": "2.2.1",
+          "title": "Fases de processamento separadas",
+          "text": "A transcrição, o resumo e a análise podem concluir-se ou falhar de forma independente. Uma transcrição concluída pode continuar disponível quando uma fase posterior falha. Reabrir um resultado deve mostrar o seu estado existente; uma nova tentativa explícita é uma ação separada."
+        },
+        {
+          "number": "2.2.2",
+          "title": "Servidor original",
+          "text": "Uma gravação ou um perfil de voz guardado pode pertencer ao servidor onde foi processado. Ligar outro servidor não torna os registos do servidor antigo disponíveis nesse servidor. Volte a ligar ao servidor original quando um ecrã o pedir."
+        },
+        {
+          "number": "2.3",
+          "title": "A biblioteca de exemplo",
+          "text": "A biblioteca de exemplo é separada da sua biblioteca de gravações reais. Alternar entre elas muda a coleção que a interface mostra. Não elimina a outra coleção, e a biblioteca de exemplo não substitui uma análise concluída da sua própria gravação."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Permissões do sistema",
+      "shortTitle": "Permissões",
+      "introduction": "As permissões do iPhone controlam o acesso ao microfone, aos calendários, às fotografias selecionadas e aos dispositivos da sua rede local. Pode rever essas permissões nas Definições do iPhone.",
+      "paragraphs": [
+        {
+          "number": "3.1",
+          "title": "Microfone",
+          "text": "O acesso ao microfone é necessário para gravar uma conversa ou uma amostra de voz no telefone. Se o acesso for negado, ative-o para a Memina nas Definições do iPhone antes de tentar gravar de novo. Conceder o acesso ao microfone não inicia, por si só, uma gravação."
+        },
+        {
+          "number": "3.2",
+          "title": "Fotografias selecionadas",
+          "text": "O seletor de fotografias do sistema fornece os itens que escolher. Pode cancelar o seletor sem alterar a imagem do seu perfil. Este fluxo de itens selecionados não exige que a Memina leia todas as imagens da sua biblioteca."
+        },
+        {
+          "number": "3.3",
+          "title": "Calendários",
+          "text": "Ligações mostra atualmente uma pré-visualização de serviços planeados. Abrir um fornecedor marcado como Brevemente não pede acesso ao calendário nem liga uma conta. Qualquer permissão de calendário concedida numa versão anterior continua a ser controlada pelas Definições do iPhone."
+        },
+        {
+          "number": "3.3.1",
+          "title": "Seleção de calendário",
+          "text": "A seleção de calendário não está disponível na pré-visualização atual de Ligações. As escolhas e os eventos guardados anteriormente são preservados; abrir o cartão de um fornecedor não os altera."
+        },
+        {
+          "number": "3.4",
+          "title": "Rede local",
+          "text": "A permissão Rede Local permite ao iPhone contactar um servidor num endereço de rede local. Verifique essa permissão e o endereço se um servidor na sua rede estiver inacessível."
+        },
+        {
+          "number": "3.5",
+          "title": "Alterar uma permissão mais tarde",
+          "text": "Remover uma permissão pode impedir o funcionamento da funcionalidade associada. Por si só, isso não apaga o áudio já guardado no telefone, um perfil de voz já guardado num servidor, nem uma reunião já escrita no Calendário."
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Controlo do calendário",
+      "shortTitle": "Calendários",
+      "introduction": "O catálogo atual de Ligações é uma pré-visualização. Os controlos de configuração do calendário ainda não estão disponíveis aqui. Uma reunião sugerida continua a precisar de revisão antes de se tornar um plano confirmado na Memina.",
+      "paragraphs": [
+        {
+          "number": "4.1",
+          "title": "Leitura de calendários",
+          "text": "Os nomes de fornecedores em Ligações descrevem integrações planeadas. Um cartão Brevemente não estabelece uma ligação nem começa a ler os dados desse fornecedor."
+        },
+        {
+          "number": "4.2",
+          "title": "Escolher um destino",
+          "text": "Escolher um calendário com permissão de escrita e uma duração de evento não está disponível nesta pré-visualização. Guardar uma reunião dentro da Memina é diferente de a exportar para um calendário externo."
+        },
+        {
+          "number": "4.2.1",
+          "title": "Reuniões confirmadas",
+          "text": "Uma sugestão em rascunho continua a ser um rascunho até a confirmar. A pré-visualização de Ligações não ativa uma nova sincronização de calendários nem oferece um controlo de guardar automaticamente."
+        },
+        {
+          "number": "4.2.2",
+          "title": "Eventos existentes",
+          "text": "Os eventos de calendário existentes e as ligações guardadas anteriormente são preservados. Mostrar uma integração planeada não cria, atualiza nem elimina um evento."
+        },
+        {
+          "number": "4.3",
+          "title": "Desligar",
+          "text": "Os controlos de gestão de ligações não estão disponíveis nesta pré-visualização. Pode rever o acesso ao calendário nas Definições do iPhone. Remover a permissão não elimina os eventos já guardados no Calendário."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Armazenamento e remoção",
+      "shortTitle": "Armazenamento",
+      "introduction": "A app e o servidor de processamento guardam registos diferentes. Não se deve presumir que remover informação num local remove todas as cópias relacionadas no outro.",
+      "paragraphs": [
+        {
+          "number": "5.1",
+          "title": "No iPhone",
+          "text": "A biblioteca real, o perfil da conta e a informação de gravações pendentes usam armazenamento local próprio da app. Os ficheiros de áudio ficam guardados na pasta de gravações da app. A credencial de emparelhamento usa o Porta-chaves do iPhone; o endereço do servidor é guardado como definição."
+        },
+        {
+          "number": "5.2",
+          "title": "No servidor",
+          "text": "O servidor recebe as gravações e guarda trabalhos de processamento e perfis de voz registados. Esses registos são separados dos dados locais de apresentação do telefone. A interface atual não oferece um único controlo que apague de uma só vez todos os registos locais e do servidor."
+        },
+        {
+          "number": "5.2.1",
+          "title": "Eliminar uma conversa local",
+          "text": "Eliminar uma conversa através dos controlos da biblioteca local do telefone remove o seu registo local e, quando aplicável, o áudio local associado. Isso não deve ser interpretado como confirmação de que o trabalho de processamento original também foi apagado do servidor."
+        },
+        {
+          "number": "5.3",
+          "title": "Remover uma voz guardada",
+          "text": "Uma voz guardada tem uma identidade no servidor, além do estado local. A remoção usa a ligação ao servidor adequada e pode exigir o servidor onde essa voz foi guardada. Um pedido falhado continua a ser uma remoção falhada, e não uma eliminação dada em silêncio como bem-sucedida."
+        },
+        {
+          "number": "5.3.1",
+          "title": "Trabalho de voz pendente",
+          "text": "Uma amostra de voz que ainda está a ser gravada ou processada é diferente de um perfil registado. Conclua ou resolva a operação pendente antes de usar controlos que alterem a identidade guardada. Assim evita misturar uma amostra nova com um perfil registado anterior."
+        },
+        {
+          "number": "5.4",
+          "title": "Manter o acesso seguro",
+          "text": "Use um código no iPhone e proteja o acesso ao servidor que guarda as suas gravações. O ficheiro da conta usa a proteção de ficheiros do iOS, mas isso não estabelece um sistema de encriptação de ponta a ponta separado para todas as partes da configuração atual da app e do servidor."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Ligação e âmbito",
+      "shortTitle": "Ligação",
+      "introduction": "Esta página descreve a implementação atual e os respetivos controlos. Não inventa um serviço público na nuvem, um calendário de retenção de dados nem promessas que não tenham sido estabelecidas para a Memina.",
+      "paragraphs": [
+        {
+          "number": "6.1",
+          "title": "Credencial de emparelhamento",
+          "text": "O token de emparelhamento é uma credencial para o servidor configurado. A app guarda-o num item do Porta-chaves exclusivo do dispositivo, disponível quando o telefone está desbloqueado. Mantenha-o fora de capturas de ecrã, mensagens e notas de resolução de problemas partilhadas."
+        },
+        {
+          "number": "6.1.1",
+          "title": "Endereço do servidor",
+          "text": "A Memina usa o endereço guardado para a ligação escolhida. Alterar o endereço não transfere as gravações guardadas no servidor antigo."
+        },
+        {
+          "number": "6.1.2",
+          "title": "Proteção do transporte",
+          "text": "Um endereço que começa por http:// envia pedidos sem encriptação de transporte HTTPS. Por isso, a proteção da ligação depende do endereço do servidor e da rede utilizada. Use um servidor e uma rede em que confie para a configuração local de desenvolvimento."
+        },
+        {
+          "number": "6.2",
+          "title": "Fase atual do produto",
+          "text": "A Memina ainda está em desenvolvimento. Algumas páginas relacionadas com dispositivos continuam em construção, e a qualidade do processamento tem de ser verificada com a própria gravação. Um pedido técnico concluído não garante que cada detalhe gerado esteja correto."
+        },
+        {
+          "number": "6.3",
+          "title": "A sua revisão",
+          "text": "Reveja as permissões nas Definições do iPhone, inspecione as bibliotecas que usa e verifique o servidor que processa as suas gravações. Se uma versão futura alterar onde os dados são processados ou acrescentar novos controlos de partilha, esta explicação terá de mudar em conjunto com essa implementação."
+        }
+      ]
+    }
+  ]
+}

@@ -4,42 +4,12 @@
     "Load more tasks": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Load more tasks"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузить ещё задачи"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cargar más tareas"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weitere Aufgaben laden"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Charger plus de tâches"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carregar mais tarefas"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Load more tasks" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Загрузить ещё задачи" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cargar más tareas" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Weitere Aufgaben laden" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Charger plus de tâches" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Carregar mais tarefas" } }
       }
     },
     "Due today": {
@@ -660,42 +630,12 @@
     "Importance": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importance"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Важность"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importancia"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wichtigkeit"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importance"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importância"
-          }
-        }
+        "en": { "stringUnit": { "state": "translated", "value": "Importance" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Важность" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Importancia" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Wichtigkeit" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Importance" } },
+        "pt": { "stringUnit": { "state": "translated", "value": "Importância" } }
       }
     },
     "Importance %@ out of 10": {

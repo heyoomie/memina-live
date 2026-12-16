@@ -12,6 +12,10 @@ extension EnvironmentValues {
     }
 }
 
+/// Text that settles out of Home's glyph field: memina's analysis turning sound into words
+///. Layout always comes from the final text, so lines never jump; a glyph
+/// that has not settled yet shows a dim, changing letter of the same text in its place, a glyph
+/// that has just settled flashes in the accent. VoiceOver and text selection read the real text throughout.
 struct MeminaGlyphDecodeRenderer: TextRenderer {
     /// 0 every glyph scrambled, 1 all settled. Glyphs settle roughly from the start with chaos.
     var progress = 1.0
@@ -19,6 +23,7 @@ struct MeminaGlyphDecodeRenderer: TextRenderer {
     var tail = 0
     /// Steps the random letters; callers advance it with time.
     var tick = 0
+    /// 0 intact, 1 every glyph has fallen out of the text: a deleted card leaving.
     var crumble = 0.0
 
     /// Falling letters leave the text's frame for a moment.
@@ -99,6 +104,10 @@ struct MeminaGlyphDecodeRenderer: TextRenderer {
     }
 }
 
+/// Home's text settles out of the glyph field in place: each glyph keeps
+/// changing into other letters and digits right where it stands, then the real glyph appears with
+/// a flash of the accent, roughly from the start. Layout is always the final text's, so nothing
+/// around it moves; VoiceOver reads the real text throughout.
 struct MeminaGlyphRollRenderer: TextRenderer {
     /// 0 every glyph changing, 1 all settled.
     var progress = 1.0
@@ -210,6 +219,9 @@ private struct MeminaGlyphRollModifier<Value: Equatable>: ViewModifier {
     }
 }
 
+/// A Live turn while it plays: glyphs up to `reached` are settled, the two just behind it flash in
+/// the accent, a short front of changing letters leads, and the rest waits dimmed and readable
+///. Layout always comes from the real text.
 struct MeminaGlyphReadingRenderer: TextRenderer {
     /// Share of the text the recording has reached, 0...1.
     var reached = 1.0
@@ -252,6 +264,10 @@ struct MeminaGlyphReadingRenderer: TextRenderer {
     }
 }
 
+/// Work in progress told in glyphs: the label names the real stage, its bright
+/// settled part is the stage's place in the pipeline, and a short front of changing glyphs works at
+/// that edge; the rest stays dimmed and readable. A later stage moves the edge on. Reduce Motion
+/// keeps the split without the front.
 struct MeminaGlyphProgressLabel: View {
     let title: String
     /// Position in the pipeline, 0...1; an order of stages, not a time estimate.
@@ -314,6 +330,8 @@ struct MeminaGlyphDecodeModifier<Trigger: Equatable>: ViewModifier {
     private static var rest: Double { 1_000_000 }
 }
 
+/// A name given to a voice decodes into place wherever it shows, in a wave down the screen: each
+/// copy starts by its height on screen. Showing a name never decodes it.
 private struct MeminaGlyphRenameModifier: ViewModifier {
     let name: String
     @State private var place = MeminaGlyphPlace()
@@ -378,6 +396,9 @@ extension EnvironmentValues {
     }
 }
 
+/// Cards that leave by crumbling into glyphs and come back by settling out of them: a deleted
+/// talk or person, and its Undo. The card crumbles in place first and only
+/// then leaves the list, so the rows close the gap after the letters have fallen.
 @Observable final class MeminaGlyphCrumbles {
     static let duration = 0.75
     private(set) var leaving: Set<UUID> = []

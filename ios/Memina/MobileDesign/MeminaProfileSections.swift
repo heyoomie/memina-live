@@ -8,9 +8,45 @@ struct MeminaProfileSections: View {
         let stats = MeminaPersonalStats(talks: people.profileTalks, people: people.visiblePeople,
                                         plans: people.profilePlans)
         VStack(alignment: .leading, spacing: 32) {
-            conversationStats(stats)
-            MeminaMilestonesView()
+            VStack(alignment: .leading, spacing: 14) {
+                memoryLink
+                conversationStats(stats)
+            }
+            #if DEBUG
+            let options = MeminaLaunchOptions.current
+            if options.contains(.milestonesFixture) || options.contains(.milestoneGalleryFixture) || options.contains(.openMilestone) {
+                MeminaMilestoneGallery(people: people)
+            } else {
+                MeminaMilestonesView(people: people)
+            }
+            #else
+            MeminaMilestonesView(people: people)
+            #endif
         }
+    }
+
+    private var memoryLink: some View {
+        let title = String(memina: LocalizedStringResource("Mi’s memory and personalization", table: "MiProfile"))
+        let parent = String(memina: "Your profile")
+        return NavigationLink {
+            MeminaMorePage(title: title, identifier: "mi-memory",
+                           backLabel: String(memina: "Back to \(parent)"), titleRole: .section) {
+                Spacer(minLength: 0)
+            }
+        } label: {
+            HStack(spacing: 0) {
+                T3LoginIcon(name: "brain", size: 22).accessibilityHidden(true)
+                Text(verbatim: title).meminaText(.label)
+                    .lineLimit(typeSize >= .xxLarge ? 2 : 1)
+                    .allowsTightening(true).minimumScaleFactor(0.75)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 12).padding(.trailing, 6)
+                MeminaNavigationArrow.forward.frame(width: 32, height: 32)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+        }
+        .buttonStyle(T3HomeControlStyle.disclosure)
+        .accessibilityIdentifier("profile-mi-memory")
     }
 
     private func conversationStats(_ stats: MeminaPersonalStats) -> some View {

@@ -7,3 +7,4 @@ enum AppAppearance: String, CaseIterable, Identifiable {
     var colorScheme: ColorScheme? { .dark }
     var title: String { String(memina: "Dark") }
 }
+
